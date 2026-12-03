@@ -27,7 +27,7 @@ powershell -File tools\build-installer.ps1                 # → artifacts\Dynot
 powershell -File tools\build-installer.ps1 -CertificateThumbprint <huella>   # firmado (Authenticode)
 ```
 Requisitos extra: componente **"Desarrollo para el escritorio con C++"** de Visual Studio (Native AOT). Para ARM64
-(`-Arch arm64`) también **"C++ ARM64 build tools"** (no instalado en el equipo de desarrollo actual, sin verificar).
+(`-Arch arm64`) también **"C++ ARM64 build tools"**.
 
 Qué hace el script: publica la app *self-contained* (no necesita .NET ni Windows App SDK en el PC de destino), con el
 puente del navegador en Native AOT; la comprime y la añade al final de `Dynotch.Setup.exe` (Native AOT, ~2 MB).

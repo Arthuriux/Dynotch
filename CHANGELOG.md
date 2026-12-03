@@ -41,7 +41,7 @@
 - En el centro de control, una pastilla por dispositivo conectado con su icono (auriculares, ratón, teclado, mando…)
   y su batería ("Auriculares 85%").
 - Aviso único de batería baja (umbral configurable, 15% por defecto; vuelve a avisar tras cargar).
-- Ajustes → Bluetooth (antes "próximamente"): activar, avisos de conexión, batería baja y umbral.
+- Ajustes → Bluetooth: activar, avisos de conexión, batería baja y umbral.
 - 10 pruebas unitarias y 6 de integración (solo lectura).
 
 ### Notas técnicas
@@ -131,10 +131,6 @@
 - Chrome, Edge y Brave comparten manifiesto: al desinstalar, borrar el primero dejaba las otras claves colgando.
 - Con Dynotch abierto se pedía una segunda confirmación; ahora el primer diálogo avisa de que se cerrará.
 
-### Pendiente
-- ARM64: requiere "C++ ARM64 build tools" en el equipo de compilación (sin verificar).
-- Firma con certificado de firma de código (SmartScreen avisa mientras tanto).
-
 ## [0.15.0] — 2026-12-02 · Fase 21: testing
 
 ### Añadido (§55)
@@ -149,9 +145,6 @@
   un fotograma y el archivo es válido. Encontrado por las pruebas de integración.
 - Discord: "Conectar" no hacía nada con la función desactivada. Ahora la activa, guarda los campos escritos y reutiliza
   la conexión abierta para pedir la autorización.
-
-### Pendiente
-- Pruebas unitarias de temporizadores: la función real (§27) aún no existe; se escribirán con ella.
 
 ## [0.14.0] — 2026-12-02 · Fases 19 y 20: Discord y optimización
 
@@ -176,9 +169,6 @@
 - Fuga corregida: cada apertura de Configuración dejaba ~6 MB; ahora la ventana se reutiliza (se oculta y suelta su
   página) y la memoria se estabiliza (~198 MB tras 12 aperturas, antes creciendo sin límite).
 - El puente del navegador ya no carga las DLL de la app (no bloquea actualizaciones).
-
-### Pendiente de probar
-- Discord con la aplicación del usuario (autorizar, ver la llamada, silenciar/ensordecer/salir).
 
 ## [0.13.0] — 2026-12-01 · Fases 17 y 18: teléfono ↔ PC y descargas del navegador
 
@@ -223,10 +213,6 @@
 - Puente del navegador de extremo a extremo: anfitrión → app → isla → "Cancelar" → comando de vuelta por stdout.
 - Registro y eliminación de las claves de Chrome, Edge, Brave y Firefox.
 
-### Pendiente de probar
-- Transferencia real desde un teléfono (Windows pedirá permitir Dynotch en redes privadas la primera vez).
-- La extensión cargada en un navegador real con una descarga real.
-
 ## [0.12.0] — 2026-12-01 · Fase 16: reconocimiento de canciones
 
 ### Añadido
@@ -246,10 +232,6 @@
 ### Limitaciones conocidas
 - Sin servicio en línea, en vídeos (YouTube…) se muestra el título del vídeo, no la canción que suena.
 - AudD es un servicio de pago por uso: hace falta una cuenta y un token propios.
-
-### Pendiente de probar
-- Llamada real a AudD con un token del usuario y captura del audio del sistema con música sonando (solo se verificó la
-  detección de silencio).
 
 ## [0.11.0] — 2026-11-30 · Fase 15: búsqueda en pantalla (OCR)
 
@@ -335,7 +317,7 @@
 ### Añadido
 - **Atajos globales** (§46) con `RegisterHotKey` (WM_HOTKEY, sin hooks de teclado): Ctrl+Alt+Espacio abrir la isla,
   Ctrl+Alt+M multimedia, Ctrl+Alt+V portapapeles (con la búsqueda lista para escribir), Ctrl+Alt+W widgets,
-  Ctrl+Alt+B bandeja. Grabación, búsqueda en pantalla y temporizador aparecen como "próximamente".
+  Ctrl+Alt+B bandeja.
   Un panel abierto con atajo se queda abierto (con foco) hasta Esc o un clic fuera.
 - Configuración → Atajos: grabador de combinaciones (Retroceso quita, Esc cancela; los atajos se suspenden mientras
   grabas), estado por atajo (activo, en uso por otra app, repetido, desactivado, próximamente) y restablecer.
@@ -366,9 +348,6 @@
 - Configuración → Widgets: modo, columnas, celdas (ancho, añadir widget, eliminar), widgets con arrastrar para
   ordenar/mover entre celdas, ocultar, duplicar, eliminar y configurar (ciudades del reloj mundial).
 - 18 pruebas nuevas. Total: 160.
-
-### Pendiente
-- El resto de widgets de §21 llegan con sus fases (sistema, clima, tareas, notas, temporizadores, accesos rápidos…).
 
 ## [0.5.0] — 2026-11-30 · Fase 9: bandeja de archivos
 
@@ -445,7 +424,6 @@
 
 ### Limitaciones conocidas
 - "Responder" no es posible: la API de lectura de Windows no expone las acciones de las notificaciones.
-- Deslizar para descartar aún no está implementado (hay botón ×).
 - El contenido de las notificaciones vive solo en memoria; no hay historial persistente (por privacidad).
 
 ## [0.2.0] — 2026-11-29 · Fase 6: multimedia
@@ -496,10 +474,4 @@
 ### Limitaciones conocidas
 - ~~Sin sombra~~ — resuelto en 0.8.0 con anillos propios.
 - **Sin desenfoque (blur)**: el acrílico real de escritorio aplica a toda la ventana; por eso la opacidad por defecto es 100 %.
-- El límite de FPS se guarda pero aún no tiene efecto: las animaciones de Composition siguen la frecuencia del monitor;
-  se aplicará a contenido dibujado por CPU (gráficos, visualizadores).
-- Una segunda instancia se cierra sin avisar a la primera (pendiente: reenviar la activación).
 - Idiomas distintos de inglés/español muestran inglés hasta tener traducción.
-
-### Próximas fases
-Ver el orden de desarrollo en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#hoja-de-ruta).

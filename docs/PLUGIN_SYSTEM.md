@@ -22,4 +22,4 @@ Un módulo publica en la isla con `IslandStateMachine.Post(new IslandActivity { 
 | `IBrowserIntegration` | 18 | native messaging autenticado |
 | `IPhoneTransferProvider` | 17 | servidor LAN temporal + QR |
 
-Los contratos se finalizan en la fase correspondiente; cambiarlos antes no rompe nada porque aún no hay implementaciones.
+Cada contrato tiene su implementación de Windows en `Dynotch.App/Platform`.
