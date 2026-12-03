@@ -10,10 +10,16 @@ using Microsoft.Win32.SafeHandles;
 namespace Dynotch.App.Platform.Privacy;
 
 /// <summary>
-/// Reads Windows' capability consent store, where Windows itself records which app uses the microphone and camera
-/// (its taskbar privacy indicator reads the same data; there is no public API for it). Changes are pushed by
-/// <c>RegNotifyChangeKeyValue</c>, and the apps found in use are watched so a crash (which leaves "in use" behind)
-/// is noticed when the process exits. No polling.
+/// Which apps use the microphone and camera, from two sources merged:
+/// <list type="bullet">
+/// <item>The live capture APIs (<see cref="LiveCaptureMonitor"/>): audio capture sessions and Media Foundation's
+/// camera activity monitor. Newer Windows builds (entries marked <c>PersistedInDatabase</c>) no longer update the
+/// registry while an app captures, so this is the main source there.</item>
+/// <item>Windows' capability consent store in the registry, which older builds still update in real time. Changes
+/// are pushed by <c>RegNotifyChangeKeyValue</c>.</item>
+/// </list>
+/// The apps found in use are watched so a crash (which leaves "in use" behind) is noticed when the process exits.
+/// No polling.
 /// </summary>
 internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisposable
 {
@@ -32,6 +38,8 @@ internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisp
     private AutoResetEvent? _signal;
     private RegisteredWaitHandle? _wait;
     private Timer? _debounce;
+    private LiveCaptureMonitor? _live;
+    private bool _started;
 
     public ConsentStorePrivacyProvider(ILogger<ConsentStorePrivacyProvider> logger) => _logger = logger;
 
@@ -41,29 +49,35 @@ internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisp
     {
         lock (_gate)
         {
-            if (_store is not null)
+            if (_started)
             {
                 return;
             }
+
+            _started = true;
+            _debounce = new Timer(_ => RaiseChanged(), null, Timeout.Infinite, Timeout.Infinite);
+            _live = new LiveCaptureMonitor(_logger);
+            // Session and camera events come in bursts (a call opens several streams): settle like registry changes.
+            _live.Changed += (_, _) => { lock (_gate) { _debounce?.Change(250, Timeout.Infinite); } };
+            _live.Start();
 
             try
             {
                 _store = Registry.CurrentUser.OpenSubKey(StorePath, writable: false);
                 if (_store is null)
                 {
-                    _logger.LogInformation("The capability consent store does not exist; privacy indicators are unavailable.");
+                    _logger.LogInformation("The capability consent store does not exist; only the live capture APIs are used.");
                     return;
                 }
 
                 _signal = new AutoResetEvent(false);
-                _debounce = new Timer(_ => RaiseChanged(), null, Timeout.Infinite, Timeout.Infinite);
                 Arm();
                 _wait = ThreadPool.RegisterWaitForSingleObject(_signal, (_, _) => OnRegistryChanged(), null, Timeout.Infinite, executeOnlyOnce: false);
             }
             catch (Exception ex)
             {
-                _logger.LogWarning(ex, "Privacy indicators could not start.");
-                StopLocked();
+                _logger.LogWarning(ex, "The capability consent store could not be watched.");
+                StopStoreLocked();
             }
         }
     }
@@ -78,20 +92,28 @@ internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisp
 
     private void StopLocked()
     {
-        _wait?.Unregister(null);
-        _wait = null;
+        _started = false;
+        _live?.Dispose();
+        _live = null;
+        StopStoreLocked();
         _debounce?.Dispose();
         _debounce = null;
-        _store?.Dispose(); // closing the key also cancels the pending notification
-        _store = null;
-        _signal?.Dispose();
-        _signal = null;
         foreach (var p in _watchedProcesses.Values)
         {
             p.Dispose();
         }
 
         _watchedProcesses.Clear();
+    }
+
+    private void StopStoreLocked()
+    {
+        _wait?.Unregister(null);
+        _wait = null;
+        _store?.Dispose(); // closing the key also cancels the pending notification
+        _store = null;
+        _signal?.Dispose();
+        _signal = null;
     }
 
     /// <summary>One notification per call: re-armed after every change.</summary>
@@ -135,6 +157,63 @@ internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisp
     // ------------------------------------------------------------ reading
 
     public IReadOnlyList<ConsentEntry> ReadEntries()
+    {
+        var live = LiveEntries();
+        var registry = ReadRegistryEntries();
+        // A live capture supersedes the registry record of the same app (frozen on newer builds).
+        return live.Concat(registry.Where(r => !live.Any(l => l.Resource == r.Resource
+            && string.Equals(l.KeyName, r.KeyName, StringComparison.OrdinalIgnoreCase)))).ToList();
+    }
+
+    /// <summary>Processes capturing now, keyed like the consent store (package family name, or path with '#').</summary>
+    private List<ConsentEntry> LiveEntries()
+    {
+        var list = new List<ConsentEntry>();
+        LiveCaptureMonitor? live;
+        lock (_gate)
+        {
+            live = _live;
+        }
+
+        foreach (var (resource, pid, since) in live?.Snapshot() ?? [])
+        {
+            if (KeyOf(pid) is { } key && list.All(e => e.Resource != resource || !string.Equals(e.KeyName, key.Name, StringComparison.OrdinalIgnoreCase)))
+            {
+                list.Add(new ConsentEntry(resource, key.Name, key.Packaged, since.ToFileTime(), 0));
+            }
+        }
+
+        return list;
+    }
+
+    internal static (string Name, bool Packaged)? KeyOf(int processId)
+    {
+        var handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+        if (handle == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var length = 256u;
+            var family = new StringBuilder((int)length);
+            if (GetPackageFamilyName(handle, ref length, family) == 0 && family.Length > 0)
+            {
+                return (family.ToString(), true);
+            }
+
+            var buffer = new StringBuilder(1024);
+            var size = buffer.Capacity;
+            return QueryFullProcessImageName(handle, 0, buffer, ref size) ? (buffer.ToString().Replace('\\', '#'), false) : null;
+        }
+        finally
+        {
+            CloseHandle(handle);
+        }
+    }
+
+    private List<ConsentEntry> ReadRegistryEntries()
     {
         var list = new List<ConsentEntry>();
         using var store = Registry.CurrentUser.OpenSubKey(StorePath, writable: false);
@@ -277,7 +356,7 @@ internal sealed class ConsentStorePrivacyProvider : IPrivacyUsageProvider, IDisp
     {
         lock (_gate)
         {
-            if (_store is null || _watchedProcesses.ContainsKey(process.Id))
+            if (!_started || _watchedProcesses.ContainsKey(process.Id))
             {
                 return false;
             }

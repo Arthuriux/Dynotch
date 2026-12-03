@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.22.1] — 2026-12-03 · Indicadores de privacidad en Windows recientes
+
+### Corregido
+- El indicador de micrófono y cámara no aparecía en compilaciones recientes de Windows (p. ej. 26300): Windows ya no
+  actualiza el registro mientras una app graba (guarda el uso en una base de datos protegida). Ahora la detección
+  usa las APIs documentadas: sesiones de audio de captura (Core Audio) para el micrófono y el monitor de actividad de
+  sensores de Media Foundation para la cámara, con avisos y sin sondeo. El registro se sigue leyendo en Windows
+  anteriores. Funciona también con micrófonos virtuales (SteelSeries Sonar). 2 pruebas de integración.
+
 ## [0.22.0] — 2026-12-03 · Botones del panel configurables
 
 ### Añadido

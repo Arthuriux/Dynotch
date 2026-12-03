@@ -171,6 +171,6 @@ Nuevas tablas (§40) se añaden como migraciones nuevas al final de `SqliteDatab
 | 22 | Instalador por usuario (Setup.exe nativo, actualización y desinstalación limpias) | ✅ |
 | — | §27 Temporizadores: cuenta atrás, cronómetro, alarma y Pomodoro (`Core/Timers`, tabla `Timers`) | ✅ |
 | — | §18/§19/§30 Centro de control: audio (`Platform/Audio/CoreAudioProvider`), brillo, radios, tema y acciones (`WindowsSystemControls`), `Core/ControlCenter` | ✅ |
-| — | §16 Indicadores de privacidad: `Core/Privacy` (módulo y evaluación), `Platform/Privacy/ConsentStorePrivacyProvider` (almacén de consentimiento de Windows, avisos del registro, sin sondeo) | ✅ |
+| — | §16 Indicadores de privacidad: `Core/Privacy` (módulo y evaluación), `Platform/Privacy/ConsentStorePrivacyProvider` (sesiones de captura de Core Audio y monitor de actividad de cámara de Media Foundation vía `LiveCaptureMonitor`, más el almacén de consentimiento del registro para Windows anteriores; todo por avisos, sin sondeo) | ✅ |
 | — | §17 Bluetooth: `Core/Bluetooth/BluetoothModule` (avisos, batería baja), `Platform/Bluetooth/WindowsBluetoothProvider` (DeviceWatcher clásico y LE agrupados por contenedor; batería por `PnpObjectWatcher` solo mientras está conectado) | ✅ |
 | — | §25/§26/§29 Tareas, notas y accesos rápidos: `Core/Productivity` (módulos, cola de escritura en serie), `Infrastructure/Persistence/SqliteProductivityStores` (migración 9), página del panel `IslandWindow.Productivity`, widgets y `Settings/Pages/QuickLaunchPage` | ✅ |

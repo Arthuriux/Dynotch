@@ -26,4 +26,28 @@ public class PrivacyIntegrationTests
         Assert.All(active, u => Assert.Contains(entries, e => e.KeyName == u.AppKey && e.MarkedInUse));
         provider.Stop();
     }
+
+    [Fact]
+    public void Live_capture_monitor_starts_reads_and_stops_cleanly()
+    {
+        using var monitor = new LiveCaptureMonitor(NullLogger.Instance);
+        var thread = new Thread(monitor.Start);
+        thread.SetApartmentState(ApartmentState.STA); // the island calls it from the UI thread
+        thread.Start();
+        thread.Join();
+
+        var snapshot = monitor.Snapshot();
+        Assert.All(snapshot, s => Assert.True(s.ProcessId > 0));
+        monitor.Stop();
+        Assert.Empty(monitor.Snapshot());
+    }
+
+    [Fact]
+    public void Process_keys_match_the_consent_store_format()
+    {
+        var key = ConsentStorePrivacyProvider.KeyOf(Environment.ProcessId);
+        Assert.NotNull(key);
+        Assert.False(key.Value.Packaged);
+        Assert.Equal(Environment.ProcessPath, new ConsentEntry(PrivacyResource.Microphone, key.Value.Name, false, 1, 0).ExePath, ignoreCase: true);
+    }
 }

@@ -19,7 +19,7 @@ descargas del navegador). Fuera de fase: temporizadores, alarma y Pomodoro (§27
 | § | Función | Estado |
 |---|---|---|
 | 9 | Letras sincronizadas | Aplazada por el usuario. Página de ajustes en "próximamente". |
-| 16 | Indicadores de privacidad (micrófono, cámara, ubicación en uso) | ✅ Micrófono y cámara (0.19.0). Ubicación no: Windows no registra su uso de forma fiable. |
+| 16 | Indicadores de privacidad (micrófono, cámara, ubicación en uso) | ✅ Micrófono y cámara (0.19.0; desde 0.22.1 con las APIs de captura, porque Windows reciente ya no actualiza el registro). Ubicación no: Windows no registra su uso de forma fiable. |
 | 17 | Bluetooth (dispositivos, batería) | ✅ Hecho (0.20.0). La batería solo aparece si Windows la informa (manos libres y LE Battery Service). |
 | 18 | Salida de audio (cambiar dispositivo, volumen) | ✅ Hecho (0.18.0). |
 | 19 | Centro de control | ✅ Hecho (0.18.0). La cámara no se puede apagar desde una app: el botón abre su privacidad. |
