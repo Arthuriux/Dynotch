@@ -671,6 +671,11 @@
   <data name="Timer_AutoStart" xml:space="preserve"><value>Empezar la siguiente fase sola</value></data>
   <data name="Timer_AutoStart_Desc" xml:space="preserve"><value>Desactivado: la isla espera a que pulses Siguiente fase.</value></data>
   <data name="Timer_Presets" xml:space="preserve"><value>Botones rápidos (minutos)</value></data>
+  <data name="Header_More" xml:space="preserve"><value>Más</value></data>
+  <data name="Island_PanelButtons" xml:space="preserve"><value>Botones del panel</value></data>
+  <data name="Island_PanelButtons_Desc" xml:space="preserve"><value>Elige qué botones muestra la cabecera del panel y arrástralos para ordenarlos. Los ocultos quedan en el menú Más (⋯); Configuración siempre va al final.</value></data>
+  <data name="Island_PanelButtons_Reset" xml:space="preserve"><value>Restablecer botones</value></data>
+  <data name="Island_PanelButtons_Show" xml:space="preserve"><value>Mostrar {0}</value></data>
   <data name="Section_QuickLaunch" xml:space="preserve"><value>Accesos rápidos</value></data>
   <data name="Notes_PageTitle" xml:space="preserve"><value>Tareas y notas</value></data>
   <data name="Tasks_Title" xml:space="preserve"><value>Tareas</value></data>

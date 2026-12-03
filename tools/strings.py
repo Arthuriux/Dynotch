@@ -672,6 +672,12 @@ STRINGS = {
  "Timer_AutoStart": ("Start the next phase automatically", "Empezar la siguiente fase sola"),
  "Timer_AutoStart_Desc": ("Off: the island waits for you to press Next phase.", "Desactivado: la isla espera a que pulses Siguiente fase."),
  "Timer_Presets": ("Quick buttons (minutes)", "Botones rápidos (minutos)"),
+ # Panel header buttons
+ "Header_More": ("More", "Más"),
+ "Island_PanelButtons": ("Panel buttons", "Botones del panel"),
+ "Island_PanelButtons_Desc": ("Choose which buttons the panel header shows and drag them into order. Hidden ones stay in the More (⋯) menu; Settings is always last.", "Elige qué botones muestra la cabecera del panel y arrástralos para ordenarlos. Los ocultos quedan en el menú Más (⋯); Configuración siempre va al final."),
+ "Island_PanelButtons_Reset": ("Restore default buttons", "Restablecer botones"),
+ "Island_PanelButtons_Show": ("Show {0}", "Mostrar {0}"),
  # Tasks (spec §25), notes (spec §26), quick launch (spec §29)
  "Section_QuickLaunch": ("Quick launch", "Accesos rápidos"),
  "Notes_PageTitle": ("Tasks and notes", "Tareas y notas"),

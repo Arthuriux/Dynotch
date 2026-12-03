@@ -80,6 +80,10 @@ Requisito: tu aplicación en https://discord.com/developers/applications.
 - [ ] Ajustes → Accesos rápidos: añadir una aplicación (con argumentos), una carpeta, un archivo y una URL; arrastrarlos para reordenar.
 - [ ] Añadir los widgets Tareas, Nota y Accesos rápidos (Ajustes → Widgets) y usarlos desde el panel.
 
+## 7e. Botones del panel
+- [ ] Ajustes → Isla → Botones del panel: ocultar dos botones; aparecen en el menú ⋯ y funcionan desde ahí.
+- [ ] Arrastrar un botón para cambiar el orden; el panel lo refleja al momento. "Restablecer botones" vuelve al orden de fábrica.
+
 ## 8. Recorrido general (antes de publicar una versión)
 - [ ] Primer arranque limpio: la isla aparece y no hay errores en el registro.
 - [ ] Con dos monitores: la isla cambia de monitor según el modo elegido y sobrevive a desconectar uno.

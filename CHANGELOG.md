@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.22.0] — 2026-12-03 · Botones del panel configurables
+
+### Añadido
+- Ajustes → Isla → "Botones del panel": elegir qué botones muestra la cabecera y arrastrarlos para cambiar su orden;
+  botón para restablecerlos.
+- Los botones ocultos quedan en un menú "Más" (⋯), que solo aparece si hay alguno oculto. Configuración siempre va al
+  final. Los atajos de teclado siguen funcionando aunque el botón esté oculto.
+- Con 11 botones o menos en pantalla vuelven a medir 34 px. 3 pruebas unitarias.
+
 ## [0.21.0] — 2026-12-02 · Tareas, notas y accesos rápidos (§25, §26, §29)
 
 ### Añadido

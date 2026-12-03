@@ -331,6 +331,9 @@ public sealed record IslandSettings
 
     /// <summary>Opacity of the island surface (0.4 – 1). Opaque by default: without blur, translucency hurts legibility.</summary>
     public double Opacity { get; init; } = 1.0;
+
+    /// <summary>Order and visibility of the panel header buttons (see <see cref="Islands.PanelButtons"/>).</summary>
+    public string PanelButtons { get; init; } = Islands.PanelButtons.Default;
 }
 
 public sealed record InteractionSettings

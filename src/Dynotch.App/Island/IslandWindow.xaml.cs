@@ -106,6 +106,7 @@ public sealed partial class IslandWindow : Window
             services.GetRequiredService<Dynotch.Core.Productivity.NotesModule>(),
             services.GetRequiredService<Dynotch.Core.Productivity.QuickLaunchModule>());
         InitializeWidgets(widgetLayouts, services.GetRequiredService<Dynotch.Core.SystemMonitor.SystemMonitorService>());
+        InitializeHeader();
 
         Root.PointerEntered += OnPointerEntered;
         Root.PointerExited += OnPointerExited;

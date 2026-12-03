@@ -46,6 +46,7 @@ public static class SettingsNormalizer
             },
             Island = island with
             {
+                PanelButtons = Islands.PanelButtons.Normalize(island.PanelButtons),
                 Anchor = Enum.IsDefined(island.Anchor) ? island.Anchor : IslandAnchor.TopCenter,
                 Style = Enum.IsDefined(island.Style) ? island.Style : IslandStyle.Floating,
                 MonitorMode = Enum.IsDefined(island.MonitorMode) ? island.MonitorMode : MonitorMode.Primary,

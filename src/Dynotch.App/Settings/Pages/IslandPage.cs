@@ -60,6 +60,77 @@ public sealed class IslandPage : SettingsPageBase
             v => Update(s => s with { Interaction = s.Interaction with { HoverDelayMs = (int)v } })));
         Card("Interaction_Dwell", Number(0, 10000, 100, n.DwellMs,
             v => Update(s => s with { Interaction = s.Interaction with { DwellMs = (int)v } })));
+
+        BuildPanelButtons();
+    }
+
+    // ------------------------------------------------------------ panel header buttons
+
+    private readonly System.Collections.ObjectModel.ObservableCollection<Microsoft.UI.Xaml.FrameworkElement> _buttonRows = [];
+
+    /// <summary>Which panel header buttons show, and in what order (drag). Hidden ones go to the "More" menu.</summary>
+    private void BuildPanelButtons()
+    {
+        Header("Island_PanelButtons");
+        Paragraph(Loc.Get("Island_PanelButtons_Desc"));
+        var list = new ListView
+        {
+            ItemsSource = _buttonRows,
+            SelectionMode = ListViewSelectionMode.None,
+            CanDragItems = true,
+            CanReorderItems = true,
+            AllowDrop = true,
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(list, Loc.Get("Island_PanelButtons"));
+        list.DragItemsCompleted += (_, _) => SaveButtons();
+        Add(list);
+
+        var reset = ActionButton("Island_PanelButtons_Reset", () =>
+        {
+            UpdateIsland(s => s with { PanelButtons = PanelButtons.Default });
+            FillButtonRows();
+        });
+        Add(reset);
+        FillButtonRows();
+    }
+
+    private void FillButtonRows()
+    {
+        _buttonRows.Clear();
+        foreach (var button in PanelButtons.Parse(Current.Island.PanelButtons))
+        {
+            var (labelKey, glyph) = Dynotch.App.Island.IslandWindow.HeaderButtonInfo[button.Id];
+            var grid = new Grid { ColumnSpacing = 12, Padding = new Microsoft.UI.Xaml.Thickness(4, 2, 4, 2), Tag = button.Id };
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new Microsoft.UI.Xaml.GridLength(1, Microsoft.UI.Xaml.GridUnitType.Star) });
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
+            grid.Children.Add(new FontIcon
+            {
+                Glyph = "",
+                FontSize = 14,
+                Foreground = (Microsoft.UI.Xaml.Media.Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextFillColorSecondaryBrush"],
+            });
+            var icon = new FontIcon { Glyph = glyph, FontSize = 16 };
+            Grid.SetColumn(icon, 1);
+            grid.Children.Add(icon);
+            var name = new TextBlock { Text = Loc.Get(labelKey), VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center };
+            Grid.SetColumn(name, 2);
+            grid.Children.Add(name);
+            var toggle = Toggle(button.Visible, _ => SaveButtons());
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, Loc.Format("Island_PanelButtons_Show", Loc.Get(labelKey)));
+            Grid.SetColumn(toggle, 3);
+            grid.Children.Add(toggle);
+            _buttonRows.Add(grid);
+        }
+    }
+
+    private void SaveButtons()
+    {
+        var buttons = _buttonRows.OfType<Grid>().Select(g => new PanelButton(
+            (string)g.Tag,
+            g.Children.OfType<ToggleSwitch>().FirstOrDefault()?.IsOn ?? true));
+        UpdateIsland(s => s with { PanelButtons = PanelButtons.Format(buttons) });
     }
 
     private void UpdateIsland(Func<IslandSettings, IslandSettings> change) =>

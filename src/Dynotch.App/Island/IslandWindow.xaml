@@ -320,7 +320,7 @@
                                 </StackPanel>
                             </Button>
                         </Grid>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
+                        <StackPanel x:Name="HeaderButtons" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="2">
                             <Button x:Name="ClearViewButton" Style="{StaticResource IslandIconButton}" Content="&#xE74D;" Click="OnClearView"
                                     Visibility="Collapsed" />
                             <Button x:Name="SearchButton" Style="{StaticResource IslandIconButton}" Content="&#xE721;" Click="OnScreenSearchClick" />
@@ -332,6 +332,8 @@
                             <Button x:Name="FilesButton" Style="{StaticResource IslandIconButton}" Content="&#xE8B7;" Click="OnFilesViewClick" />
                             <Button x:Name="ClipboardButton" Style="{StaticResource IslandIconButton}" Content="&#xE77F;" Click="OnClipboardViewClick" />
                             <Button x:Name="PauseButton" Style="{StaticResource IslandIconButton}" Content="&#xE769;" Click="OnPauseClick" />
+                            <Button x:Name="MoreButton" Style="{StaticResource IslandIconButton}" Content="&#xE712;" Click="OnMoreClick"
+                                    Visibility="Collapsed" />
                             <Button x:Name="SettingsButton" Style="{StaticResource IslandIconButton}" Content="&#xE713;" Click="OnSettingsClick"
                                     AutomationProperties.Name="{l:Loc Key=Island_OpenSettings}"
                                     ToolTipService.ToolTip="{l:Loc Key=Island_OpenSettings}" />
