@@ -1,0 +1,218 @@
+using System.Globalization;
+using Dynotch.Core.Islands;
+using Dynotch.Core.Localization;
+using Dynotch.Core.Notifications;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
+
+namespace Dynotch.App.Island;
+
+/// <summary>Notification views of the island (expanded badge icon and panel list).</summary>
+public sealed partial class IslandWindow
+{
+    private const int MaxNotificationRows = 3;
+
+    private NotificationModule? _notifications;
+
+    private void InitializeNotifications(NotificationModule module)
+    {
+        _notifications = module;
+        module.Center.Changed += (_, _) => _dispatcher.TryEnqueue(() =>
+        {
+            RefreshNotifications();
+            LayoutPanelCards();
+        });
+    }
+
+    /// <summary>Shows the sender's app icon in the expanded badge when the current activity is a notification.</summary>
+    private async void RefreshExpandedBadge(IslandActivity? activity)
+    {
+        ImageSource? image;
+        if (activity?.Payload is Dynotch.Core.Clipboard.ClipboardEntry { ImagePath: { } path } && File.Exists(path))
+        {
+            image = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(path)) { DecodePixelWidth = 52 }; // copied image preview
+        }
+        else
+        {
+            image = await ImageDecoder.DecodeAsync((activity?.Payload as NotificationGroup)?.AppIcon, 52);
+        }
+
+        if (!ReferenceEquals(_states.Current, activity))
+        {
+            return; // superseded while decoding
+        }
+
+        ExpandedBadgeImage.Source = image;
+        ExpandedGlyph.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void RefreshNotifications()
+    {
+        NotificationList.Children.Clear();
+        var groups = _notifications?.Center.Groups ?? [];
+        var preview = _settings.Current.Notifications.ShowPreview;
+
+        foreach (var group in groups.Take(MaxNotificationRows))
+        {
+            NotificationList.Children.Add(BuildRow(group, preview));
+        }
+
+        if (groups.Count > MaxNotificationRows)
+        {
+            NotificationList.Children.Add(new TextBlock
+            {
+                Text = $"+{groups.Count - MaxNotificationRows}",
+                FontSize = 11,
+                Margin = new Thickness(36, 0, 0, 0),
+                Foreground = (Brush)Root.Resources["IslandSecondaryText"],
+            });
+        }
+    }
+
+    private Grid BuildRow(NotificationGroup group, bool preview)
+    {
+        var row = new Grid { ColumnSpacing = 8, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), Padding = new Thickness(0, 2, 0, 2) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        // Icon: app logo, or its initial.
+        var iconHost = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(8), Background = (Brush)Root.Resources["IslandBadgeBrush"], VerticalAlignment = VerticalAlignment.Center };
+        var initial = new TextBlock
+        {
+            Text = string.IsNullOrEmpty(group.AppName) ? "?" : group.AppName[..1].ToUpper(CultureInfo.CurrentCulture),
+            FontSize = 13,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = (Brush)Root.Resources["IslandPrimaryText"],
+        };
+        var image = new Image { Width = 20, Height = 20, Stretch = Stretch.Uniform };
+        iconHost.Child = new Grid { Children = { initial, image } };
+        _ = SetIconAsync(image, initial, group.AppIcon);
+        row.Children.Add(iconHost);
+
+        // Text: sender (+count) and time, then the message.
+        var sender = string.IsNullOrWhiteSpace(group.Title) ? group.AppName : group.Title!;
+        var header = new Grid();
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        header.Children.Add(new TextBlock
+        {
+            Text = group.Count > 1 ? $"{sender} ({group.Count})" : sender,
+            FontSize = 12,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1,
+            Foreground = (Brush)Root.Resources["IslandPrimaryText"],
+        });
+        var time = new TextBlock
+        {
+            Text = group.Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture),
+            FontSize = 10.5,
+            Margin = new Thickness(6, 0, 0, 0),
+            Foreground = (Brush)Root.Resources["IslandSecondaryText"],
+        };
+        Grid.SetColumn(time, 1);
+        header.Children.Add(time);
+
+        var detail = preview ? group.Latest.Body : null;
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(header);
+        text.Children.Add(new TextBlock
+        {
+            Text = detail ?? group.AppName,
+            FontSize = 11.5,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxLines = 1,
+            Foreground = (Brush)Root.Resources["IslandSecondaryText"],
+        });
+        Grid.SetColumn(text, 1);
+        row.Children.Add(text);
+
+        var dismiss = new Button
+        {
+            Content = "",
+            Style = (Style)Root.Resources["IslandSmallMediaButton"],
+            FontSize = 10,
+            Width = 24,
+            Height = 24,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        var dismissLabel = Loc.Get("Notif_Dismiss");
+        AutomationProperties.SetName(dismiss, dismissLabel);
+        ToolTipService.SetToolTip(dismiss, dismissLabel);
+        var key = group.Key;
+        dismiss.Click += (_, _) => _ = _notifications?.DismissAsync(key);
+        Grid.SetColumn(dismiss, 2);
+        row.Children.Add(dismiss);
+
+        // Tapping the row opens the sender app.
+        AutomationProperties.SetName(row, $"{Loc.Get("Notif_Open")}: {group.AppName}");
+        row.Tapped += (_, e) =>
+        {
+            e.Handled = true; // don't toggle the panel
+            _notifications?.Open(key);
+        };
+
+        return row;
+    }
+
+    private static async Task SetIconAsync(Image image, TextBlock fallback, byte[]? bytes)
+    {
+        var decoded = await ImageDecoder.DecodeAsync(bytes, 40);
+        image.Source = decoded;
+        fallback.Visibility = decoded is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void OnClearNotifications(object sender, RoutedEventArgs e) => _ = _notifications?.DismissAllAsync();
+
+    /// <summary>
+    /// Arranges the panel cards: the player (if any) goes left; notifications take the next free slot;
+    /// the activity list and the widgets placeholder fill what is left.
+    /// </summary>
+    private void LayoutPanelCards()
+    {
+        var hasMedia = PanelMediaCard.Visibility == Visibility.Visible;
+        var hasNotifications = (_notifications?.Center.Count ?? 0) > 0;
+
+        PanelNotificationsCard.Visibility = hasNotifications ? Visibility.Visible : Visibility.Collapsed;
+        ClearNotificationsButton.Visibility = hasNotifications ? Visibility.Visible : Visibility.Collapsed;
+
+        FrameworkElement left, right;
+        if (hasMedia)
+        {
+            left = PanelMediaCard;
+            right = hasNotifications ? PanelNotificationsCard : PanelActivityCard;
+        }
+        else if (hasNotifications)
+        {
+            left = PanelNotificationsCard;
+            right = PanelActivityCard;
+        }
+        else
+        {
+            left = PanelActivityCard;
+            right = PanelWidgetsCard;
+        }
+
+        foreach (var card in new FrameworkElement[] { PanelMediaCard, PanelNotificationsCard, PanelActivityCard, PanelWidgetsCard })
+        {
+            if (card == left || card == right)
+            {
+                card.Visibility = Visibility.Visible;
+                Grid.SetColumn(card, card == left ? 0 : 1);
+            }
+            else if (card != PanelMediaCard)
+            {
+                card.Visibility = Visibility.Collapsed;
+            }
+        }
+
+        PanelBody.ColumnDefinitions[0].Width = new GridLength(hasMedia ? 1.45 : 1, GridUnitType.Star);
+        UpdateWidgetActivity();
+    }
+}

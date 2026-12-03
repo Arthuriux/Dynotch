@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Native messaging host launched by the browser for the Dynotch extension. It only relays framed JSON between the
+       browser (stdin/stdout) and the running app (per-user named pipe). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Dynotch.BrowserHost</RootNamespace>
+    <AssemblyName>Dynotch.BrowserHost</AssemblyName>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Published as Native AOT inside the installer: the browser starts it directly, with no .NET runtime installed. -->
+    <PublishAot>true</PublishAot>
+    <OptimizationPreference>Size</OptimizationPreference>
+  </PropertyGroup>
+  <!-- Only the framing/naming code is compiled in: the host never loads (and never locks) the app's DLLs, so Dynotch
+       can be updated while a browser keeps the bridge open. -->
+  <ItemGroup>
+    <Compile Include="..\Dynotch.Core\Browser\MessageFraming.cs" Link="MessageFraming.cs" />
+  </ItemGroup>
+</Project>

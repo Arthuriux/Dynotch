@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Dynotch",
+  "description": "Shows your downloads in the Dynotch island (pause, continue, cancel, open). Needs the Dynotch app for Windows.",
+  "version": "1.2.0",
+  "permissions": [
+    "downloads",
+    "nativeMessaging",
+    "alarms",
+    "storage"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "dynotch@dynotch.app",
+      "strict_min_version": "115.0"
+    }
+  },
+  "action": {
+    "default_title": "Dynotch",
+    "default_popup": "popup.html"
+  }
+}

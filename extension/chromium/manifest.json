@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Dynotch",
+  "description": "Shows your downloads in the Dynotch island (pause, continue, cancel, open). Needs the Dynotch app for Windows.",
+  "version": "1.2.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAnKS0V0qcrqB/3tXQSiCNHrSbofw0pNLRDag+vwpkd96+bFqA/loRdo6CCaJDdH1OOVuuHgP5LyCN2ysQd4A8zKR77g9dAsAtCeJ9lOkp3PA670xImZvGkIAqdByjYYQzlwYm5c07b+xeDv72z9M8/np75yXxtw0MwU7kJhG0NRGl5ws+U9SEFAzpFPC7C55OOoeRxRF9vxPvyQ47o0WUPK/CVT02rEUMSLaVN80cg9SPXWRBhrCdyb+cuNUxMJT5zr/cVTeI3BGmw46Hq1v5qPj1eJw6XKC43dGdX7GnMupdbBBezfPypjlaDqT9oq2UtK9G7+GDE0WPSPYAzmGI5QIDAQAB",
+  "permissions": [
+    "downloads",
+    "nativeMessaging",
+    "alarms",
+    "storage"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "minimum_chrome_version": "110",
+  "action": {
+    "default_title": "Dynotch",
+    "default_popup": "popup.html"
+  }
+}

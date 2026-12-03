@@ -1,0 +1,30 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/Dynotch.App/Dynotch.App.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/Dynotch.BrowserHost/Dynotch.BrowserHost.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/Dynotch.Core/Dynotch.Core.csproj">
+      <Platform Solution="*|x64" Project="Any CPU" />
+    </Project>
+    <Project Path="src/Dynotch.Setup/Dynotch.Setup.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="src/Dynotch.Infrastructure/Dynotch.Infrastructure.csproj">
+      <Platform Solution="*|x64" Project="Any CPU" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Dynotch.IntegrationTests/Dynotch.IntegrationTests.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+    </Project>
+    <Project Path="tests/Dynotch.Tests/Dynotch.Tests.csproj">
+      <Platform Solution="*|x64" Project="Any CPU" />
+    </Project>
+  </Folder>
+</Solution>

@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Per-user installer / updater / uninstaller (spec §56). Native AOT single file: runs on a clean PC without .NET.
+       The app itself (self-contained publish, zipped) is appended to the published exe by tools/build-installer.ps1. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Dynotch.Setup</RootNamespace>
+    <AssemblyName>Dynotch.Setup</AssemblyName>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifier Condition="'$(Platform)' == 'ARM64'">win-arm64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\Dynotch.App\Assets\Dynotch.ico</ApplicationIcon>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <OptimizationPreference>Size</OptimizationPreference>
+    <StackTraceSupport>false</StackTraceSupport>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dynotch.IntegrationTests" />
+  </ItemGroup>
+  <!-- Only the shared names are compiled in (no dependency on the app's assemblies). -->
+  <ItemGroup>
+    <Compile Include="..\Dynotch.Core\Installation\ProductInfo.cs" Link="Shared\ProductInfo.cs" />
+    <Compile Include="..\Dynotch.Core\Browser\MessageFraming.cs" Link="Shared\MessageFraming.cs" />
+  </ItemGroup>
+</Project>

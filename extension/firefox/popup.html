@@ -1,0 +1,24 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; width: 300px; font: 13px system-ui, Segoe UI, sans-serif; background: #16161c; color: #f2f2f5; }
+  main { padding: 14px 16px; }
+  h1 { font-size: 15px; margin: 0 0 10px; }
+  .state { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+  .dot { width: 10px; height: 10px; border-radius: 5px; background: #d9534f; flex: none; }
+  .ok .dot { background: #6ccb5f; }
+  p { color: #b6b6c0; margin: 8px 0 0; line-height: 1.4; white-space: pre-line; }
+  code { color: #f2f2f5; word-break: break-word; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dynotch</h1>
+  <div id="state" class="state"><span class="dot"></span><span id="title"></span></div>
+  <p id="detail"></p>
+</main>
+<script src="popup.js"></script>
+</body>
+</html>

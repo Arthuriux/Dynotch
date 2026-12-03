@@ -1,0 +1,92 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- WinUI 3 desktop app (unpackaged, Windows App SDK self-contained so no runtime installer is needed). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <RootNamespace>Dynotch.App</RootNamespace>
+    <AssemblyName>Dynotch</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Dynotch.ico</ApplicationIcon>
+    <Platforms>x64;ARM64</Platforms>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <UseWinUI>true</UseWinUI>
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>en;es</SatelliteResourceLanguages>
+    <!-- Spec §48: a resident utility should stay light. Workstation GC without the background GC thread, tuned to
+         return memory to the system. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>true</TieredPGO>
+    <!-- SYSLIB1054: classic DllImport is used on purpose for delegate/struct marshalling clarity. -->
+    <NoWarn>$(NoWarn);SYSLIB1054;CA1416</NoWarn>
+  </PropertyGroup>
+
+  <!-- Default to the machine architecture when building from the CLI without -p:Platform. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == '' and '$(Platform)' == 'ARM64'">
+    <RuntimeIdentifier>win-arm64</RuntimeIdentifier>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' == ''">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Dynotch.ico" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Browser extension (spec §31): loaded unpacked by the user from the app folder. -->
+    <Content Include="..\..\extension\**\*" Link="Extension\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" />
+    <PackageReference Include="Microsoft.Windows.SDK.BuildTools" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Vortice.Direct3D11" />
+    <PackageReference Include="NAudio.Wasapi" />
+    <PackageReference Include="ZXing.Net" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+    <PackageReference Include="System.Management" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Integration tests (spec §55) exercise the real Windows providers. -->
+    <InternalsVisibleTo Include="Dynotch.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Dynotch.Core\Dynotch.Core.csproj" />
+    <ProjectReference Include="..\Dynotch.Infrastructure\Dynotch.Infrastructure.csproj" />
+    <!-- Native messaging host: built first and copied next to Dynotch.exe. -->
+    <ProjectReference Include="..\Dynotch.BrowserHost\Dynotch.BrowserHost.csproj" ReferenceOutputAssembly="false" Private="false" />
+  </ItemGroup>
+
+  <Target Name="CopyBrowserHost" AfterTargets="Build">
+    <PropertyGroup>
+      <_HostDir>$(MSBuildThisFileDirectory)..\Dynotch.BrowserHost\bin\$(Platform)\$(Configuration)\net10.0-windows\$(RuntimeIdentifier)\</_HostDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_HostFiles Include="$(_HostDir)Dynotch.BrowserHost.exe;$(_HostDir)Dynotch.BrowserHost.dll;$(_HostDir)Dynotch.BrowserHost.runtimeconfig.json;$(_HostDir)Dynotch.BrowserHost.deps.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_HostFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" Condition="Exists('$(_HostDir)Dynotch.BrowserHost.exe')" />
+    <!-- When publishing, PublishBrowserHost supplies the bridge instead. -->
+    <Warning Text="Dynotch.BrowserHost was not found in $(_HostDir)" Condition="!Exists('$(_HostDir)Dynotch.BrowserHost.exe') and '$(_IsPublishing)' != 'true'" />
+  </Target>
+
+  <!-- Publish (installer, spec §56): the browser bridge as a Native AOT exe, so it runs without an installed .NET runtime
+       (the app itself is self-contained, but the browser starts the bridge on its own). -->
+  <Target Name="PublishBrowserHost" AfterTargets="Publish">
+    <PropertyGroup>
+      <_HostPublishDir>$(MSBuildThisFileDirectory)obj\hostpublish\$(RuntimeIdentifier)\</_HostPublishDir>
+    </PropertyGroup>
+    <MSBuild Projects="..\Dynotch.BrowserHost\Dynotch.BrowserHost.csproj" Targets="Restore;Publish"
+             Properties="Configuration=$(Configuration);Platform=$(Platform);RuntimeIdentifier=$(RuntimeIdentifier);PublishDir=$(_HostPublishDir);_IsPublishing=true" />
+    <ItemGroup>
+      <_StaleHost Include="$(PublishDir)Dynotch.BrowserHost.dll;$(PublishDir)Dynotch.BrowserHost.runtimeconfig.json;$(PublishDir)Dynotch.BrowserHost.deps.json" />
+    </ItemGroup>
+    <Delete Files="@(_StaleHost)" />
+    <Copy SourceFiles="$(_HostPublishDir)Dynotch.BrowserHost.exe" DestinationFolder="$(PublishDir)" />
+  </Target>
+</Project>
