@@ -1,33 +1,68 @@
 using Dynotch.Core.Installation;
+using Dynotch.Shared;
 using Microsoft.Win32;
 
 namespace Dynotch.App.Platform;
 
-/// <summary>"Start with Windows" for the unpackaged build via the per-user Run key (no admin rights needed).
-/// The installer (Phase 22) writes the same value, so the setting and the installer always agree.</summary>
+/// <summary>
+/// "Start with Windows" for the unpackaged build: a shortcut in the user's Startup folder (no admin rights needed).
+/// The installer writes the same shortcut, so the setting and the installer always agree.
+/// Earlier versions used the per-user Run key, which some Windows builds skipped at sign-in without any trace; an entry
+/// of this build found there is moved to the shortcut.
+/// </summary>
 internal sealed class StartupRegistration
 {
-    private const string RunKey = ProductInfo.RunKey;
-    private const string ValueName = ProductInfo.RunValue;
+    private static string ExePath => Environment.ProcessPath!;
 
-    private static string Command => $"\"{Environment.ProcessPath}\" {ProductInfo.StartupArgument}";
+    private static string Command => $"\"{ExePath}\" {ProductInfo.StartupArgument}";
 
-    public bool IsEnabled()
-    {
-        using var key = Registry.CurrentUser.OpenSubKey(RunKey);
-        return key?.GetValue(ValueName) is string value && string.Equals(value, Command, StringComparison.OrdinalIgnoreCase);
-    }
+    public static string LinkPath => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), ProductInfo.StartupShortcutName);
+
+    public bool IsEnabled() =>
+        string.Equals(ShellShortcut.ReadTarget(LinkPath), ExePath, StringComparison.OrdinalIgnoreCase) || LegacyRunValueIsOurs();
 
     public void SetEnabled(bool enabled)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(RunKey, writable: true);
         if (enabled)
         {
-            key.SetValue(ValueName, Command, RegistryValueKind.String);
+            ShellShortcut.Create(LinkPath, ExePath, ProductInfo.StartupArgument, ProductInfo.Name);
+            RemoveLegacyRunValue();
         }
-        else if (key.GetValue(ValueName) is not null)
+        else
         {
-            key.DeleteValue(ValueName, throwOnMissingValue: false);
+            // Only this build's shortcut: another install keeps its own "start with Windows".
+            if (string.Equals(ShellShortcut.ReadTarget(LinkPath), ExePath, StringComparison.OrdinalIgnoreCase))
+            {
+                File.Delete(LinkPath);
+            }
+
+            RemoveLegacyRunValue();
         }
+    }
+
+    /// <summary>At startup: a Run entry left by an earlier version becomes the shortcut.</summary>
+    public void MigrateLegacy()
+    {
+        if (LegacyRunValueIsOurs())
+        {
+            SetEnabled(true);
+        }
+    }
+
+    private static bool LegacyRunValueIsOurs()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(ProductInfo.RunKey);
+        return key?.GetValue(ProductInfo.RunValue) is string value && string.Equals(value, Command, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void RemoveLegacyRunValue()
+    {
+        if (!LegacyRunValueIsOurs())
+        {
+            return;
+        }
+
+        using var key = Registry.CurrentUser.OpenSubKey(ProductInfo.RunKey, writable: true);
+        key?.DeleteValue(ProductInfo.RunValue, throwOnMissingValue: false);
     }
 }

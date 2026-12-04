@@ -3,17 +3,19 @@ using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
 using Dynotch.Core.Installation;
+using Dynotch.Shared;
 using Microsoft.Win32;
 
 namespace Dynotch.Setup;
 
 /// <summary>Where an install lives. Tests point every location (and the registry root) at a sandbox.</summary>
-internal sealed record SetupLayout(string InstallFolder, string ShortcutFolder, string DataFolder, string RegistryRoot = "")
+internal sealed record SetupLayout(string InstallFolder, string ShortcutFolder, string DataFolder, string StartupFolder, string RegistryRoot = "")
 {
     public static SetupLayout Default(string? installFolder = null) => new(
         installFolder ?? ProductInfo.DefaultInstallFolder,
         Environment.GetFolderPath(Environment.SpecialFolder.Programs),
-        ProductInfo.DataFolder);
+        ProductInfo.DataFolder,
+        Environment.GetFolderPath(Environment.SpecialFolder.Startup));
 
     public string AppExe => Path.Combine(InstallFolder, ProductInfo.AppExe);
 
@@ -21,8 +23,12 @@ internal sealed record SetupLayout(string InstallFolder, string ShortcutFolder, 
 
     public string ShortcutPath => Path.Combine(ShortcutFolder, ProductInfo.Name + ".lnk");
 
+    /// <summary>"Start with Windows": a shortcut in the Startup folder (the Run key was skipped by some Windows builds).</summary>
+    public string StartupShortcutPath => Path.Combine(StartupFolder, ProductInfo.StartupShortcutName);
+
     public string Key(string path) => RegistryRoot + path;
 
+    /// <summary>The Run key command written before 0.22.2.</summary>
     public string StartupCommand => $"\"{AppExe}\" {ProductInfo.StartupArgument}";
 }
 
@@ -52,11 +58,12 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
     }
 
     /// <summary>True when "start with Windows" points to this install.</summary>
-    public bool AutostartEnabled()
-    {
-        using var key = Registry.CurrentUser.OpenSubKey(layout.Key(ProductInfo.RunKey));
-        return key?.GetValue(ProductInfo.RunValue) is string value && string.Equals(value, layout.StartupCommand, StringComparison.OrdinalIgnoreCase);
-    }
+    public bool AutostartEnabled() =>
+        string.Equals(StartupTarget(), layout.AppExe, StringComparison.OrdinalIgnoreCase)
+        || string.Equals(RunValue(), layout.StartupCommand, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>What the Startup folder shortcut launches, if there is one.</summary>
+    public string? StartupTarget() => ShellShortcut.ReadTarget(layout.StartupShortcutPath);
 
     /// <param name="zip">The app (self-contained publish) as a zip.</param>
     /// <param name="setupExe">This setup, copied (without the payload) as the uninstaller.</param>
@@ -110,14 +117,14 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
         DeleteFolder(old);
 
         WriteUninstallEntry(version);
-        Shortcut.Create(layout.ShortcutPath, layout.AppExe, null, ProductInfo.Name);
+        ShellShortcut.Create(layout.ShortcutPath, layout.AppExe, null, ProductInfo.Name);
         if (autostart is { } on)
         {
             SetAutostart(on);
         }
-        else if (RunValue() is not null)
+        else if (StartupTarget() is not null || RunValue() is not null)
         {
-            SetAutostart(true); // keep the choice, pointing at this install
+            SetAutostart(true); // keep the choice, pointing at this install (and move an old Run entry to the shortcut)
         }
 
         log("Install finished");
@@ -129,10 +136,7 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
         log($"Uninstall from {folder} (remove data: {removeData})");
         StopBrowserHosts(folder);
 
-        if (RunValue() is { } run && run.Contains(folder, StringComparison.OrdinalIgnoreCase))
-        {
-            SetAutostart(false);
-        }
+        SetAutostart(false); // only this install's entries
 
         RemoveBrowserRegistration(removeAll: removeData);
         TryDelete(layout.ShortcutPath);
@@ -158,15 +162,29 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
 
     public void SetAutostart(bool enabled)
     {
-        using var key = Registry.CurrentUser.CreateSubKey(layout.Key(ProductInfo.RunKey), writable: true);
         if (enabled)
         {
-            key.SetValue(ProductInfo.RunValue, layout.StartupCommand, RegistryValueKind.String);
+            ShellShortcut.Create(layout.StartupShortcutPath, layout.AppExe, ProductInfo.StartupArgument, ProductInfo.Name);
+            RemoveRunValue(onlyThisInstall: false); // the shortcut replaces the old Run entry, as that entry was replaced before
         }
-        else if (key.GetValue(ProductInfo.RunValue) is string current
-                 && current.Contains(layout.InstallFolder, StringComparison.OrdinalIgnoreCase))
+        else
         {
-            // Only this install's entry: a development build elsewhere keeps its own "start with Windows".
+            // Only this install's entries: a development build elsewhere keeps its own "start with Windows".
+            if (StartupTarget() is { } target && target.StartsWith(layout.InstallFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                TryDelete(layout.StartupShortcutPath);
+            }
+
+            RemoveRunValue(onlyThisInstall: true);
+        }
+    }
+
+    private void RemoveRunValue(bool onlyThisInstall)
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(layout.Key(ProductInfo.RunKey), writable: true);
+        if (key?.GetValue(ProductInfo.RunValue) is string current
+            && (!onlyThisInstall || current.Contains(layout.InstallFolder, StringComparison.OrdinalIgnoreCase)))
+        {
             key.DeleteValue(ProductInfo.RunValue, throwOnMissingValue: false);
         }
     }

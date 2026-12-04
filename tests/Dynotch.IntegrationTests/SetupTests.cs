@@ -22,7 +22,7 @@ public sealed class SetupTests : IDisposable
 
     public SetupTests()
     {
-        _layout = new SetupLayout(Path.Combine(_root, "Programs", "Dynotch"), Path.Combine(_root, "StartMenu"), Path.Combine(_root, "Data"), _registryRoot);
+        _layout = new SetupLayout(Path.Combine(_root, "Programs", "Dynotch"), Path.Combine(_root, "StartMenu"), Path.Combine(_root, "Data"), Path.Combine(_root, "Startup"), _registryRoot);
         _engine = new SetupEngine(_layout, _log.Add);
     }
 
@@ -93,11 +93,8 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(new InstalledInfo(_layout.InstallFolder, new Version(1, 2, 3)), _engine.FindInstalled());
         Assert.True(File.Exists(_layout.ShortcutPath));
         Assert.True(new FileInfo(_layout.ShortcutPath).Length > 100);
-        using (var run = Key(ProductInfo.RunKey)!)
-        {
-            Assert.Equal($"\"{_layout.AppExe}\" --startup", run.GetValue(ProductInfo.RunValue));
-        }
-
+        Assert.Equal(_layout.AppExe, _engine.StartupTarget(), ignoreCase: true);
+        Assert.Null(Key(ProductInfo.RunKey)?.GetValue(ProductInfo.RunValue));
         Assert.True(_engine.AutostartEnabled());
     }
 
@@ -181,10 +178,7 @@ public sealed class SetupTests : IDisposable
         Assert.False(File.Exists(_layout.ShortcutPath));
         Assert.Null(Key(ProductInfo.UninstallKey));
         Assert.Null(_engine.FindInstalled());
-        using (var run = Key(ProductInfo.RunKey))
-        {
-            Assert.Null(run?.GetValue(ProductInfo.RunValue));
-        }
+        Assert.False(File.Exists(_layout.StartupShortcutPath));
 
         Assert.Null(Key(keys[0].Key));
         Assert.Null(Key(keys[2].Key));
@@ -198,29 +192,40 @@ public sealed class SetupTests : IDisposable
     [Fact]
     public void Uninstall_keeps_a_start_entry_that_is_not_this_install()
     {
-        Install("1.0.0");
-        using (var run = Registry.CurrentUser.CreateSubKey(_registryRoot + ProductInfo.RunKey))
-        {
-            run.SetValue(ProductInfo.RunValue, @"""D:\dev\Dynotch.exe"" --startup");
-        }
+        Install("1.0.0", autostart: false);
+        var dev = DevBuild();
+        dev.SetAutostart(true);
 
         _engine.Uninstall(removeData: false);
-        using var after = Key(ProductInfo.RunKey)!;
-        Assert.Equal(@"""D:\dev\Dynotch.exe"" --startup", after.GetValue(ProductInfo.RunValue));
+        Assert.Equal(dev.Layout.AppExe, _engine.StartupTarget(), ignoreCase: true);
     }
 
     [Fact]
     public void Declining_autostart_does_not_remove_another_builds_entry()
+    {
+        var dev = DevBuild();
+        dev.SetAutostart(true);
+
+        Install("1.0.0", autostart: false);
+        Assert.Equal(dev.Layout.AppExe, _engine.StartupTarget(), ignoreCase: true);
+        Assert.False(_engine.AutostartEnabled());
+    }
+
+    [Fact]
+    public void An_old_run_entry_becomes_the_startup_shortcut()
     {
         using (var run = Registry.CurrentUser.CreateSubKey(_registryRoot + ProductInfo.RunKey))
         {
             run.SetValue(ProductInfo.RunValue, @"""D:\dev\Dynotch.exe"" --startup");
         }
 
-        Install("1.0.0", autostart: false);
-        using var after = Key(ProductInfo.RunKey)!;
-        Assert.Equal(@"""D:\dev\Dynotch.exe"" --startup", after.GetValue(ProductInfo.RunValue));
+        Install("1.0.0"); // no explicit choice: keep "start with Windows", now as a shortcut to this install
+        Assert.Equal(_layout.AppExe, _engine.StartupTarget(), ignoreCase: true);
+        Assert.Null(Key(ProductInfo.RunKey)?.GetValue(ProductInfo.RunValue));
     }
+
+    /// <summary>A development build elsewhere sharing the same Startup folder.</summary>
+    private SetupEngine DevBuild() => new(_layout with { InstallFolder = Path.Combine(_root, "dev") }, _ => { });
 
     [Fact]
     public void Uninstall_with_data_removes_the_data_folder_and_every_browser_key()

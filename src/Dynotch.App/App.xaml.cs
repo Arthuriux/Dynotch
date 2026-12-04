@@ -189,6 +189,15 @@ public partial class App : Application
                 _island.OpenPanelPage(panelArg["--panel:".Length..]);
             }
 
+            try
+            {
+                Services.GetRequiredService<StartupRegistration>().MigrateLegacy();
+            }
+            catch (Exception ex)
+            {
+                s_log.LogWarning(ex, "Moving \"start with Windows\" to the Startup folder failed.");
+            }
+
             s_log.LogInformation("Startup complete.");
         }
         catch (Exception ex)

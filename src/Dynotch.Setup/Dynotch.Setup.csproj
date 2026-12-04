@@ -25,5 +25,6 @@
   <ItemGroup>
     <Compile Include="..\Dynotch.Core\Installation\ProductInfo.cs" Link="Shared\ProductInfo.cs" />
     <Compile Include="..\Dynotch.Core\Browser\MessageFraming.cs" Link="Shared\MessageFraming.cs" />
+    <Compile Include="..\Shared\ShellShortcut.cs" Link="Shared\ShellShortcut.cs" />
   </ItemGroup>
 </Project>

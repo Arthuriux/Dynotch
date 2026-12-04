@@ -1,21 +1,23 @@
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.Marshalling;
 
-namespace Dynotch.Setup;
+namespace Dynotch.Shared;
 
-/// <summary>Start menu shortcut through the shell's documented IShellLinkW / IPersistFile (source-generated COM, AOT-safe).</summary>
-internal static partial class Shortcut
+/// <summary>
+/// .lnk shortcuts through the shell's documented IShellLinkW / IPersistFile (source-generated COM, AOT-safe). Shared by
+/// the app ("start with Windows") and the installer (Start menu and startup shortcuts).
+/// </summary>
+internal static partial class ShellShortcut
 {
     private static readonly Guid ClsidShellLink = new("00021401-0000-0000-C000-000000000046");
     private static readonly StrategyBasedComWrappers Wrappers = new();
+    private const uint ClsctxInprocServer = 0x1;
+    private const int MaxPath = 32768;
 
     public static void Create(string linkPath, string target, string? arguments, string description)
     {
-        var iid = typeof(IShellLinkW).GUID;
-        Marshal.ThrowExceptionForHR(Native.CoCreateInstance(ClsidShellLink, 0, Native.CLSCTX_INPROC_SERVER, iid, out var unknown));
-        try
+        WithLink(link =>
         {
-            var link = (IShellLinkW)Wrappers.GetOrCreateObjectForComInstance(unknown, CreateObjectFlags.UniqueInstance);
             link.SetPath(target);
             link.SetWorkingDirectory(Path.GetDirectoryName(target)!);
             link.SetDescription(description);
@@ -27,12 +29,59 @@ internal static partial class Shortcut
             link.SetIconLocation(target, 0);
             Directory.CreateDirectory(Path.GetDirectoryName(linkPath)!);
             ((IPersistFile)link).Save(linkPath, true);
+        });
+    }
+
+    /// <summary>The target path of a shortcut, or null when it does not exist or cannot be read.</summary>
+    public static string? ReadTarget(string linkPath)
+    {
+        if (!File.Exists(linkPath))
+        {
+            return null;
+        }
+
+        string? target = null;
+        try
+        {
+            WithLink(link =>
+            {
+                ((IPersistFile)link).Load(linkPath, 0); // STGM_READ
+                var buffer = Marshal.AllocHGlobal(MaxPath * 2);
+                try
+                {
+                    link.GetPath(buffer, MaxPath, 0, 0x4); // SLGP_RAWPATH: no resolution
+                    target = Marshal.PtrToStringUni(buffer);
+                }
+                finally
+                {
+                    Marshal.FreeHGlobal(buffer);
+                }
+            });
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+
+        return string.IsNullOrEmpty(target) ? null : target;
+    }
+
+    private static void WithLink(Action<IShellLinkW> use)
+    {
+        var iid = typeof(IShellLinkW).GUID;
+        Marshal.ThrowExceptionForHR(CoCreateInstance(ClsidShellLink, 0, ClsctxInprocServer, iid, out var unknown));
+        try
+        {
+            use((IShellLinkW)Wrappers.GetOrCreateObjectForComInstance(unknown, CreateObjectFlags.UniqueInstance));
         }
         finally
         {
             Marshal.Release(unknown);
         }
     }
+
+    [LibraryImport("ole32.dll")]
+    private static partial int CoCreateInstance(in Guid clsid, nint outer, uint context, in Guid iid, out nint instance);
 
     [GeneratedComInterface(StringMarshalling = StringMarshalling.Utf16)]
     [Guid("000214F9-0000-0000-C000-000000000046")]

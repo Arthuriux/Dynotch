@@ -20,7 +20,10 @@ public static class ProductInfo
 
     public const string AppExe = "Dynotch.exe";
 
-    /// <summary>Per-user "start with Windows" (Run key value).</summary>
+    /// <summary>"Start with Windows": shortcut name in the user's Startup folder.</summary>
+    public const string StartupShortcutName = Name + ".lnk";
+
+    /// <summary>Per-user Run key value used for "start with Windows" before 0.22.2 (migrated to the shortcut).</summary>
     public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
 
     public const string RunValue = Name;

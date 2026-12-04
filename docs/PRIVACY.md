@@ -8,7 +8,7 @@ Por defecto Dynotch: **sin analíticas, sin publicidad, sin cuenta, sin conexió
 | Logs | `%LOCALAPPDATA%\Dynotch\logs\` | 7 días; sin contenido privado |
 | Portapapeles fijado (y todo, si se activa) | `dynotch.db` + `clipboard\*.png` | solo local; se borra desde Configuración |
 | Bandeja de archivos (solo si se activa "conservar") | `dynotch.db` | solo rutas; los archivos no se copian |
-| Inicio con Windows | `HKCU\...\CurrentVersion\Run` | solo si el usuario lo activa |
+| Inicio con Windows | Acceso directo `Dynotch.lnk` en la carpeta Inicio del usuario | solo si el usuario lo activa |
 
 - Notificaciones: se leen localmente del Centro de notificaciones de Windows, viven solo en memoria y nunca se
   escriben en logs ni en disco. "Mostrar el texto del mensaje" permite ocultarlas al compartir pantalla.

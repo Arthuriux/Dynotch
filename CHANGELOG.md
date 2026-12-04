@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.2] — 2026-12-03 · Iniciar con Windows
+
+### Corregido
+- "Iniciar con Windows" no abría Dynotch al iniciar sesión: Windows omitía su entrada de la clave Run del registro
+  sin dejar ningún error. Ahora la app y el instalador crean un acceso directo en la carpeta de Inicio del usuario.
+  La entrada antigua del registro se convierte automáticamente al abrir la app o al actualizar con el instalador.
+  1 prueba de integración nueva.
+
 ## [0.22.1] — 2026-12-03 · Indicadores de privacidad en Windows recientes
 
 ### Corregido

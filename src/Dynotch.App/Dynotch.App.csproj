@@ -34,6 +34,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Shared\ShellShortcut.cs" Link="Platform\ShellShortcut.cs" />
     <Content Include="Assets\Dynotch.ico" CopyToOutputDirectory="PreserveNewest" />
     <!-- Browser extension (spec §31): loaded unpacked by the user from the app folder. -->
     <Content Include="..\..\extension\**\*" Link="Extension\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
