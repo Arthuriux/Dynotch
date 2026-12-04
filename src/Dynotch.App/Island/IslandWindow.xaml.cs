@@ -37,6 +37,7 @@ public sealed partial class IslandWindow : Window
     private readonly DispatcherQueue _dispatcher;
     private readonly WindowSubclass _subclass;
     private readonly MonitorTracker _monitors;
+    private readonly TopmostKeeper _topmost;
     private readonly IslandSurface _surface;
     private readonly DispatcherQueueTimer _regionTimer;
     private readonly DispatcherQueueTimer _relayoutTimer;
@@ -84,6 +85,7 @@ public sealed partial class IslandWindow : Window
         _surface = new IslandSurface(SurfaceHost, ContentHost);
         _monitors = new MonitorTracker(_displays, _dispatcher, Hwnd);
         _monitors.CandidateChanged += (_, _) => ScheduleRelayout();
+        _topmost = new TopmostKeeper(Hwnd);
 
         _regionTimer = CreateTimer(() => SetRegion(_pendingRegion));
         _relayoutTimer = CreateTimer(Relayout);
@@ -221,6 +223,7 @@ public sealed partial class IslandWindow : Window
         _relayoutTimer.Stop();
         _hideTimer.Stop();
         _monitors.Dispose();
+        _topmost.Dispose();
         _subclass.Dispose();
         Close();
     }

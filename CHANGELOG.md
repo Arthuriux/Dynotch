@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.22.3] — 2026-12-03 · La isla siempre encima
+
+### Corregido
+- La isla podía quedar debajo de otras ventanas: al abrir una página que necesita el teclado (portapapeles, notas,
+  tareas) y no conseguir el foco, el respaldo de activación le quitaba el modo "siempre encima" hasta reiniciar.
+  Ahora ese respaldo conserva el modo en las ventanas que ya lo tenían.
+- Otra ventana "siempre encima" (superposiciones, herramientas de la barra de tareas) podía tapar la isla. Ahora la
+  isla vuelve a ponerse encima cada vez que cambia la ventana activa, por evento y sin sondeo, sin tomar el foco.
+
 ## [0.22.2] — 2026-12-03 · Iniciar con Windows
 
 ### Corregido
