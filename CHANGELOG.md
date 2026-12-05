@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.23.1] — 2026-12-04 · Karaoke, estado de conexión y teclado
+## [0.23.1] — 2026-12-05 · Karaoke, estado de conexión y apariencia de la configuración
 
 ### Añadido
 - Karaoke palabra por palabra (§9): las letras .lrc con tiempo por palabra (LRC mejorado, `<mm:ss.xx>`) iluminan
@@ -14,6 +14,11 @@
 - Extensión 1.3.0: su ventana dice a qué versión de Dynotch y desde qué navegador está conectada y desde qué hora.
   Si no hay conexión, explica el motivo y tiene un botón "Reintentar". Si el navegador no encuentra el registro,
   indica que hay que recargar la extensión o cerrar el navegador por completo.
+- Apariencia de la ventana de configuración (Configuración → Apariencia → Ventana de configuración): estilo según
+  Windows, claro, oscuro o como la isla (con los colores del tema activo); fondo Mica, Mica Alt, acrílico o sólido;
+  menú de secciones a la izquierda, arriba o solo con iconos; color de acento de la isla en interruptores,
+  deslizadores y selección; y modo compacto. Los cambios se aplican al momento. Con alto contraste de Windows se
+  usan siempre los colores del sistema.
 - Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
   Retroceso la descarta.
 

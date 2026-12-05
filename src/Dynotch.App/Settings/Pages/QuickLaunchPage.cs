@@ -49,7 +49,7 @@ public sealed class QuickLaunchPage : SettingsPageBase
         _empty = new TextBlock
         {
             Text = Loc.Get("Launch_Empty"),
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
             Margin = new Thickness(1, 8, 0, 0),
         };
         Add(_empty);
@@ -100,7 +100,7 @@ public sealed class QuickLaunchPage : SettingsPageBase
         {
             Glyph = "", // gripper: drag to reorder
             FontSize = 14,
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
         });
 
         var glyph = new FontIcon { Glyph = QuickLaunchIcons.GlyphFor(item.Kind), FontSize = 20 };
@@ -119,7 +119,7 @@ public sealed class QuickLaunchPage : SettingsPageBase
             Text = string.IsNullOrEmpty(item.Arguments) ? item.Target : $"{item.Target}  {item.Arguments}",
             TextTrimming = TextTrimming.CharacterEllipsis,
             Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-            Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+            Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
         });
         Grid.SetColumn(text, 2);
         grid.Children.Add(text);
@@ -268,7 +268,7 @@ public sealed class QuickLaunchPage : SettingsPageBase
         var error = new TextBlock
         {
             Text = Loc.Get("Launch_Invalid"),
-            Foreground = (Brush)Application.Current.Resources["SystemFillColorCriticalBrush"],
+            Foreground = SettingsWindow.ThemeBrush("SystemFillColorCriticalBrush"),
             TextWrapping = TextWrapping.Wrap,
             Visibility = Visibility.Collapsed,
         };

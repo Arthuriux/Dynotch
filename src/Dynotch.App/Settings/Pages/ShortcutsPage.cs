@@ -169,7 +169,7 @@ public sealed class ShortcutsPage : SettingsPageBase
             {
                 HotkeyState.Registered => new SolidColorBrush(Windows.UI.Color.FromArgb(255, 108, 203, 95)),
                 HotkeyState.InUse or HotkeyState.Conflict => new SolidColorBrush(Windows.UI.Color.FromArgb(255, 252, 185, 0)),
-                _ => (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                _ => SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
             };
         }
     }

@@ -124,8 +124,8 @@ public sealed class WidgetsPage : SettingsPageBase
             Padding = new Thickness(0, 4, 0, 4),
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(1),
-            Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
+            BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
         };
 
         foreach (var widget in cell.Widgets)

@@ -154,6 +154,28 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reducir movimiento</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Sustituye rebotes y transformaciones por fundidos breves.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Velocidad de animación</value></data>
+  <data name="SettingsLook_Header" xml:space="preserve"><value>Ventana de configuración</value></data>
+  <data name="SettingsLook_Intro" xml:space="preserve"><value>Cómo se ve esta ventana. Los cambios se aplican al momento.</value></data>
+  <data name="SettingsLook_Style" xml:space="preserve"><value>Estilo</value></data>
+  <data name="SettingsLook_Style_Desc" xml:space="preserve"><value>«Como la isla» usa los colores del tema activo de la isla.</value></data>
+  <data name="SettingsLook_Style_System" xml:space="preserve"><value>Según Windows</value></data>
+  <data name="SettingsLook_Style_Light" xml:space="preserve"><value>Claro</value></data>
+  <data name="SettingsLook_Style_Dark" xml:space="preserve"><value>Oscuro</value></data>
+  <data name="SettingsLook_Style_Island" xml:space="preserve"><value>Como la isla</value></data>
+  <data name="SettingsLook_Backdrop" xml:space="preserve"><value>Fondo</value></data>
+  <data name="SettingsLook_Backdrop_Desc" xml:space="preserve"><value>Mica toma un tono suave de tu fondo de escritorio; acrílico deja ver las ventanas de detrás. No se usa con el estilo de la isla.</value></data>
+  <data name="SettingsLook_Backdrop_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="SettingsLook_Backdrop_MicaAlt" xml:space="preserve"><value>Mica Alt (más color)</value></data>
+  <data name="SettingsLook_Backdrop_Acrylic" xml:space="preserve"><value>Acrílico</value></data>
+  <data name="SettingsLook_Backdrop_Solid" xml:space="preserve"><value>Sólido</value></data>
+  <data name="SettingsLook_Navigation" xml:space="preserve"><value>Menú de secciones</value></data>
+  <data name="SettingsLook_Navigation_Left" xml:space="preserve"><value>A la izquierda</value></data>
+  <data name="SettingsLook_Navigation_Top" xml:space="preserve"><value>Arriba</value></data>
+  <data name="SettingsLook_Navigation_Icons" xml:space="preserve"><value>Solo iconos</value></data>
+  <data name="SettingsLook_Accent" xml:space="preserve"><value>Color de acento de la isla</value></data>
+  <data name="SettingsLook_Accent_Desc" xml:space="preserve"><value>Interruptores, deslizadores y la selección usan el acento del tema de la isla en lugar del de Windows.</value></data>
+  <data name="SettingsLook_Compact" xml:space="preserve"><value>Compacta</value></data>
+  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Tarjetas más pequeñas y menos espacio.</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Temas</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Eventos de prueba</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Envía actividades de ejemplo a la isla para probar el sistema de estados y prioridades.</value></data>

@@ -86,8 +86,8 @@ public sealed class NotificationsPage : SettingsPageBase
             Padding = new Thickness(16, 4, 16, 4),
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(1),
-            Background = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
-            BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
+            BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
         });
     }
 }

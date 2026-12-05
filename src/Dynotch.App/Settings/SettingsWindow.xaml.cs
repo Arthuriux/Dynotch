@@ -48,18 +48,7 @@ public sealed partial class SettingsWindow : Window
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(TitleBar);
 
-        if (MicaController.IsSupported())
-        {
-            SystemBackdrop = new MicaBackdrop();
-        }
-        else if (DesktopAcrylicController.IsSupported())
-        {
-            SystemBackdrop = new DesktopAcrylicBackdrop();
-        }
-        else
-        {
-            RootGrid.Background = (Brush)Application.Current.Resources["ApplicationPageBackgroundThemeBrush"];
-        }
+        InitializeLook();
 
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "Dynotch.ico");
         if (File.Exists(iconPath))
@@ -122,6 +111,7 @@ public sealed partial class SettingsWindow : Window
         }
 
         IsHidden = false;
+        RefreshLook(); // high contrast may have changed while hidden
         AppWindow.Show();
     }
 

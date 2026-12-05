@@ -1,0 +1,39 @@
+using Dynotch.Core.Settings;
+
+namespace Dynotch.Tests.Settings;
+
+public class SettingsWindowLookTests
+{
+    [Fact]
+    public void Defaults_keep_the_previous_look()
+    {
+        var look = new AppSettings().Appearance.SettingsWindow;
+        Assert.Equal(SettingsWindowStyle.System, look.Style);
+        Assert.Equal(SettingsWindowBackdrop.Mica, look.Backdrop);
+        Assert.Equal(SettingsWindowNavigation.Left, look.Navigation);
+        Assert.False(look.IslandAccent);
+        Assert.False(look.Compact);
+    }
+
+    [Fact]
+    public void Round_trips_and_old_files_without_it_still_load()
+    {
+        var settings = new AppSettings();
+        settings = settings with
+        {
+            Appearance = settings.Appearance with
+            {
+                SettingsWindow = new SettingsWindowLook { Style = SettingsWindowStyle.Island, Backdrop = SettingsWindowBackdrop.Acrylic, Navigation = SettingsWindowNavigation.Top, IslandAccent = true, Compact = true },
+            },
+        };
+
+        var json = SettingsSerializer.Serialize(settings);
+        Assert.Contains("\"Island\"", json, StringComparison.Ordinal);
+        var back = SettingsSerializer.Deserialize(json, out var valid);
+        Assert.True(valid);
+        Assert.Equal(settings.Appearance.SettingsWindow, back.Appearance.SettingsWindow);
+
+        var old = SettingsSerializer.Deserialize("""{"schemaVersion":1,"appearance":{"themeId":"midnight"}}""", out _);
+        Assert.Equal(new SettingsWindowLook(), old.Appearance.SettingsWindow);
+    }
+}

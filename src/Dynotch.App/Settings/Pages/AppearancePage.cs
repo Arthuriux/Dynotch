@@ -85,9 +85,31 @@ public sealed class AppearancePage : SettingsPageBase
         Card("Appearance_Speed", SliderFor(0.5, 2, 0.05, a.Speed,
             v => Update(s => s with { Animation = s.Animation with { Speed = v } }), "0.00×"));
 
+        // The settings window itself.
+        var look = Current.Appearance.SettingsWindow;
+        Header("SettingsLook_Header");
+        Paragraph(Loc.Get("SettingsLook_Intro"));
+        Card("SettingsLook_Style", Combo(
+            Enum.GetValues<SettingsWindowStyle>().Select(v => (v, Loc.Get($"SettingsLook_Style_{v}"))),
+            look.Style,
+            v => UpdateLook(l => l with { Style = v })), "SettingsLook_Style_Desc");
+        Card("SettingsLook_Backdrop", Combo(
+            Enum.GetValues<SettingsWindowBackdrop>().Select(v => (v, Loc.Get($"SettingsLook_Backdrop_{v}"))),
+            look.Backdrop,
+            v => UpdateLook(l => l with { Backdrop = v })), "SettingsLook_Backdrop_Desc");
+        Card("SettingsLook_Navigation", Combo(
+            Enum.GetValues<SettingsWindowNavigation>().Select(v => (v, Loc.Get($"SettingsLook_Navigation_{v}"))),
+            look.Navigation,
+            v => UpdateLook(l => l with { Navigation = v })));
+        Card("SettingsLook_Accent", Toggle(look.IslandAccent, on => UpdateLook(l => l with { IslandAccent = on })), "SettingsLook_Accent_Desc");
+        Card("SettingsLook_Compact", Toggle(look.Compact, on => UpdateLook(l => l with { Compact = on })), "SettingsLook_Compact_Desc");
+
         // Leaving the page without saving drops the live preview.
         Unloaded += (_, _) => _themes.EndPreview();
     }
+
+    private void UpdateLook(Func<SettingsWindowLook, SettingsWindowLook> change) =>
+        Update(s => s with { Appearance = s.Appearance with { SettingsWindow = change(s.Appearance.SettingsWindow) } });
 
     // ------------------------------------------------------------------ gallery
 
@@ -115,7 +137,7 @@ public sealed class AppearancePage : SettingsPageBase
             Height = 104,
             Padding = new Thickness(6),
             BorderThickness = new Thickness(active ? 2 : 1),
-            BorderBrush = active ? (Brush)Application.Current.Resources["AccentFillColorDefaultBrush"] : (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            BorderBrush = active ? SettingsWindow.ThemeBrush("AccentFillColorDefaultBrush") : SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
         };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, theme.Name);
         button.Click += (_, _) =>
@@ -203,7 +225,7 @@ public sealed class AppearancePage : SettingsPageBase
             Height = 20,
             CornerRadius = new CornerRadius(4),
             Background = new SolidColorBrush(color),
-            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
             BorderThickness = new Thickness(1),
         };
         var label = new TextBlock { Text = ThemeColor.Parse(value, default).ToString(), VerticalAlignment = VerticalAlignment.Center, FontFamily = new FontFamily("Consolas") };

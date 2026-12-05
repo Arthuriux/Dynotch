@@ -18,6 +18,12 @@ public abstract class SettingsPageBase : UserControl
     protected SettingsPageBase(string titleKey)
     {
         Settings = App.Services.GetRequiredService<SettingsService>();
+        if (Current.Appearance.SettingsWindow.Compact)
+        {
+            _body.Spacing = 2;
+            _body.Margin = new Thickness(24, 12, 24, 24);
+        }
+
         _body.Children.Add(new TextBlock
         {
             Text = Loc.Get(titleKey),
@@ -61,14 +67,15 @@ public abstract class SettingsPageBase : UserControl
     {
         Text = text,
         TextWrapping = TextWrapping.Wrap,
-        Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
         Margin = new Thickness(1, 0, 0, 6),
     });
 
     /// <summary>A settings card: title (+ optional description) on the left, control on the right.</summary>
     protected Border Card(string titleKey, FrameworkElement? control, string? descriptionKey = null)
     {
-        var grid = new Grid { ColumnSpacing = 16, MinHeight = 44 };
+        var compact = Current.Appearance.SettingsWindow.Compact;
+        var grid = new Grid { ColumnSpacing = 16, MinHeight = compact ? 34 : 44 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
@@ -81,7 +88,7 @@ public abstract class SettingsPageBase : UserControl
                 Text = Loc.Get(descriptionKey),
                 TextWrapping = TextWrapping.Wrap,
                 Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
-                Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+                Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
             });
         }
 
@@ -102,11 +109,11 @@ public abstract class SettingsPageBase : UserControl
         var card = new Border
         {
             Child = grid,
-            Padding = new Thickness(16, 10, 16, 10),
+            Padding = compact ? new Thickness(12, 4, 12, 4) : new Thickness(16, 10, 16, 10),
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(1),
-            Background = (Brush)Application.Current.Resources["CardBackgroundFillColorDefaultBrush"],
-            BorderBrush = (Brush)Application.Current.Resources["CardStrokeColorDefaultBrush"],
+            Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
+            BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
         };
         Add(card);
         return card;

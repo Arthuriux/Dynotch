@@ -70,7 +70,7 @@ public sealed class PrivacyPage : SettingsPageBase
     private static TextBlock Info(string text) => new()
     {
         Text = text,
-        Foreground = (Brush)Application.Current.Resources["TextFillColorSecondaryBrush"],
+        Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
     };
 
     private async Task ConfirmAsync(string titleKey, string messageKey, Action action)

@@ -154,6 +154,28 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Replaces springs and morphs with short fades.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Animation speed</value></data>
+  <data name="SettingsLook_Header" xml:space="preserve"><value>Settings window</value></data>
+  <data name="SettingsLook_Intro" xml:space="preserve"><value>How this window looks. Changes apply right away.</value></data>
+  <data name="SettingsLook_Style" xml:space="preserve"><value>Style</value></data>
+  <data name="SettingsLook_Style_Desc" xml:space="preserve"><value>“Like the island” uses the colors of the active island theme.</value></data>
+  <data name="SettingsLook_Style_System" xml:space="preserve"><value>Windows setting</value></data>
+  <data name="SettingsLook_Style_Light" xml:space="preserve"><value>Light</value></data>
+  <data name="SettingsLook_Style_Dark" xml:space="preserve"><value>Dark</value></data>
+  <data name="SettingsLook_Style_Island" xml:space="preserve"><value>Like the island</value></data>
+  <data name="SettingsLook_Backdrop" xml:space="preserve"><value>Background</value></data>
+  <data name="SettingsLook_Backdrop_Desc" xml:space="preserve"><value>Mica takes a soft tint from your wallpaper; acrylic lets the windows behind show through. Not used with the island style.</value></data>
+  <data name="SettingsLook_Backdrop_Mica" xml:space="preserve"><value>Mica</value></data>
+  <data name="SettingsLook_Backdrop_MicaAlt" xml:space="preserve"><value>Mica Alt (more color)</value></data>
+  <data name="SettingsLook_Backdrop_Acrylic" xml:space="preserve"><value>Acrylic</value></data>
+  <data name="SettingsLook_Backdrop_Solid" xml:space="preserve"><value>Solid</value></data>
+  <data name="SettingsLook_Navigation" xml:space="preserve"><value>Section menu</value></data>
+  <data name="SettingsLook_Navigation_Left" xml:space="preserve"><value>On the left</value></data>
+  <data name="SettingsLook_Navigation_Top" xml:space="preserve"><value>On top</value></data>
+  <data name="SettingsLook_Navigation_Icons" xml:space="preserve"><value>Icons only</value></data>
+  <data name="SettingsLook_Accent" xml:space="preserve"><value>Island accent color</value></data>
+  <data name="SettingsLook_Accent_Desc" xml:space="preserve"><value>Switches, sliders and the selection use the island theme accent instead of the Windows one.</value></data>
+  <data name="SettingsLook_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Smaller cards and less spacing.</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Themes</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Test events</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Send sample activities to the island to try the state and priority system.</value></data>

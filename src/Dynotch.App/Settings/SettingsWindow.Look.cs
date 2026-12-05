@@ -1,0 +1,264 @@
+using Dynotch.App.Platform;
+using Dynotch.Core.Settings;
+using Dynotch.Core.Themes;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
+
+namespace Dynotch.App.Settings;
+
+/// <summary>
+/// Look of the settings window (Configuración → Apariencia → Ventana de configuración): light/dark or the island
+/// theme, Windows 11 material, menu position, island accent and compact cards. Applied live.
+/// </summary>
+public sealed partial class SettingsWindow
+{
+    // Template keys that use the accent color, by role (lightweight styling of the Fluent controls).
+    private static readonly string[] AccentFill =
+    [
+        "AccentFillColorDefaultBrush", "ToggleSwitchFillOn", "ToggleSwitchStrokeOn", "SliderTrackValueFill", "SliderThumbBackground",
+        "NavigationViewSelectionIndicatorForeground", "AccentButtonBackground", "CheckBoxCheckBackgroundFillChecked",
+        "CheckBoxCheckBackgroundStrokeChecked", "RadioButtonOuterEllipseCheckedFill", "RadioButtonOuterEllipseCheckedStroke",
+        "ProgressBarForeground", "ComboBoxItemPillFillBrush", "ListViewItemSelectionIndicatorBrush",
+    ];
+
+    private static readonly string[] AccentFillHover =
+    [
+        "AccentFillColorSecondaryBrush", "ToggleSwitchFillOnPointerOver", "SliderTrackValueFillPointerOver", "SliderThumbBackgroundPointerOver",
+        "AccentButtonBackgroundPointerOver", "CheckBoxCheckBackgroundFillCheckedPointerOver", "RadioButtonOuterEllipseCheckedFillPointerOver",
+    ];
+
+    private static readonly string[] AccentFillPressed =
+    [
+        "AccentFillColorTertiaryBrush", "ToggleSwitchFillOnPressed", "SliderTrackValueFillPressed", "SliderThumbBackgroundPressed",
+        "AccentButtonBackgroundPressed", "CheckBoxCheckBackgroundFillCheckedPressed", "RadioButtonOuterEllipseCheckedFillPressed",
+    ];
+
+    private static readonly string[] AccentText =
+    [
+        "AccentTextFillColorPrimaryBrush", "AccentTextFillColorSecondaryBrush", "AccentTextFillColorTertiaryBrush", "HyperlinkButtonForeground",
+    ];
+
+    private static readonly string[] OnAccent =
+    [
+        "TextOnAccentFillColorPrimaryBrush", "AccentButtonForeground", "AccentButtonForegroundPointerOver", "AccentButtonForegroundPressed",
+        "ToggleSwitchKnobFillOn", "ToggleSwitchKnobFillOnPointerOver", "ToggleSwitchKnobFillOnPressed",
+        "CheckBoxCheckGlyphForegroundChecked", "CheckBoxCheckGlyphForegroundCheckedPointerOver", "CheckBoxCheckGlyphForegroundCheckedPressed",
+        "RadioButtonCheckGlyphFill", "RadioButtonCheckGlyphFillPointerOver", "RadioButtonCheckGlyphFillPressed",
+    ];
+
+    private static ElementTheme s_theme = ElementTheme.Dark;
+    private static ResourceDictionary? s_overrides;
+
+    private SettingsWindowLook? _look;
+    private string? _lookKey;
+    private string? _pageKey;
+
+    /// <summary>
+    /// A theme brush as the settings window shows it now (its light/dark and island accent), for pages built in code:
+    /// <c>Application.Current.Resources</c> would give the brush of the Windows theme, not of this window.
+    /// </summary>
+    internal static Brush ThemeBrush(string key)
+    {
+        var theme = s_theme == ElementTheme.Light ? "Light" : "Dark";
+        if (s_overrides is not null && s_overrides.ThemeDictionaries.TryGetValue(theme, out var t) && t is ResourceDictionary own && own.TryGetValue(key, out var hit) && hit is Brush brush)
+        {
+            return brush;
+        }
+
+        // Same theme as the app: its own brush. Otherwise the Fluent value of the other theme (the theme dictionaries of
+        // XamlControlsResources cannot be read from code).
+        var appTheme = Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark;
+        if (s_theme != appTheme && FluentColors.TryGetValue((key, s_theme == ElementTheme.Light), out var color))
+        {
+            return new SolidColorBrush(color);
+        }
+
+        return (Brush)Application.Current.Resources[key];
+    }
+
+    // Fluent (Windows 11) values of the brushes the settings pages set in code, per theme (true = light).
+    private static readonly Dictionary<(string Key, bool Light), Color> FluentColors = new()
+    {
+        [("TextFillColorSecondaryBrush", true)] = Color.FromArgb(0x9E, 0, 0, 0),
+        [("TextFillColorSecondaryBrush", false)] = Color.FromArgb(0xC5, 0xFF, 0xFF, 0xFF),
+        [("CardBackgroundFillColorDefaultBrush", true)] = Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF),
+        [("CardBackgroundFillColorDefaultBrush", false)] = Color.FromArgb(0x0D, 0xFF, 0xFF, 0xFF),
+        [("CardStrokeColorDefaultBrush", true)] = Color.FromArgb(0x0F, 0, 0, 0),
+        [("CardStrokeColorDefaultBrush", false)] = Color.FromArgb(0x19, 0, 0, 0),
+        [("SystemFillColorCriticalBrush", true)] = Color.FromArgb(0xFF, 0xC4, 0x2B, 0x1C),
+        [("SystemFillColorCriticalBrush", false)] = Color.FromArgb(0xFF, 0xFF, 0x99, 0xA4),
+        [("ApplicationPageBackgroundThemeBrush", true)] = Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3),
+        [("ApplicationPageBackgroundThemeBrush", false)] = Color.FromArgb(0xFF, 0x20, 0x20, 0x20),
+        [("AccentFillColorDefaultBrush", true)] = Color.FromArgb(0xFF, 0x00, 0x5F, 0xB8),
+        [("AccentFillColorDefaultBrush", false)] = Color.FromArgb(0xFF, 0x60, 0xCD, 0xFF),
+    };
+
+    private void InitializeLook()
+    {
+        var settings = App.Services.GetRequiredService<SettingsService>();
+        var themes = App.Services.GetRequiredService<ThemeService>();
+        EventHandler<SettingsChangedEventArgs> onSettings = (_, e) =>
+        {
+            if (e.Previous.Appearance != e.Current.Appearance)
+            {
+                DispatcherQueue.TryEnqueue(ApplyLook);
+            }
+        };
+        EventHandler onTheme = (_, _) => DispatcherQueue.TryEnqueue(ApplyLook);
+        settings.Changed += onSettings;
+        themes.Changed += onTheme;
+        Closed += (_, _) =>
+        {
+            settings.Changed -= onSettings;
+            themes.Changed -= onTheme;
+        };
+        ApplyLook();
+    }
+
+    /// <summary>Called when the Windows high-contrast setting changes, so the window drops or restores its colors.</summary>
+    internal void RefreshLook()
+    {
+        _lookKey = null;
+        ApplyLook();
+    }
+
+    private void ApplyLook()
+    {
+        var look = App.Services.GetRequiredService<SettingsService>().Current.Appearance.SettingsWindow;
+        var theme = App.Services.GetRequiredService<ThemeService>().Effective;
+        var highContrast = SystemAccessibility.HighContrast; // the system colors win (spec §47)
+        var island = look.Style == SettingsWindowStyle.Island && !highContrast;
+        var accent = (island || look.IslandAccent) && !highContrast ? theme.AccentColor : (ThemeColor?)null;
+        var key = $"{look}|{highContrast}|{(island ? theme.Background : null)}|{accent}";
+        if (key == _lookKey)
+        {
+            return;
+        }
+
+        _look = look;
+        _lookKey = key;
+
+        // Background: the island color, a Windows 11 material, or the plain page color.
+        SystemBackdrop = island || highContrast ? null : Backdrop(look.Backdrop);
+
+        var requested = highContrast ? ElementTheme.Default : look.Style switch
+        {
+            SettingsWindowStyle.Light => ElementTheme.Light,
+            SettingsWindowStyle.Dark => ElementTheme.Dark,
+            SettingsWindowStyle.Island => theme.IsLight ? ElementTheme.Light : ElementTheme.Dark,
+            _ => ElementTheme.Default,
+        };
+        s_overrides = AccentResources(accent);
+        RootGrid.Resources = s_overrides;
+        // Switching the theme away and back makes every {ThemeResource} look the new dictionaries up.
+        RootGrid.RequestedTheme = requested == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+        RootGrid.RequestedTheme = requested;
+
+        Nav.PaneDisplayMode = look.Navigation switch
+        {
+            SettingsWindowNavigation.Top => NavigationViewPaneDisplayMode.Top,
+            SettingsWindowNavigation.Icons => NavigationViewPaneDisplayMode.LeftCompact,
+            _ => NavigationViewPaneDisplayMode.Left,
+        };
+        Nav.IsPaneToggleButtonVisible = look.Navigation == SettingsWindowNavigation.Icons;
+        // ActualTheme is not resolved until the window is shown: work it out the same way.
+        s_theme = requested != ElementTheme.Default ? requested
+            : RootGrid.IsLoaded && RootGrid.ActualTheme != ElementTheme.Default ? RootGrid.ActualTheme
+            : Application.Current.RequestedTheme == ApplicationTheme.Light ? ElementTheme.Light : ElementTheme.Dark;
+        UpdateCaptionButtons();
+        RootGrid.Background = island
+            ? new SolidColorBrush(ToColor(theme.BackgroundColor.WithAlpha(255)))
+            : SystemBackdrop is null ? ThemeBrush("ApplicationPageBackgroundThemeBrush") : null;
+        // Pages read colors and spacing when built: rebuild only when those changed (menu or material don't).
+        var pageKey = $"{s_theme}|{accent}|{look.Compact}";
+        if (_pageKey is not null && pageKey != _pageKey)
+        {
+            RebuildPage();
+        }
+
+        _pageKey = pageKey;
+    }
+
+    private void RebuildPage()
+    {
+        if (!IsHidden && Nav.SelectedItem is NavigationViewItem { Tag: Section current } && Nav.Content is not null)
+        {
+            Show(current);
+        }
+    }
+
+    private static SystemBackdrop? Backdrop(SettingsWindowBackdrop kind)
+    {
+        switch (kind)
+        {
+            case SettingsWindowBackdrop.Mica or SettingsWindowBackdrop.MicaAlt when MicaController.IsSupported():
+                return new MicaBackdrop { Kind = kind == SettingsWindowBackdrop.MicaAlt ? MicaKind.BaseAlt : MicaKind.Base };
+            case SettingsWindowBackdrop.Solid:
+                return null;
+            default:
+                // Acrylic, or Mica on Windows 10.
+                return DesktopAcrylicController.IsSupported() ? new DesktopAcrylicBackdrop() : null;
+        }
+    }
+
+    /// <summary>The island accent for the Fluent controls, readable on light and dark pages.</summary>
+    private static ResourceDictionary AccentResources(ThemeColor? accent)
+    {
+        var resources = new ResourceDictionary();
+        if (accent is not { } a)
+        {
+            return resources;
+        }
+
+        var fill = Color.FromArgb(255, a.R, a.G, a.B);
+        var onAccent = a.Luminance > 0.55 ? Color.FromArgb(255, 0, 0, 0) : Color.FromArgb(255, 255, 255, 255);
+        foreach (var (name, dark) in new[] { ("Light", false), ("Dark", true) })
+        {
+            var dictionary = new ResourceDictionary();
+            Set(dictionary, AccentFill, fill);
+            Set(dictionary, AccentFillHover, Color.FromArgb(230, a.R, a.G, a.B));
+            Set(dictionary, AccentFillPressed, Color.FromArgb(204, a.R, a.G, a.B));
+            // Accent text: lighter on dark pages, darker on light ones, so links stay readable.
+            Set(dictionary, AccentText, dark ? Mix(fill, 255, 0.35) : Mix(fill, 0, 0.3));
+            Set(dictionary, OnAccent, onAccent);
+            dictionary["SystemAccentColor"] = fill;
+            resources.ThemeDictionaries[name] = dictionary;
+        }
+
+        return resources;
+    }
+
+    private static void Set(ResourceDictionary dictionary, string[] keys, Color color)
+    {
+        foreach (var key in keys)
+        {
+            dictionary[key] = new SolidColorBrush(color);
+        }
+    }
+
+    private static Color Mix(Color c, byte toward, double amount) => Color.FromArgb(
+        255,
+        (byte)Math.Round(c.R + ((toward - c.R) * amount)),
+        (byte)Math.Round(c.G + ((toward - c.G) * amount)),
+        (byte)Math.Round(c.B + ((toward - c.B) * amount)));
+
+    private static Color ToColor(ThemeColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
+
+    /// <summary>The title bar is drawn by the app (ExtendsContentIntoTitleBar): its buttons follow the page theme.</summary>
+    private void UpdateCaptionButtons()
+    {
+        var bar = AppWindow.TitleBar;
+        var dark = s_theme == ElementTheme.Dark;
+        bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
+        bar.ButtonForegroundColor = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;
+        bar.ButtonHoverForegroundColor = bar.ButtonForegroundColor;
+        bar.ButtonHoverBackgroundColor = dark ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(24, 0, 0, 0);
+        bar.ButtonPressedBackgroundColor = dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(40, 0, 0, 0);
+        bar.ButtonInactiveForegroundColor = dark ? Color.FromArgb(140, 255, 255, 255) : Color.FromArgb(140, 0, 0, 0);
+    }
+}

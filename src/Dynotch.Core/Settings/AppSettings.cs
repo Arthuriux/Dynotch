@@ -233,6 +233,31 @@ public sealed record AppearanceSettings
 {
     /// <summary>Active island theme (built-in id or a custom theme id).</summary>
     public string ThemeId { get; init; } = Dynotch.Core.Themes.BuiltInThemes.DefaultId;
+
+    /// <summary>Look of the settings window itself (not the island).</summary>
+    public SettingsWindowLook SettingsWindow { get; init; } = new();
+}
+
+/// <summary>Light/dark for the settings window. <see cref="Island"/> paints it with the active island theme.</summary>
+public enum SettingsWindowStyle { System, Light, Dark, Island }
+
+/// <summary>Window background: Windows 11 materials or a plain color.</summary>
+public enum SettingsWindowBackdrop { Mica, MicaAlt, Acrylic, Solid }
+
+/// <summary>Where the section list goes: on the left, as a bar on top, or as icons only.</summary>
+public enum SettingsWindowNavigation { Left, Top, Icons }
+
+public sealed record SettingsWindowLook
+{
+    public SettingsWindowStyle Style { get; init; } = SettingsWindowStyle.System;
+    public SettingsWindowBackdrop Backdrop { get; init; } = SettingsWindowBackdrop.Mica;
+    public SettingsWindowNavigation Navigation { get; init; } = SettingsWindowNavigation.Left;
+
+    /// <summary>Use the island theme accent (toggles, sliders, selection) instead of the Windows accent.</summary>
+    public bool IslandAccent { get; init; }
+
+    /// <summary>Tighter cards and menu.</summary>
+    public bool Compact { get; init; }
 }
 
 /// <summary>Global shortcuts ("Ctrl+Alt+Space"; empty = disabled). Defaults from spec §46.</summary>

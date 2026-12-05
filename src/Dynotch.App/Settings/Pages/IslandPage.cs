@@ -109,7 +109,7 @@ public sealed class IslandPage : SettingsPageBase
             {
                 Glyph = "",
                 FontSize = 14,
-                Foreground = (Microsoft.UI.Xaml.Media.Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextFillColorSecondaryBrush"],
+                Foreground = SettingsWindow.ThemeBrush("TextFillColorSecondaryBrush"),
             });
             var icon = new FontIcon { Glyph = glyph, FontSize = 16 };
             Grid.SetColumn(icon, 1);
