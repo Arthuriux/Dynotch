@@ -198,3 +198,26 @@ public class LyricsTitleCleanerTests
         Assert.Equal(expectedArtist, q.Artist);
     }
 }
+
+public class LyricsTintTests
+{
+    [Fact]
+    public void Colorful_covers_get_the_same_strength_whatever_their_brightness()
+    {
+        var darkRed = LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, 90, 10, 10))!.Value;
+        var brightRed = LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, 250, 120, 120))!.Value;
+        Assert.Equal(darkRed, brightRed); // same hue → same background
+
+        var blue = LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, 30, 60, 200))!.Value;
+        Assert.True(blue.B > blue.R && blue.B > blue.G);
+    }
+
+    [Theory]
+    [InlineData(0, 0, 0)]       // black thumbnail
+    [InlineData(128, 128, 128)] // gray
+    [InlineData(70, 72, 75)]    // near-gray
+    [InlineData(250, 250, 250)] // white
+    [InlineData(10, 8, 12)]     // almost black
+    public void Covers_without_a_clear_color_use_the_theme(byte r, byte g, byte b) =>
+        Assert.Null(LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, r, g, b)));
+}

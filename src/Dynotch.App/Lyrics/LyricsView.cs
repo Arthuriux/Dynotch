@@ -305,15 +305,17 @@ internal sealed class LyricsView : Grid
             return; // the track changed while decoding
         }
 
-        Background = color is { } c ? Tint(c) : null;
+        // Same strength for every song; covers without a clear color keep the theme background.
+        var tint = color is { } c ? LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, c.R, c.G, c.B)) : null;
+        Background = tint is { } t ? Tint(Color.FromArgb(255, t.R, t.G, t.B)) : null;
     }
 
     /// <summary>A soft vertical gradient of the cover color, translucent so the island theme still shows through.</summary>
     private static Brush Tint(Color c)
     {
         var brush = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(150, c.R, c.G, c.B), Offset = 0 });
-        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(60, c.R, c.G, c.B), Offset = 1 });
+        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(200, c.R, c.G, c.B), Offset = 0 });
+        brush.GradientStops.Add(new GradientStop { Color = Color.FromArgb(120, c.R, c.G, c.B), Offset = 1 });
         return brush;
     }
 

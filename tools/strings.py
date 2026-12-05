@@ -75,7 +75,7 @@ STRINGS = {
  "Lyrics_AlignCenter": ("Center", "Centro"),
  "Lyrics_AlignRight": ("Right", "Derecha"),
  "Lyrics_DynamicBackground": ("Dynamic background", "Fondo dinámico"),
- "Lyrics_DynamicBackground_Desc": ("Tint the lyrics with the main color of the album art.", "Tiñe la letra con el color principal de la portada."),
+ "Lyrics_DynamicBackground_Desc": ("Tint the lyrics with the hue of the album art, always at the same strength. Covers without a clear color (black, gray) keep the island background.", "Tiñe la letra con el tono de la portada, siempre con la misma intensidad. Las portadas sin un color claro (negras, grises) conservan el fondo de la isla."),
  "Lyrics_WidgetHint": ("To keep the lyrics in view, add the Lyrics widget in Settings → Widgets.", "Para tener la letra siempre a la vista, añade el widget Letras en Configuración → Widgets."),
  "Section_Notifications": ("Notifications", "Notificaciones"),
  "Section_Clipboard": ("Clipboard", "Portapapeles"),

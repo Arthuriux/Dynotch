@@ -75,7 +75,7 @@
   <data name="Lyrics_AlignCenter" xml:space="preserve"><value>Center</value></data>
   <data name="Lyrics_AlignRight" xml:space="preserve"><value>Right</value></data>
   <data name="Lyrics_DynamicBackground" xml:space="preserve"><value>Dynamic background</value></data>
-  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tint the lyrics with the main color of the album art.</value></data>
+  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tint the lyrics with the hue of the album art, always at the same strength. Covers without a clear color (black, gray) keep the island background.</value></data>
   <data name="Lyrics_WidgetHint" xml:space="preserve"><value>To keep the lyrics in view, add the Lyrics widget in Settings → Widgets.</value></data>
   <data name="Section_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Section_Clipboard" xml:space="preserve"><value>Clipboard</value></data>

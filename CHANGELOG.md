@@ -13,6 +13,8 @@
   Funciona también con videos del navegador (YouTube): antes de buscar se limpian del título las etiquetas como
   "(Official Music Video)", "[Lyrics]" o "| Video oficial", el artista repetido y los nombres de canal ("VEVO",
   "- Topic"). Si la letra encontrada no coincide con la duración del video, se muestra sin sincronizar.
+  El fondo dinámico toma solo el tono de la portada, siempre con la misma intensidad; las portadas sin un color claro
+  (miniaturas negras o grises) conservan el fondo de la isla.
 - Bienvenida del primer arranque (§57): la primera vez que se abre el panel tras instalar aparece una sola página con
   cuatro consejos y el botón "Empezar". No vuelve a salir.
 - Deslizar una notificación del panel hacia un lado (con ratón, lápiz o dedo) la descarta, igual que la ×.
@@ -22,7 +24,7 @@
 - Sistema de plugins (§39): las 12 interfaces del núcleo llevan los nombres de la especificación (`IWidget`,
   `IScreenCaptureProvider`, `IBrowserIntegration`, `IPhoneTransferProvider`…), más `ILyricsProvider`.
   PLUGIN_SYSTEM.md explica cómo registrar un proveedor nuevo.
-- 16 pruebas unitarias y 1 de integración nuevas.
+- 22 pruebas unitarias y 1 de integración nuevas.
 
 ## [0.22.4] — 2026-12-04 · Abrir Dynotch otra vez
 

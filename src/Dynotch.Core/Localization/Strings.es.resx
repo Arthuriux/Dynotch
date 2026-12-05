@@ -75,7 +75,7 @@
   <data name="Lyrics_AlignCenter" xml:space="preserve"><value>Centro</value></data>
   <data name="Lyrics_AlignRight" xml:space="preserve"><value>Derecha</value></data>
   <data name="Lyrics_DynamicBackground" xml:space="preserve"><value>Fondo dinámico</value></data>
-  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tiñe la letra con el color principal de la portada.</value></data>
+  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tiñe la letra con el tono de la portada, siempre con la misma intensidad. Las portadas sin un color claro (negras, grises) conservan el fondo de la isla.</value></data>
   <data name="Lyrics_WidgetHint" xml:space="preserve"><value>Para tener la letra siempre a la vista, añade el widget Letras en Configuración → Widgets.</value></data>
   <data name="Section_Notifications" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Section_Clipboard" xml:space="preserve"><value>Portapapeles</value></data>
