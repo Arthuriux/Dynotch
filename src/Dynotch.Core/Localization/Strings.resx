@@ -154,9 +154,6 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Replaces springs and morphs with short fades.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Animation speed</value></data>
-  <data name="Appearance_FrameRate" xml:space="preserve"><value>Frame rate limit</value></data>
-  <data name="Appearance_FrameRate_Desc" xml:space="preserve"><value>Island animations run on the GPU compositor at your display's refresh rate. This limit applies to CPU-drawn content such as graphs and visualizers.</value></data>
-  <data name="FrameRate_Auto" xml:space="preserve"><value>Automatic</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Themes</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Test events</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Send sample activities to the island to try the state and priority system.</value></data>
@@ -199,6 +196,7 @@
   <data name="Notif_PreviewHidden" xml:space="preserve"><value>New notification</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notifications</value></data>
   <data name="Notif_ClearAll" xml:space="preserve"><value>Clear all</value></data>
+  <data name="Notif_KeyboardHelp" xml:space="preserve"><value>Enter opens the app, Delete dismisses. You can also swipe it aside.</value></data>
   <data name="Notif_Dismiss" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Notif_Open" xml:space="preserve"><value>Open</value></data>
   <data name="Notif_Header" xml:space="preserve"><value>Notifications in the island</value></data>
@@ -555,6 +553,10 @@
   <data name="Music_GetToken" xml:space="preserve"><value>Get a token at dashboard.audd.io</value></data>
   <data name="Music_ListenSeconds" xml:space="preserve"><value>Seconds to listen</value></data>
   <data name="Music_ListenSeconds_Desc" xml:space="preserve"><value>More seconds help with quiet or noisy audio.</value></data>
+  <data name="Transfer_StatusNone" xml:space="preserve"><value>No transfer session is open. Use “Open a transfer session” and scan the QR code with your phone.</value></data>
+  <data name="Transfer_StatusWaiting" xml:space="preserve"><value>Session open, waiting for the phone (expires at {0}).</value></data>
+  <data name="Transfer_StatusConnected" xml:space="preserve"><value>Connected: {0} ({1}) since {2}.</value></data>
+  <data name="Transfer_StatusLeft" xml:space="preserve"><value>{0} left at {1}. The session stays open until {2}.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Phone ↔ PC</value></data>
   <data name="Transfer_Phone" xml:space="preserve"><value>Phone</value></data>
   <data name="Transfer_Active" xml:space="preserve"><value>Phone transfer open</value></data>
@@ -626,6 +628,7 @@
   <data name="Browser_Step2_Firefox" xml:space="preserve"><value>Firefox: open about:debugging › This Firefox › "Load Temporary Add-on" and pick manifest.json in the "firefox" folder. Firefox removes unsigned add-ons when it closes.</value></data>
   <data name="Browser_OpenChromium" xml:space="preserve"><value>Open Chrome/Edge/Brave folder</value></data>
   <data name="Browser_OpenFirefox" xml:space="preserve"><value>Open Firefox folder</value></data>
+  <data name="Browser_LastSeen" xml:space="preserve"><value>{0}: disconnected at {1}.</value></data>
   <data name="Browser_StatusConnected" xml:space="preserve"><value>Connected now: {0}. Your downloads appear in the island.</value></data>
   <data name="Browser_StatusRegistered" xml:space="preserve"><value>Step 1 is done, but no extension is connected right now. Add the extension (step 2) or reload it, and restart the browser completely (it may keep running in the background: quit it from the icon next to the clock). Its toolbar icon shows the exact problem.</value></data>
   <data name="Browser_StatusNotRegistered" xml:space="preserve"><value>Not connected yet: follow step 1.</value></data>

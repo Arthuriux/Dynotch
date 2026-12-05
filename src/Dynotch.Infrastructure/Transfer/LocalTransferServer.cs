@@ -166,6 +166,7 @@ public sealed class LocalTransferServer(ILogger<LocalTransferServer>? logger = n
             return;
         }
 
+        session.NoteDevice(remote, request.Headers.TryGetValue("user-agent", out var agent) ? agent : null);
         var rest = segments.Skip(2).ToArray();
         switch (request.Method, rest)
         {

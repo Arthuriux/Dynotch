@@ -303,3 +303,43 @@ public class PhoneTransferModuleTests
         Assert.Equal(0, t.Port);
     }
 }
+
+public class PhoneDeviceTests
+{
+    [Theory]
+    [InlineData("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15", "iPhone")]
+    [InlineData("Mozilla/5.0 (Linux; Android 14; Pixel 7 Build/UQ1A.240205.004) AppleWebKit/537.36", "Android · Pixel 7")]
+    [InlineData("Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/131.0 Mobile", "Android")]
+    [InlineData("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Windows")]
+    [InlineData(null, "?")]
+    public void Name_comes_from_the_user_agent(string? userAgent, string expected) =>
+        Assert.Equal(expected, PhoneDevice.NameFrom(userAgent));
+
+    [Fact]
+    public void Session_tracks_the_phone_and_notices_when_it_leaves()
+    {
+        var time = new FakeTimeProvider(DateTimeOffset.Parse("2026-12-04T10:00:00Z", System.Globalization.CultureInfo.InvariantCulture));
+        var session = new TransferSession(TimeSpan.FromMinutes(10), 100, @"C:\d", time);
+        var changes = 0;
+        session.Changed += (_, _) => changes++;
+
+        Assert.Null(session.Device);
+        Assert.False(session.IsDeviceConnected);
+
+        session.NoteDevice("192.168.1.20", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+        Assert.True(session.IsDeviceConnected);
+        Assert.Equal("iPhone", session.Device!.Name);
+        Assert.Equal(1, changes);
+
+        time.Advance(TimeSpan.FromSeconds(4));
+        session.NoteDevice("192.168.1.20", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+        Assert.Equal(1, changes); // same phone polling: no event
+
+        time.Advance(PhoneDevice.ConnectedWindow);
+        Assert.False(session.IsDeviceConnected); // stopped polling
+
+        session.NoteDevice("192.168.1.20", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)");
+        Assert.True(session.IsDeviceConnected);
+        Assert.Equal(2, changes); // came back
+    }
+}

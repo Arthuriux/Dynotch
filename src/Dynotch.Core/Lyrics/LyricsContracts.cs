@@ -1,7 +1,31 @@
 namespace Dynotch.Core.Lyrics;
 
-/// <summary>One lyrics line; <see cref="Time"/> is null in unsynced (plain) lyrics.</summary>
-public sealed record LyricLine(TimeSpan? Time, string Text);
+/// <summary>
+/// One lyrics line; <see cref="Time"/> is null in unsynced (plain) lyrics. <see cref="Words"/> is set only when the
+/// source has word timing (enhanced LRC): the pieces, in order, whose texts joined make <see cref="Text"/>.
+/// </summary>
+public sealed record LyricLine(TimeSpan? Time, string Text, IReadOnlyList<LyricWord>? Words = null)
+{
+    /// <summary>Index of the word being sung at <paramref name="position"/>; -1 before the first word or without word timing.</summary>
+    public int WordIndexAt(TimeSpan position)
+    {
+        if (Words is not { Count: > 0 } words)
+        {
+            return -1;
+        }
+
+        var found = -1;
+        for (var i = 0; i < words.Count && words[i].Time <= position; i++)
+        {
+            found = i;
+        }
+
+        return found;
+    }
+}
+
+/// <summary>One timed piece of a line (karaoke); <see cref="Text"/> keeps its spaces.</summary>
+public sealed record LyricWord(TimeSpan Time, string Text);
 
 /// <summary>Lyrics of one track. Synced lyrics have a time on every line, sorted.</summary>
 public sealed record LyricsDocument(IReadOnlyList<LyricLine> Lines, bool Synced, string Source)
@@ -33,7 +57,10 @@ public sealed record LyricsDocument(IReadOnlyList<LyricLine> Lines, bool Synced,
         return found;
     }
 
-    /// <summary>Time of the next line change after <paramref name="position"/>, or null after the last line.</summary>
+    /// <summary>
+    /// Time of the next change after <paramref name="position"/>: the next word of the current line when it has word
+    /// timing, otherwise the next line; null after the last one.
+    /// </summary>
     public TimeSpan? NextChangeAfter(TimeSpan position)
     {
         if (!Synced)
@@ -41,8 +68,20 @@ public sealed record LyricsDocument(IReadOnlyList<LyricLine> Lines, bool Synced,
             return null;
         }
 
-        var next = IndexAt(position) + 1;
-        return next < Lines.Count ? Lines[next].Time : null;
+        var index = IndexAt(position);
+        TimeSpan? nextLine = index + 1 < Lines.Count ? Lines[index + 1].Time : null;
+        if (index >= 0 && Lines[index].Words is { } words)
+        {
+            foreach (var word in words)
+            {
+                if (word.Time > position)
+                {
+                    return nextLine is { } l && l < word.Time ? l : word.Time;
+                }
+            }
+        }
+
+        return nextLine;
     }
 }
 

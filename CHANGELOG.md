@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.23.1] — 2026-12-04 · Karaoke, estado de conexión y teclado
+
+### Añadido
+- Karaoke palabra por palabra (§9): las letras .lrc con tiempo por palabra (LRC mejorado, `<mm:ss.xx>`) iluminan
+  cada palabra al cantarse en la línea actual, en la página Letras y en el widget. Las letras con tiempo solo por
+  línea se resaltan como antes.
+- Teléfono: Configuración → Teléfono y la ventana de transferencia muestran qué teléfono está conectado (iPhone,
+  iPad o el modelo Android, con su dirección en la red local), si la sesión espera a que se conecte uno o si el
+  teléfono se fue (cerró la página o apagó la pantalla).
+- Navegador: Configuración → Navegador indica también los navegadores que estuvieron conectados en esta sesión y a
+  qué hora se desconectaron.
+- Extensión 1.3.0: su ventana dice a qué versión de Dynotch y desde qué navegador está conectada y desde qué hora.
+  Si no hay conexión, explica el motivo y tiene un botón "Reintentar". Si el navegador no encuentra el registro,
+  indica que hay que recargar la extensión o cerrar el navegador por completo.
+- Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
+  Retroceso la descarta.
+
+### Corregido
+- Lectores de pantalla: los controles deslizantes de Isla, Apariencia y Letras, los botones de color de Apariencia
+  y los botones "Añadir" de Accesos rápidos no tenían nombre; ahora se anuncian con el título de su opción.
+
+### Eliminado
+- La opción "Límite de FPS" de Apariencia. La isla anima con el compositor de Windows, que sigue la frecuencia de la
+  pantalla, así que la opción no cambiaba nada. Los archivos de configuración que la tengan se siguen leyendo.
+
 ## [0.23.0] — 2026-12-04 · Letras sincronizadas, bienvenida y accesibilidad
 
 ### Añadido

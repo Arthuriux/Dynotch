@@ -84,9 +84,6 @@ public sealed class AppearancePage : SettingsPageBase
             on => Update(s => s with { Animation = s.Animation with { ReduceMotion = on } })), "Appearance_ReduceMotion_Desc");
         Card("Appearance_Speed", SliderFor(0.5, 2, 0.05, a.Speed,
             v => Update(s => s with { Animation = s.Animation with { Speed = v } }), "0.00×"));
-        Card("Appearance_FrameRate", Combo(Enum.GetValues<FrameRateSetting>().Select(f =>
-                (f, f == FrameRateSetting.Auto ? Loc.Get("FrameRate_Auto") : $"{(int)f} FPS")), a.FrameRate,
-            v => Update(s => s with { Animation = s.Animation with { FrameRate = v } })), "Appearance_FrameRate_Desc");
 
         // Leaving the page without saving drops the live preview.
         Unloaded += (_, _) => _themes.EndPreview();

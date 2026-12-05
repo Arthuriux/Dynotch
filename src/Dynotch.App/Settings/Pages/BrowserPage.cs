@@ -64,13 +64,24 @@ public sealed class BrowserPage : SettingsPageBase
 
     private void ShowStatus()
     {
-        var browsers = App.Services.GetRequiredService<BrowserDownloadsModule>().ConnectedBrowsers;
+        var module = App.Services.GetRequiredService<BrowserDownloadsModule>();
+        var browsers = module.ConnectedBrowsers;
         var connected = browsers.Count > 0;
         var registered = _registration.IsRegistered;
         _status.Severity = connected ? InfoBarSeverity.Success : registered ? InfoBarSeverity.Informational : InfoBarSeverity.Warning;
         _status.Message = connected
             ? Loc.Format("Browser_StatusConnected", string.Join(", ", browsers))
             : Loc.Get(registered ? "Browser_StatusRegistered" : "Browser_StatusNotRegistered");
+
+        // Feedback for browsers that were connected earlier in this run and are not now.
+        var earlier = module.LastSeen.Where(kv => !browsers.Contains(kv.Key))
+            .Select(kv => Loc.Format("Browser_LastSeen", kv.Key, kv.Value.ToString("t", System.Globalization.CultureInfo.CurrentCulture)))
+            .ToList();
+        if (earlier.Count > 0)
+        {
+            _status.Message += Environment.NewLine + string.Join(Environment.NewLine, earlier);
+        }
+
         if (!_registration.HostExists)
         {
             _status.Severity = InfoBarSeverity.Error;

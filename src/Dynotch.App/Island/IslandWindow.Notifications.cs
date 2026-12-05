@@ -159,6 +159,27 @@ public sealed partial class IslandWindow
         };
         EnableSwipeToDismiss(row, key);
 
+        // Keyboard (spec §47): Tab reaches the row; Enter opens the app, Delete dismisses.
+        row.IsTabStop = true;
+        row.UseSystemFocusVisuals = true;
+        AutomationProperties.SetHelpText(row, Loc.Get("Notif_KeyboardHelp"));
+        row.KeyDown += (_, e) =>
+        {
+            switch (e.Key)
+            {
+                case Windows.System.VirtualKey.Enter:
+                case Windows.System.VirtualKey.Space:
+                    e.Handled = true;
+                    _notifications?.Open(key);
+                    break;
+                case Windows.System.VirtualKey.Delete:
+                case Windows.System.VirtualKey.Back:
+                    e.Handled = true;
+                    _ = _notifications?.DismissAsync(key);
+                    break;
+            }
+        };
+
         return row;
     }
 

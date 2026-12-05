@@ -17,8 +17,9 @@ namespace Dynotch.App.Lyrics;
 /// <summary>
 /// Synced lyrics (spec §9). Full mode (panel page): every line, the active one highlighted and kept centered
 /// (karaoke scrolling); scrolling by hand pauses the auto-scroll for a few seconds; clicking a line seeks there.
+/// Lyrics with word timing (enhanced LRC) light up word by word on the active line.
 /// Compact mode (widget): previous, current and next line. Work happens only while active, and the only timer is a
-/// one-shot set to the next line change, so nothing runs between lines.
+/// one-shot set to the next line (or word) change, so nothing runs in between.
 /// </summary>
 internal sealed class LyricsView : Grid
 {
@@ -40,6 +41,7 @@ internal sealed class LyricsView : Grid
 
     private LyricsDocument? _shownDocument;
     private int _active = -2;
+    private int _activeWord = -2;
     private DateTimeOffset _manualScrollUntil;
     private string? _artKey;
     private bool _activeView;
@@ -153,6 +155,7 @@ internal sealed class LyricsView : Grid
         {
             _shownDocument = document;
             _active = -2;
+            _activeWord = -2;
             if (!_compact)
             {
                 BuildLines(document);
@@ -216,16 +219,27 @@ internal sealed class LyricsView : Grid
         var position = snapshot?.EstimatePosition(now) ?? TimeSpan.Zero;
         var index = document.IndexAt(position);
 
+        var word = index >= 0 ? document.Lines[index].WordIndexAt(position) : -1;
         if (_compact)
         {
-            ShowCompact(document, index);
+            ShowCompact(document, index, word);
         }
-        else if (index != _active)
+        else
         {
-            Highlight(index);
+            if (index != _active)
+            {
+                Highlight(index);
+                _activeWord = -2;
+            }
+
+            if (index >= 0 && word != _activeWord && document.Lines[index].Words is { } words)
+            {
+                SingWords((TextBlock)((Border)_lines.Children[index]).Child, words, word);
+            }
         }
 
         _active = index;
+        _activeWord = word;
 
         // Wake up exactly at the next line while playing; nothing to do while paused.
         if (snapshot?.IsPlaying == true && document.NextChangeAfter(position) is { } next)
@@ -244,6 +258,11 @@ internal sealed class LyricsView : Grid
         {
             var block = (TextBlock)((Border)_lines.Children[i]).Child;
             var isActive = i == index;
+            if (i == _active && !isActive && _shownDocument!.Lines[i].Words is not null)
+            {
+                block.Text = _shownDocument.Lines[i].Text; // drop the karaoke colors of the line that ended
+            }
+
             block.FontSize = isActive ? settings.FontSize : settings.FontSize * 0.85;
             block.FontWeight = isActive ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
             block.Foreground = _brush(isActive ? "IslandPrimaryText" : "IslandSecondaryText");
@@ -269,7 +288,22 @@ internal sealed class LyricsView : Grid
         _scroller.ChangeView(null, offset, null, disableAnimation: _settings.Current.Animation.ReduceMotion || Platform.SystemAccessibility.AnimationsOff);
     }
 
-    private void ShowCompact(LyricsDocument document, int index)
+    /// <summary>
+    /// Karaoke (spec §9): words already sung take the primary color, the rest stay dimmed. Rebuilt once per word,
+    /// from the same one-shot timer, so nothing runs between words.
+    /// </summary>
+    private void SingWords(TextBlock block, IReadOnlyList<LyricWord> words, int sung)
+    {
+        block.Inlines.Clear();
+        var done = _brush("IslandPrimaryText");
+        var pending = _brush("IslandSecondaryText");
+        for (var i = 0; i < words.Count; i++)
+        {
+            block.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = words[i].Text, Foreground = i <= sung ? done : pending });
+        }
+    }
+
+    private void ShowCompact(LyricsDocument document, int index, int word)
     {
         var settings = _settings.Current.Lyrics;
         // Unsynced lyrics: the first lines. Synced: previous, current, next.
@@ -285,6 +319,10 @@ internal sealed class LyricsView : Grid
             block.FontSize = isActive ? 15 : 11.5;
             block.FontWeight = isActive ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
             block.Foreground = _brush(isActive ? "IslandPrimaryText" : "IslandSecondaryText");
+            if (isActive && document.Synced && document.Lines[index].Words is { } words)
+            {
+                SingWords(block, words, word);
+            }
         }
     }
 

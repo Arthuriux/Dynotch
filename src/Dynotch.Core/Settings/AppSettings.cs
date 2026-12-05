@@ -398,5 +398,9 @@ public sealed record AnimationSettings
     /// <summary>1 = default; 2 = twice as fast.</summary>
     public double Speed { get; init; } = 1.0;
 
+    /// <summary>
+    /// Kept so older settings files still load; not shown and not used. Every island animation runs on the GPU
+    /// compositor, which Windows paces at the display refresh rate and which cannot be capped per app.
+    /// </summary>
     public FrameRateSetting FrameRate { get; init; } = FrameRateSetting.Auto;
 }

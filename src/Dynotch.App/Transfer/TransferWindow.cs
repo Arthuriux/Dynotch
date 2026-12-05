@@ -30,6 +30,7 @@ internal sealed class TransferWindow : Window
     private readonly StackPanel _offered = new() { Spacing = 4 };
     private readonly StackPanel _records = new() { Spacing = 4 };
     private readonly DispatcherQueueTimer _clock;
+    private readonly TextBlock _device = new();
     private readonly SemaphoreSlim _dialogs = new(1, 1);
 
     public TransferWindow(PhoneTransferModule module, TransferSession session)
@@ -80,6 +81,10 @@ internal sealed class TransferWindow : Window
         left.Children.Add(new TextBlock { Text = Loc.Format("Transfer_CodeUrl", session.CodeUrl!.AbsoluteUri), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true, FontSize = 12 });
         _expires.Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"];
         left.Children.Add(_expires);
+        _device.Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"];
+        _device.TextWrapping = TextWrapping.Wrap;
+        AutomationProperties.SetLiveSetting(_device, Microsoft.UI.Xaml.Automation.Peers.AutomationLiveSetting.Polite);
+        left.Children.Add(_device);
         var close = new Button { Content = Loc.Get("Transfer_Close"), HorizontalAlignment = HorizontalAlignment.Stretch };
         close.Click += (_, _) => Close();
         left.Children.Add(close);
@@ -177,6 +182,9 @@ internal sealed class TransferWindow : Window
         _expires.Text = _session.IsActive
             ? Loc.Format("Transfer_ExpiresIn", Dynotch.Core.Islands.DurationFormatter.Format(remaining))
             : Loc.Get("Transfer_Expired");
+        // Feedback: which phone is on the page right now.
+        var (link, text) = PhoneStatus.Describe(_session);
+        _device.Text = (link == PhoneLink.Connected ? "● " : "○ ") + text;
         if (!_session.IsActive)
         {
             _clock.Stop();

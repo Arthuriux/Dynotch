@@ -130,8 +130,9 @@ public static class DownloadMessage
         }
     }
 
-    /// <summary>Answer to the extension's hello.</summary>
-    public const string Welcome = """{"type":"welcome"}""";
+    /// <summary>Answer to the extension's hello, with the app version so the extension can show it.</summary>
+    public static readonly string Welcome =
+        $$"""{"type":"welcome","app":"{{typeof(DownloadMessage).Assembly.GetName().Version?.ToString(3) ?? "?"}}"}""";
 
     /// <summary>The only commands ever sent to the extension.</summary>
     public static string Command(string action, int nativeId) =>
@@ -174,6 +175,7 @@ public sealed class BrowserDownloadsModule : IIslandModule
     private readonly Dictionary<string, BrowserDownload> _downloads = new(StringComparer.Ordinal);
     private readonly object _gate = new();
     private readonly Dictionary<string, string> _connections = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, DateTimeOffset> _lastSeen = new(StringComparer.Ordinal);
 
     public BrowserDownloadsModule(IBrowserIntegration channel, IslandStateMachine states, SettingsService settings, ILogger<BrowserDownloadsModule>? logger = null)
     {
@@ -192,6 +194,12 @@ public sealed class BrowserDownloadsModule : IIslandModule
     public IReadOnlyList<string> ConnectedBrowsers
     {
         get { lock (_gate) { return _connections.Values.Distinct().OrderBy(b => b, StringComparer.Ordinal).ToArray(); } }
+    }
+
+    /// <summary>Last time each browser's extension was connected in this run (for "last connection" feedback).</summary>
+    public IReadOnlyDictionary<string, DateTimeOffset> LastSeen
+    {
+        get { lock (_gate) { return new Dictionary<string, DateTimeOffset>(_lastSeen); } }
     }
 
     public IReadOnlyList<BrowserDownload> Downloads
@@ -238,6 +246,7 @@ public sealed class BrowserDownloadsModule : IIslandModule
             lock (_gate)
             {
                 _connections[connection] = hello;
+                _lastSeen[hello] = DateTimeOffset.Now;
             }
 
             // Lets the extension show "connected" only when Dynotch really answers.
@@ -290,7 +299,11 @@ public sealed class BrowserDownloadsModule : IIslandModule
         List<BrowserDownload> gone;
         lock (_gate)
         {
-            _connections.Remove(connection);
+            if (_connections.Remove(connection, out var browser))
+            {
+                _lastSeen[browser] = DateTimeOffset.Now;
+            }
+
             gone = _downloads.Values.Where(d => d.Connection == connection && d.State != DownloadState.Completed).ToList();
             foreach (var d in gone)
             {

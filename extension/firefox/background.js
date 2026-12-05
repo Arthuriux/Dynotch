@@ -20,11 +20,11 @@ function browserName() {
 }
 
 // Status shown in the toolbar popup (and used to explain problems to the user).
-function setStatus(connected, error) {
-  const key = connected + '|' + (error || '');
+function setStatus(connected, error, app) {
+  const key = connected + '|' + (error || '') + '|' + (app || '');
   if (key === lastStatus) return; // unchanged: no storage write, so the popup does not flicker
   lastStatus = key;
-  const status = { connected, error: error || null, at: Date.now() };
+  const status = { connected, error: error || null, app: app || null, browser: browserName(), at: Date.now() };
   try { api.storage.local.set({ status }); } catch (e) { /* storage unavailable */ }
   try {
     api.action.setBadgeText({ text: connected ? '' : '!' });
@@ -61,7 +61,7 @@ function connect(force) {
 
 // Only a fixed whitelist of commands, only for downloads by numeric id.
 function onCommand(message) {
-  if (message && message.type === 'welcome') { setStatus(true); return; }
+  if (message && message.type === 'welcome') { setStatus(true, null, typeof message.app === 'string' ? message.app.slice(0, 20) : null); return; }
   if (!message || message.type !== 'command' || typeof message.id !== 'number') return;
   const id = message.id;
   if (message.action === 'pause') api.downloads.pause(id);

@@ -221,3 +221,49 @@ public class LyricsTintTests
     public void Covers_without_a_clear_color_use_the_theme(byte r, byte g, byte b) =>
         Assert.Null(LyricsTint.From(new Dynotch.Core.Themes.ThemeColor(255, r, g, b)));
 }
+
+public class KaraokeTests
+{
+    private static TimeSpan S(double seconds) => TimeSpan.FromSeconds(seconds);
+
+    [Fact]
+    public void Enhanced_lrc_gives_word_times_and_keeps_the_line_text()
+    {
+        var doc = LrcParser.Parse("[00:10.00]<00:10.00>Hello <00:10.50>bright <00:11.20>world<00:12.00>\n[00:13.00]Plain line", "t")!;
+        var line = doc.Lines[0];
+        Assert.Equal("Hello bright world", line.Text);
+        Assert.Equal(["Hello ", "bright ", "world"], line.Words!.Select(w => w.Text));
+        Assert.Equal([S(10), S(10.5), S(11.2)], line.Words!.Select(w => w.Time));
+        Assert.Null(doc.Lines[1].Words); // no word tags: line-level highlighting only
+    }
+
+    [Fact]
+    public void Text_before_the_first_word_tag_starts_with_the_line_and_offset_moves_words()
+    {
+        var doc = LrcParser.Parse("[offset:+1000]\n[00:05.00]Oh <00:05.40>yeah", "t")!;
+        var words = doc.Lines[0].Words!;
+        Assert.Equal(["Oh ", "yeah"], words.Select(w => w.Text));
+        Assert.Equal([S(4), S(4.4)], words.Select(w => w.Time));
+    }
+
+    [Fact]
+    public void Backwards_word_time_joins_the_previous_word()
+    {
+        var words = LrcParser.Parse("[00:05.00]<00:05.00>a <00:06.00>b <00:05.50>c", "t")!.Lines[0].Words!;
+        Assert.Equal(["a ", "b c"], words.Select(w => w.Text));
+    }
+
+    [Fact]
+    public void Word_index_and_next_change_follow_the_words()
+    {
+        var doc = LrcParser.Parse("[00:10.00]<00:10.00>one <00:11.00>two <00:12.00>three\n[00:14.00]next", "t")!;
+        var line = doc.Lines[0];
+        Assert.Equal(-1, line.WordIndexAt(S(9)));
+        Assert.Equal(0, line.WordIndexAt(S(10.5)));
+        Assert.Equal(2, line.WordIndexAt(S(13)));
+        Assert.Equal(S(11), doc.NextChangeAfter(S(10.5))); // next word
+        Assert.Equal(S(14), doc.NextChangeAfter(S(12.5))); // last word sung: next line
+        Assert.Equal(S(10), doc.NextChangeAfter(S(5)));    // before the first line
+        Assert.Null(doc.NextChangeAfter(S(20)));
+    }
+}

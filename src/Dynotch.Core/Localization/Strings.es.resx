@@ -154,9 +154,6 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reducir movimiento</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Sustituye rebotes y transformaciones por fundidos breves.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Velocidad de animación</value></data>
-  <data name="Appearance_FrameRate" xml:space="preserve"><value>Límite de FPS</value></data>
-  <data name="Appearance_FrameRate_Desc" xml:space="preserve"><value>Las animaciones de la isla se ejecutan en el compositor de GPU a la frecuencia de tu monitor. Este límite se aplica a contenido dibujado por CPU, como gráficos y visualizadores.</value></data>
-  <data name="FrameRate_Auto" xml:space="preserve"><value>Automático</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Temas</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Eventos de prueba</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Envía actividades de ejemplo a la isla para probar el sistema de estados y prioridades.</value></data>
@@ -199,6 +196,7 @@
   <data name="Notif_PreviewHidden" xml:space="preserve"><value>Nueva notificación</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Notif_ClearAll" xml:space="preserve"><value>Borrar todo</value></data>
+  <data name="Notif_KeyboardHelp" xml:space="preserve"><value>Enter abre la app y Supr la descarta. También puedes deslizarla hacia un lado.</value></data>
   <data name="Notif_Dismiss" xml:space="preserve"><value>Descartar</value></data>
   <data name="Notif_Open" xml:space="preserve"><value>Abrir</value></data>
   <data name="Notif_Header" xml:space="preserve"><value>Notificaciones en la isla</value></data>
@@ -555,6 +553,10 @@
   <data name="Music_GetToken" xml:space="preserve"><value>Obtener un token en dashboard.audd.io</value></data>
   <data name="Music_ListenSeconds" xml:space="preserve"><value>Segundos de escucha</value></data>
   <data name="Music_ListenSeconds_Desc" xml:space="preserve"><value>Más segundos ayudan con audio bajo o con ruido.</value></data>
+  <data name="Transfer_StatusNone" xml:space="preserve"><value>No hay ninguna sesión abierta. Usa «Abrir sesión de transferencia» y escanea el código QR con el teléfono.</value></data>
+  <data name="Transfer_StatusWaiting" xml:space="preserve"><value>Sesión abierta, esperando al teléfono (caduca a las {0}).</value></data>
+  <data name="Transfer_StatusConnected" xml:space="preserve"><value>Conectado: {0} ({1}) desde las {2}.</value></data>
+  <data name="Transfer_StatusLeft" xml:space="preserve"><value>{0} se desconectó a las {1}. La sesión sigue abierta hasta las {2}.</value></data>
   <data name="Transfer_Title" xml:space="preserve"><value>Teléfono ↔ PC</value></data>
   <data name="Transfer_Phone" xml:space="preserve"><value>Teléfono</value></data>
   <data name="Transfer_Active" xml:space="preserve"><value>Transferencia con el teléfono abierta</value></data>
@@ -626,6 +628,7 @@
   <data name="Browser_Step2_Firefox" xml:space="preserve"><value>Firefox: abre about:debugging › Este Firefox › "Cargar complemento temporal" y elige manifest.json en la carpeta "firefox". Firefox quita los complementos sin firmar al cerrarse.</value></data>
   <data name="Browser_OpenChromium" xml:space="preserve"><value>Abrir carpeta para Chrome/Edge/Brave</value></data>
   <data name="Browser_OpenFirefox" xml:space="preserve"><value>Abrir carpeta para Firefox</value></data>
+  <data name="Browser_LastSeen" xml:space="preserve"><value>{0}: se desconectó a las {1}.</value></data>
   <data name="Browser_StatusConnected" xml:space="preserve"><value>Conectado ahora: {0}. Tus descargas aparecen en la isla.</value></data>
   <data name="Browser_StatusRegistered" xml:space="preserve"><value>El paso 1 está hecho, pero ahora mismo no hay ninguna extensión conectada. Añade la extensión (paso 2) o recárgala, y reinicia el navegador por completo (puede seguir abierto en segundo plano: ciérralo desde el icono junto al reloj). Su icono en la barra muestra el problema exacto.</value></data>
   <data name="Browser_StatusNotRegistered" xml:space="preserve"><value>Aún no está conectado: sigue el paso 1.</value></data>

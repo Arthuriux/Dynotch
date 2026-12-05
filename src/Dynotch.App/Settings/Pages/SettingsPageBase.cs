@@ -89,6 +89,12 @@ public abstract class SettingsPageBase : UserControl
         if (control is not null)
         {
             control.VerticalAlignment = VerticalAlignment.Center;
+            // Screen readers (spec §47): a slider or button in a card is announced with the card's title.
+            if (string.IsNullOrEmpty(Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(control)))
+            {
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(control, Loc.Get(titleKey));
+            }
+
             Grid.SetColumn(control, 1);
             grid.Children.Add(control);
         }

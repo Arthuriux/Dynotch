@@ -11,13 +11,53 @@ namespace Dynotch.App.Settings.Pages;
 /// <summary>Phone ↔ PC transfers (spec §32): session lifetime, size limit, port and folder.</summary>
 public sealed class PhonePage : SettingsPageBase
 {
+    private readonly InfoBar _status = new() { IsOpen = true, IsClosable = false, Margin = new Thickness(0, 0, 0, 8) };
+    private readonly Microsoft.UI.Dispatching.DispatcherQueueTimer _statusTimer;
     private readonly TextBlock _folder = new() { TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 320, VerticalAlignment = VerticalAlignment.Center };
 
     public PhonePage() : base("Section_Phone")
     {
         var t = Current.Transfer;
         Paragraph(Loc.Get("Transfer_Intro"));
+        Add(_status);
         Add(ActionButton("Transfer_Start", () => App.Current.ShowTransfer()));
+
+        // Live "which phone is connected": the session raises Changed when a phone arrives; leaving is noticed by
+        // the timer (only while this page is open).
+        var module = App.Services.GetRequiredService<PhoneTransferModule>();
+        _statusTimer = DispatcherQueue.CreateTimer();
+        _statusTimer.Interval = TimeSpan.FromSeconds(3);
+        _statusTimer.Tick += (_, _) => ShowStatus();
+        TransferSession? watched = null;
+        void Watch()
+        {
+            if (watched is not null)
+            {
+                watched.Changed -= OnSessionChanged;
+            }
+
+            watched = module.Session;
+            if (watched is not null)
+            {
+                watched.Changed += OnSessionChanged;
+            }
+
+            ShowStatus();
+        }
+
+        void OnModuleChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Watch);
+        module.SessionChanged += OnModuleChanged;
+        Loaded += (_, _) => _statusTimer.Start();
+        Unloaded += (_, _) =>
+        {
+            _statusTimer.Stop();
+            module.SessionChanged -= OnModuleChanged;
+            if (watched is not null)
+            {
+                watched.Changed -= OnSessionChanged;
+            }
+        };
+        Watch();
 
         Header("Transfer_HeaderSession");
         Card("Transfer_Lifetime", Combo(new[] { 5, 10, 15, 30, 60 }.Select(m => (m, Loc.Format("Transfer_Minutes", m))), t.LifetimeMinutes,
@@ -42,6 +82,20 @@ public sealed class PhonePage : SettingsPageBase
 
         Header("Rec_HeaderPrivacy");
         Paragraph(Loc.Get("Transfer_PrivacyNote"));
+    }
+
+    private void OnSessionChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(ShowStatus);
+
+    private void ShowStatus()
+    {
+        var (link, text) = Dynotch.App.Transfer.PhoneStatus.Describe(App.Services.GetRequiredService<PhoneTransferModule>().Session);
+        _status.Severity = link switch
+        {
+            Dynotch.App.Transfer.PhoneLink.Connected => InfoBarSeverity.Success,
+            Dynotch.App.Transfer.PhoneLink.Left => InfoBarSeverity.Warning,
+            _ => InfoBarSeverity.Informational,
+        };
+        _status.Message = text;
     }
 
     private void ShowFolder()

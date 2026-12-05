@@ -68,6 +68,7 @@ public sealed class QuickLaunchPage : SettingsPageBase
         content.Children.Add(new FontIcon { Glyph = glyph, FontSize = 14 });
         content.Children.Add(new TextBlock { Text = Loc.Get(key) });
         var button = new Button { Content = content };
+        AutomationProperties.SetName(button, Loc.Get(key));
         button.Click += (_, _) => click();
         return button;
     }

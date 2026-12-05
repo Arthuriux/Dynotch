@@ -12,6 +12,7 @@ public sealed class TransferSession
     private readonly List<TransferRecord> _records = [];
     private readonly TimeProvider _time;
     private int _failedCodes;
+    private PhoneDevice? _device;
 
     public TransferSession(TimeSpan lifetime, long maxBytes, string destinationFolder, TimeProvider? time = null)
     {
@@ -62,6 +63,41 @@ public sealed class TransferSession
     public IReadOnlyList<TransferRecord> Records
     {
         get { lock (_gate) { return _records.ToArray(); } }
+    }
+
+    /// <summary>
+    /// The phone that opened the session page, or null. The page asks for the file list every few seconds, so a
+    /// device not heard from for <see cref="PhoneDevice.ConnectedWindow"/> has left (closed the page, screen off).
+    /// </summary>
+    public PhoneDevice? Device
+    {
+        get { lock (_gate) { return _device; } }
+    }
+
+    public bool IsDeviceConnected
+    {
+        get { lock (_gate) { return _device is { } d && IsActive && _time.GetUtcNow() - d.LastSeen < PhoneDevice.ConnectedWindow; } }
+    }
+
+    /// <summary>Called on every request with a valid token. Raises <see cref="Changed"/> when a phone arrives or changes.</summary>
+    public void NoteDevice(string address, string? userAgent)
+    {
+        var now = _time.GetUtcNow();
+        bool changed;
+        lock (_gate)
+        {
+            var name = PhoneDevice.NameFrom(userAgent);
+            var returning = _device is { } d && now - d.LastSeen >= PhoneDevice.ConnectedWindow;
+            changed = _device is null || returning || _device.Address != address || _device.Name != name;
+            _device = changed
+                ? new PhoneDevice(name, address, now, now)
+                : _device! with { LastSeen = now };
+        }
+
+        if (changed)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
     }
 
     /// <summary>Offers, records or state changed (any thread).</summary>

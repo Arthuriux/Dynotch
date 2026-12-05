@@ -11,6 +11,9 @@
   .ok .dot { background: #6ccb5f; }
   p { color: #b6b6c0; margin: 8px 0 0; line-height: 1.4; white-space: pre-line; }
   code { color: #f2f2f5; word-break: break-word; }
+  button { margin-top: 12px; padding: 6px 14px; border: 0; border-radius: 6px; background: #2f2f3a; color: #f2f2f5; font: inherit; cursor: pointer; }
+  button:hover { background: #3c3c4a; }
+  button[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -18,6 +21,7 @@
   <h1>Dynotch</h1>
   <div id="state" class="state"><span class="dot"></span><span id="title"></span></div>
   <p id="detail"></p>
+  <button id="retry" hidden></button>
 </main>
 <script src="popup.js"></script>
 </body>
