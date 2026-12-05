@@ -103,7 +103,7 @@ public sealed partial class IslandWindow
     }
 
     private double TimerGlyphOpacity(TimerItem timer) =>
-        timer.State == TimerState.Finished && !_settings.Current.Animation.ReduceMotion && _timerBlink ? 0.3 : 1.0;
+        timer.State == TimerState.Finished && !ReduceMotion && _timerBlink ? 0.3 : 1.0;
 
     /// <summary>Expanded view of the current timer activity.</summary>
     private void RefreshTimer(DateTimeOffset now)

@@ -10,7 +10,7 @@ namespace Dynotch.App.Platform.Browser;
 /// Local channel to the native messaging host(s): a named pipe that only the current Windows user can open
 /// (<see cref="PipeOptions.CurrentUserOnly"/>, which also rejects remote clients). One connection per browser.
 /// </summary>
-internal sealed class PipeBrowserChannel(ILogger<PipeBrowserChannel> log) : IBrowserChannel
+internal sealed class PipeBrowserChannel(ILogger<PipeBrowserChannel> log) : IBrowserIntegration
 {
     private const int MaxConnections = 8;
     private readonly ConcurrentDictionary<string, (NamedPipeServerStream Pipe, SemaphoreSlim Lock)> _connections = new();

@@ -21,7 +21,7 @@ public sealed partial class SettingsWindow : Window
         new("Island", "", () => new IslandPage()),
         new("Widgets", "", () => new WidgetsPage()),
         new("Media", "", () => new MediaPage()),
-        new("Lyrics", "", null),
+        new("Lyrics", "", () => new LyricsPage()),
         new("Notifications", "", () => new NotificationsPage()),
         new("Clipboard", "", () => new ClipboardPage()),
         new("Files", "", () => new FilesPage()),

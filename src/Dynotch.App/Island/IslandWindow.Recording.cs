@@ -111,7 +111,7 @@ public sealed partial class IslandWindow
         ExpandedRecMic.Visibility = hasMic ? Visibility.Visible : Visibility.Collapsed;
 
         // Blinking dot while recording (steady when paused or with reduced motion).
-        var blink = recording.State == RecordingState.Recording && !_settings.Current.Animation.ReduceMotion;
+        var blink = recording.State == RecordingState.Recording && !ReduceMotion;
         _pulse = blink && !_pulse;
         var dotOpacity = blink && _pulse ? 0.35 : 1.0;
         ExpandedRecGlyph.Opacity = dotOpacity;

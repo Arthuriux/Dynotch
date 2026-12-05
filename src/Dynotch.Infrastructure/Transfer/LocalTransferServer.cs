@@ -19,7 +19,7 @@ namespace Dynotch.Infrastructure.Transfer;
 /// streamed to a <c>.partial</c> file and only after the user confirmed them on the PC. Received files are never opened
 /// or executed.
 /// </remarks>
-public sealed class LocalTransferServer(ILogger<LocalTransferServer>? logger = null) : ITransferServer, IAsyncDisposable
+public sealed class LocalTransferServer(ILogger<LocalTransferServer>? logger = null) : IPhoneTransferProvider, IAsyncDisposable
 {
     private const int MaxHeaderBytes = 16 * 1024;
     private static readonly TimeSpan HeaderTimeout = TimeSpan.FromSeconds(15);

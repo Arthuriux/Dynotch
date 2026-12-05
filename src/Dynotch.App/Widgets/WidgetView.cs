@@ -16,10 +16,28 @@ public sealed record WidgetContext(TimeProvider Time, DispatcherQueue Dispatcher
 }
 
 /// <summary>
+/// A widget (spec §39). Built-in widgets derive from <see cref="WidgetView"/>; a new one is described by a
+/// <see cref="Dynotch.Core.Widgets.WidgetDescriptor"/> and registered with <see cref="WidgetFactory.Register"/>.
+/// </summary>
+public interface IWidget : IDisposable
+{
+    /// <summary>The element placed in the widget cell.</summary>
+    FrameworkElement View { get; }
+
+    bool IsActive { get; }
+
+    /// <summary>Widgets only work while visible (spec §48).</summary>
+    void SetActive(bool active);
+
+    /// <summary>Redraws from current data.</summary>
+    void Refresh();
+}
+
+/// <summary>
 /// Base class for widget views. Content is designed at a nominal size and scaled into its cell by a Viewbox.
 /// A widget only does work while <see cref="IsActive"/> (visible page of its carousel, panel on screen).
 /// </summary>
-public abstract class WidgetView : IDisposable
+public abstract class WidgetView : IWidget
 {
     public const double NominalWidth = 200;
     public const double NominalHeight = 130;

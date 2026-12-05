@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.23.0] — 2026-12-04 · Letras sincronizadas, bienvenida y accesibilidad
+
+### Añadido
+- Letras sincronizadas (§9): página Letras en el panel (botón de nota en la tarjeta multimedia) con la línea actual
+  resaltada y centrada mientras suena la canción. Al desplazarte a mano, el seguimiento automático se detiene un
+  momento, y al hacer clic en una línea la reproducción salta ahí. Widget Letras para fijarlas (línea anterior,
+  actual y siguiente). En Configuración → Letras se eligen el tamaño, la alineación y el fondo dinámico con el color
+  de la portada.
+  Fuentes: archivos .lrc locales y, de forma opcional (desactivada por defecto), LRCLIB en línea, sin clave. Los
+  proveedores son intercambiables (`ILyricsProvider`).
+- Bienvenida del primer arranque (§57): la primera vez que se abre el panel tras instalar aparece una sola página con
+  cuatro consejos y el botón "Empezar". No vuelve a salir.
+- Deslizar una notificación del panel hacia un lado (con ratón, lápiz o dedo) la descarta, igual que la ×.
+- Accesibilidad (§47): con un tema de alto contraste de Windows, la isla usa los colores del sistema, con borde
+  sólido y sin transparencia ni sombra. Si "Efectos de animación" está desactivado en Windows, la isla se comporta
+  como con "Reducir movimiento".
+- Sistema de plugins (§39): las 12 interfaces del núcleo llevan los nombres de la especificación (`IWidget`,
+  `IScreenCaptureProvider`, `IBrowserIntegration`, `IPhoneTransferProvider`…), más `ILyricsProvider`.
+  PLUGIN_SYSTEM.md explica cómo registrar un proveedor nuevo.
+- 7 pruebas unitarias y 1 de integración nuevas.
+
 ## [0.22.4] — 2026-12-04 · Abrir Dynotch otra vez
 
 ### Añadido

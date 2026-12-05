@@ -143,7 +143,7 @@ public sealed partial class IslandWindow
         CompactBars.Visibility = showBars ? Visibility.Visible : Visibility.Collapsed;
         CompactGlyph.Visibility = showBars ? Visibility.Collapsed : Visibility.Visible;
         _equalizer.SetColor(KindColor(activity.Kind));
-        _equalizer.Update(showBars, _settings.Current.Animation.ReduceMotion);
+        _equalizer.Update(showBars, ReduceMotion);
         CompactTrailing.Text = media is not null ? string.Empty : live ?? time;
         if (activity.Payload is RecordingPayload recording)
         {

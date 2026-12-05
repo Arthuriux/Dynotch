@@ -45,6 +45,7 @@ public sealed class WidgetRegistry
         r.Register(new WidgetDescriptor(WidgetTypes.Tasks, "Widget_Tasks", ""));
         r.Register(new WidgetDescriptor(WidgetTypes.Notes, "Widget_Notes", ""));
         r.Register(new WidgetDescriptor(WidgetTypes.QuickLaunch, "Widget_QuickLaunch", ""));
+        r.Register(new WidgetDescriptor(WidgetTypes.Lyrics, "Widget_Lyrics", ""));
         return r;
     }
 }
@@ -65,4 +66,5 @@ public static class WidgetTypes
     public const string Tasks = "dynotch.tasks";
     public const string Notes = "dynotch.notes";
     public const string QuickLaunch = "dynotch.quicklaunch";
+    public const string Lyrics = "dynotch.lyrics";
 }

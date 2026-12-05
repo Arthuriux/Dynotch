@@ -27,6 +27,7 @@ using Dynotch.Core.Widgets;
 using Dynotch.Core.Themes;
 using Dynotch.Core.Notifications;
 using Dynotch.Core.Abstractions;
+using Dynotch.Core.Lyrics;
 using Dynotch.Core.Media;
 using Dynotch.Core.Modules;
 using Dynotch.App.Settings;
@@ -322,9 +323,9 @@ public partial class App : Application
         services.AddSingleton<IRecordingFileSystem, RecordingFileSystem>();
         services.AddSingleton<IRecordingStore>(sp => new SqliteRecordingStore(sp.GetRequiredService<SqliteDatabase>()));
         services.AddSingleton(sp => new RecordingLibrary(sp.GetRequiredService<IRecordingStore>(), sp.GetRequiredService<IRecordingFileSystem>()));
-        services.AddSingleton<IScreenRecorder>(sp => new ScreenRecorder(sp.GetRequiredService<ILogger<ScreenRecorder>>()));
+        services.AddSingleton<IScreenCaptureProvider>(sp => new ScreenRecorder(sp.GetRequiredService<ILogger<ScreenRecorder>>()));
         services.AddSingleton(sp => new RecordingModule(
-            sp.GetRequiredService<IScreenRecorder>(),
+            sp.GetRequiredService<IScreenCaptureProvider>(),
             sp.GetRequiredService<RecordingLibrary>(),
             sp.GetRequiredService<IRecordingFileSystem>(),
             sp.GetRequiredService<IslandStateMachine>(),
@@ -371,10 +372,24 @@ public partial class App : Application
             sp.GetService<ILogger<SongRecognitionModule>>()));
         services.AddSingleton<IIslandModule>(sp => sp.GetRequiredService<SongRecognitionModule>());
 
+        // Synced lyrics (spec §9): local .lrc files, then LRCLIB when the user turned it on.
+        services.AddSingleton<ILyricsProvider>(sp => new LocalLrcProvider(() =>
+        {
+            var folder = sp.GetRequiredService<SettingsService>().Current.Lyrics.LocalFolder;
+            return string.IsNullOrEmpty(folder) ? LocalLrcProvider.DefaultFolder : folder;
+        }));
+        services.AddSingleton<ILyricsProvider>(sp => new LrclibProvider(sp.GetRequiredService<HttpClient>()));
+        services.AddSingleton(sp => new LyricsModule(
+            sp.GetRequiredService<IMediaProvider>(),
+            sp.GetServices<ILyricsProvider>(),
+            sp.GetRequiredService<SettingsService>(),
+            sp.GetService<ILogger<LyricsModule>>()));
+        services.AddSingleton<IIslandModule>(sp => sp.GetRequiredService<LyricsModule>());
+
         // Phone ↔ PC transfers on the local network (spec §32).
-        services.AddSingleton<ITransferServer>(sp => new LocalTransferServer(sp.GetService<ILogger<LocalTransferServer>>()) { Text = TransferTexts() });
+        services.AddSingleton<IPhoneTransferProvider>(sp => new LocalTransferServer(sp.GetService<ILogger<LocalTransferServer>>()) { Text = TransferTexts() });
         services.AddSingleton(sp => new PhoneTransferModule(
-            sp.GetRequiredService<ITransferServer>(),
+            sp.GetRequiredService<IPhoneTransferProvider>(),
             sp.GetRequiredService<IslandStateMachine>(),
             sp.GetRequiredService<SettingsService>(),
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "Dynotch"),
@@ -383,9 +398,9 @@ public partial class App : Application
         services.AddSingleton<IIslandModule>(sp => sp.GetRequiredService<PhoneTransferModule>());
 
         // Browser downloads (spec §31): extension → native host → per-user pipe.
-        services.AddSingleton<IBrowserChannel>(sp => new PipeBrowserChannel(sp.GetRequiredService<ILogger<PipeBrowserChannel>>()));
+        services.AddSingleton<IBrowserIntegration>(sp => new PipeBrowserChannel(sp.GetRequiredService<ILogger<PipeBrowserChannel>>()));
         services.AddSingleton(sp => new BrowserDownloadsModule(
-            sp.GetRequiredService<IBrowserChannel>(),
+            sp.GetRequiredService<IBrowserIntegration>(),
             sp.GetRequiredService<IslandStateMachine>(),
             sp.GetRequiredService<SettingsService>(),
             sp.GetService<ILogger<BrowserDownloadsModule>>()));
@@ -510,7 +525,7 @@ public partial class App : Application
             Title = Loc.Get("App_Name"),
             Subtitle = Loc.Get("Island_FirstRunHint"),
         });
-        settings.Update(s => s with { General = s.General with { FirstRunCompleted = true } });
+        settings.Update(s => s with { General = s.General with { FirstRunCompleted = true, WelcomePending = true } });
     }
 
     // ---------------------------------------------------------------- tray

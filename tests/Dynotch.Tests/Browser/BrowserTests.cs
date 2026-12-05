@@ -97,7 +97,7 @@ public class BrowserDownloadsModuleTests
         public Task SaveAsync(string json, CancellationToken c = default) => Task.CompletedTask;
     }
 
-    private sealed class FakeChannel : IBrowserChannel
+    private sealed class FakeChannel : IBrowserIntegration
     {
         public List<(string Connection, string Json)> Sent { get; } = [];
         public event EventHandler<(string Connection, string Json)>? MessageReceived;

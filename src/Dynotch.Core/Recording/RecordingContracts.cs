@@ -60,7 +60,7 @@ public sealed record RecordingOptions(
 public sealed record RecordingResult(string Path, TimeSpan Duration, int Width, int Height);
 
 /// <summary>Captures a source to an MP4 file. Implemented by the platform layer.</summary>
-public interface IScreenRecorder
+public interface IScreenCaptureProvider
 {
     /// <summary>Starts capturing. Throws when the source or the encoder cannot be used.</summary>
     Task StartAsync(CaptureSource source, RecordingOptions options, CancellationToken cancellationToken = default);

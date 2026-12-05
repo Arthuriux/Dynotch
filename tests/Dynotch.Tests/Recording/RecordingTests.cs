@@ -62,7 +62,7 @@ internal sealed class MemoryRecordingStore : IRecordingStore
     }
 }
 
-internal sealed class FakeRecorder(FakeFiles files) : IScreenRecorder
+internal sealed class FakeRecorder(FakeFiles files) : IScreenCaptureProvider
 {
     public bool FailStart { get; set; }
     public bool Running { get; private set; }

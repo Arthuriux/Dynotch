@@ -147,7 +147,7 @@ public sealed class TransferSession
 }
 
 /// <summary>Serves a session on the local network (implemented in Infrastructure).</summary>
-public interface ITransferServer
+public interface IPhoneTransferProvider
 {
     /// <summary>Starts listening on the LAN address; sets <see cref="TransferSession.Url"/>. Port 0 = random.</summary>
     Task StartAsync(TransferSession session, int port, CancellationToken cancellationToken = default);

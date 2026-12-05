@@ -17,6 +17,13 @@
   <data name="Tray_Transfer" xml:space="preserve"><value>Transferir archivo</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Salir</value></data>
   <data name="Common_ComingSoon" xml:space="preserve"><value>{0} (próximamente)</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Te damos la bienvenida a Dynotch</value></data>
+  <data name="Welcome_TipHover" xml:space="preserve"><value>Acerca el cursor a la isla para echar un vistazo; haz clic para abrir este panel.</value></data>
+  <data name="Welcome_TipShortcut" xml:space="preserve"><value>{0} abre la isla desde el teclado.</value></data>
+  <data name="Welcome_TipButtons" xml:space="preserve"><value>Los botones de arriba llevan al portapapeles, archivos, widgets, temporizadores y más. Elige cuáles mostrar en Configuración → Isla.</value></data>
+  <data name="Welcome_TipTray" xml:space="preserve"><value>Haz clic derecho en el icono de la bandeja para pausar, ocultar o salir de Dynotch.</value></data>
+  <data name="Welcome_Start" xml:space="preserve"><value>Empezar</value></data>
+  <data name="Welcome_Settings" xml:space="preserve"><value>Abrir configuración</value></data>
   <data name="Island_FirstRunHint" xml:space="preserve"><value>Acerca el cursor a la isla para comenzar.</value></data>
   <data name="Island_Paused" xml:space="preserve"><value>En pausa</value></data>
   <data name="Island_OpenSettings" xml:space="preserve"><value>Configuración</value></data>
@@ -45,6 +52,31 @@
   <data name="Section_Widgets" xml:space="preserve"><value>Widgets</value></data>
   <data name="Section_Media" xml:space="preserve"><value>Multimedia</value></data>
   <data name="Section_Lyrics" xml:space="preserve"><value>Letras</value></data>
+  <data name="Lyrics_Show" xml:space="preserve"><value>Letra</value></data>
+  <data name="Lyrics_Off" xml:space="preserve"><value>Las letras están desactivadas en Configuración → Letras.</value></data>
+  <data name="Lyrics_NothingPlaying" xml:space="preserve"><value>No se está reproduciendo nada.</value></data>
+  <data name="Lyrics_Searching" xml:space="preserve"><value>Buscando la letra…</value></data>
+  <data name="Lyrics_NotFound" xml:space="preserve"><value>No se encontró la letra de esta canción.</value></data>
+  <data name="Lyrics_NotFoundOffline" xml:space="preserve"><value>No hay un archivo .lrc para esta canción. Añade uno a la carpeta de letras o activa las letras en línea en Configuración → Letras.</value></data>
+  <data name="Widget_Lyrics" xml:space="preserve"><value>Letras</value></data>
+  <data name="Lyrics_Header" xml:space="preserve"><value>Letras sincronizadas</value></data>
+  <data name="Lyrics_Intro" xml:space="preserve"><value>Abre la letra con el botón de nota de la tarjeta multimedia. La línea actual se resalta y sigue la canción; haz clic en una línea para saltar ahí. Al desplazarte a mano, el desplazamiento automático se detiene un momento.</value></data>
+  <data name="Lyrics_Enabled" xml:space="preserve"><value>Mostrar letras</value></data>
+  <data name="Lyrics_SourcesHeader" xml:space="preserve"><value>Fuentes</value></data>
+  <data name="Lyrics_Folder" xml:space="preserve"><value>Carpeta de letras</value></data>
+  <data name="Lyrics_Folder_Desc" xml:space="preserve"><value>Archivos .lrc locales llamados "Artista - Título.lrc", "Título - Artista.lrc", "Título.lrc" dentro de una carpeta con el nombre del artista, o "Título.lrc". Se revisan primero, sin conexión.</value></data>
+  <data name="Lyrics_Online" xml:space="preserve"><value>Buscar letras en línea (LRCLIB)</value></data>
+  <data name="Lyrics_Online_Desc" xml:space="preserve"><value>Las letras en línea envían a lrclib.net el título, artista, álbum y duración de cada canción que reproduces. Desactivado por defecto.</value></data>
+  <data name="Lyrics_Reload" xml:space="preserve"><value>Buscar de nuevo</value></data>
+  <data name="Lyrics_LookHeader" xml:space="preserve"><value>Apariencia</value></data>
+  <data name="Lyrics_FontSize" xml:space="preserve"><value>Tamaño del texto</value></data>
+  <data name="Lyrics_Alignment" xml:space="preserve"><value>Alineación</value></data>
+  <data name="Lyrics_AlignLeft" xml:space="preserve"><value>Izquierda</value></data>
+  <data name="Lyrics_AlignCenter" xml:space="preserve"><value>Centro</value></data>
+  <data name="Lyrics_AlignRight" xml:space="preserve"><value>Derecha</value></data>
+  <data name="Lyrics_DynamicBackground" xml:space="preserve"><value>Fondo dinámico</value></data>
+  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tiñe la letra con el color principal de la portada.</value></data>
+  <data name="Lyrics_WidgetHint" xml:space="preserve"><value>Para tener la letra siempre a la vista, añade el widget Letras en Configuración → Widgets.</value></data>
   <data name="Section_Notifications" xml:space="preserve"><value>Notificaciones</value></data>
   <data name="Section_Clipboard" xml:space="preserve"><value>Portapapeles</value></data>
   <data name="Section_Files" xml:space="preserve"><value>Archivos</value></data>
@@ -320,7 +352,6 @@
   <data name="Diag_Export_Desc" xml:space="preserve"><value>Crea un ZIP con registros, información del sistema y configuración. Se eliminan los datos personales (usuario, rutas, correos, direcciones, tokens).</value></data>
   <data name="Diag_Exported" xml:space="preserve"><value>Diagnóstico exportado.</value></data>
   <data name="Placeholder_Coming" xml:space="preserve"><value>Llegará en una próxima fase</value></data>
-  <data name="Placeholder_Lyrics" xml:space="preserve"><value>Letras sincronizadas de lo que suena: línea actual, anterior y siguiente, desplazamiento tipo karaoke, tocar una línea para saltar ahí y fondo con los colores de la portada. Archivos .lrc locales y un proveedor en línea opcional (desactivado por defecto).</value></data>
   <data name="Placeholder_Recording" xml:space="preserve"><value>Fase 14 — Grabación de monitor, ventana o región, con audio del sistema y/o micrófono, MP4 acelerado por hardware (H.264/H.265). La isla se reduce a un pequeño contador y nunca aparece en el vídeo.</value></data>
   <data name="Placeholder_ScreenSearch" xml:space="preserve"><value>Fase 15 — Congelar la pantalla, seleccionar una región y aplicar OCR local: copiar o buscar el texto, abrir enlaces, leer códigos QR y copiar contraseñas Wi-Fi.</value></data>
   <data name="Placeholder_Audio" xml:space="preserve"><value>Selector rápido de salida (altavoces, auriculares, HDMI, DAC USB) con el volumen actual, y cambios de volumen y silencio mostrados en la isla.</value></data>

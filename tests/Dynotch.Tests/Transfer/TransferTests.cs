@@ -233,7 +233,7 @@ public class PhoneTransferModuleTests
         public Task SaveAsync(string json, CancellationToken c = default) => Task.CompletedTask;
     }
 
-    private sealed class FakeServer : ITransferServer
+    private sealed class FakeServer : IPhoneTransferProvider
     {
         public int Starts { get; private set; }
         public int Stops { get; private set; }

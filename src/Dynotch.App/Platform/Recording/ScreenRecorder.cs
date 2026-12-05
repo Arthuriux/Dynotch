@@ -24,7 +24,7 @@ namespace Dynotch.App.Platform.Recording;
 /// Records a <see cref="WindowsCaptureSource"/> to MP4 (H.264 + AAC) with Windows.Graphics.Capture and the
 /// Media Foundation transcoder (hardware encoder when available). One instance records one session at a time.
 /// </summary>
-internal sealed class ScreenRecorder(ILogger<ScreenRecorder> log) : IScreenRecorder
+internal sealed class ScreenRecorder(ILogger<ScreenRecorder> log) : IScreenCaptureProvider
 {
     private Session? _session;
 

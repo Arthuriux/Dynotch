@@ -24,6 +24,7 @@ public sealed partial class IslandWindow
             _systemMonitor!,
             () => _settings.Current.SystemMonitor);
         RegisterProductivityWidgets(factory);
+        factory.Register(WidgetTypes.Lyrics, (_, context) => new LyricsWidgetView(context, CreateLyricsView(compact: true)));
         _fullWidgets = new WidgetHost(PanelWidgets, factory, Brush);
         _homeWidgets = new WidgetHost(HomeWidgets, factory, Brush);
         BuildWidgets();
@@ -61,5 +62,6 @@ public sealed partial class IslandWindow
         var panelShown = _shown == IslandPresentation.Panel;
         _fullWidgets?.SetActive(panelShown && _panelView == PanelPage.Widgets);
         _homeWidgets?.SetActive(panelShown && _panelView == PanelPage.Home && PanelWidgetsCard.Visibility == Visibility.Visible);
+        UpdateLyricsActivity();
     }
 }

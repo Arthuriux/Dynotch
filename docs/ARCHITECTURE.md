@@ -118,9 +118,16 @@ una imagen GDI del monitor (`ScreenGrabber`) y abre `ScreenSearchWindow` con la 
 WAV → `AudDResponse.Parse`) o, si no hay, la sesión multimedia de Windows. Los resultados van a `ISongHistoryStore`.
 `SongLinks` crea enlaces https (directos o búsquedas). Secretos: `ISecretStore` → `DpapiSecretStore`.
 
+### Letras sincronizadas (§9)
+`LyricsModule` (Core) escucha los cambios de pista de `IMediaProvider` y prueba los `ILyricsProvider` en orden:
+`LocalLrcProvider` (archivos .lrc) y, si el usuario lo activa, `LrclibProvider`. `LrcParser` convierte LRC en
+`LyricsDocument` (líneas con tiempo, búsqueda binaria de la línea activa). Resultados en caché por pista (30).
+En la app, `LyricsView` se usa en la página Letras del panel y en el widget Letras; solo trabaja visible y su único
+temporizador se programa para el siguiente cambio de línea. `ArtColors` saca el color dominante de la portada.
+
 ### Teléfono ↔ PC (Fase 17)
 `PhoneTransferModule` (Core) abre una `TransferSession` (token, código, caducidad, límites, archivos ofrecidos) y la
-sirve con `ITransferServer` → `LocalTransferServer` (Infrastructure, `TcpListener` + HTTP/1.1 mínimo; HttpListener no
+sirve con `IPhoneTransferProvider` → `LocalTransferServer` (Infrastructure, `TcpListener` + HTTP/1.1 mínimo; HttpListener no
 sirve sin administrador). Rutas bajo `/s/{token}/`; `/` y `/code` para el código. `TransferWindow` (App) muestra el QR
 (ZXing) y pide la confirmación de cada archivo entrante.
 

@@ -9,7 +9,7 @@ namespace Dynotch.App.Island;
 /// <summary>The panel shows one view at a time: home (cards), clipboard history or file tray.</summary>
 public sealed partial class IslandWindow
 {
-    private enum PanelPage { Home, Clipboard, Files, Widgets, Record, Timers, Control, Notes }
+    private enum PanelPage { Home, Clipboard, Files, Widgets, Record, Timers, Control, Notes, Lyrics, Welcome }
 
     private PanelPage _panelView = PanelPage.Home;
 
@@ -53,6 +53,8 @@ public sealed partial class IslandWindow
         PanelTimers.Visibility = view == PanelPage.Timers ? Visibility.Visible : Visibility.Collapsed;
         PanelControl.Visibility = view == PanelPage.Control ? Visibility.Visible : Visibility.Collapsed;
         PanelNotes.Visibility = view == PanelPage.Notes ? Visibility.Visible : Visibility.Collapsed;
+        PanelLyrics.Visibility = view == PanelPage.Lyrics ? Visibility.Visible : Visibility.Collapsed;
+        PanelWelcome.Visibility = view == PanelPage.Welcome ? Visibility.Visible : Visibility.Collapsed;
 
         // The active view's button is highlighted; clicking it again returns home.
         Highlight(ClipboardButton, view == PanelPage.Clipboard);
@@ -64,7 +66,7 @@ public sealed partial class IslandWindow
         Highlight(NotesButton, view == PanelPage.Notes);
 
         // Secondary action of the view: clear (clipboard, tray) or customize (widgets).
-        ClearViewButton.Visibility = view is PanelPage.Home or PanelPage.Record or PanelPage.Timers or PanelPage.Control or PanelPage.Notes ? Visibility.Collapsed : Visibility.Visible;
+        ClearViewButton.Visibility = view is PanelPage.Home or PanelPage.Record or PanelPage.Timers or PanelPage.Control or PanelPage.Notes or PanelPage.Lyrics or PanelPage.Welcome ? Visibility.Collapsed : Visibility.Visible;
         ClearViewButton.Content = view == PanelPage.Widgets ? "\uE70F" : "\uE74D";
         SetButtonLabel(ClearViewButton, view switch
         {
@@ -93,6 +95,9 @@ public sealed partial class IslandWindow
                 break;
             case PanelPage.Notes:
                 RefreshNotesPage();
+                break;
+            case PanelPage.Welcome:
+                BuildWelcomePage();
                 break;
         }
 

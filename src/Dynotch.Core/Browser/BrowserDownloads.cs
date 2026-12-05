@@ -39,7 +39,7 @@ public sealed record BrowserDownload(
 public sealed record DownloadPayload(BrowserDownload Download);
 
 /// <summary>Messages exchanged with the extension (through the native host) as JSON lines.</summary>
-public interface IBrowserChannel
+public interface IBrowserIntegration
 {
     /// <summary>(connection id, JSON message) from an extension.</summary>
     event EventHandler<(string Connection, string Json)>? MessageReceived;
@@ -167,7 +167,7 @@ public sealed class BrowserDownloadsModule : IIslandModule
     public const string ActivityPrefix = "dynotch.download.";
     public static readonly TimeSpan StartNoticeDuration = TimeSpan.FromSeconds(3);
 
-    private readonly IBrowserChannel _channel;
+    private readonly IBrowserIntegration _channel;
     private readonly IslandStateMachine _states;
     private readonly SettingsService _settings;
     private readonly ILogger _logger;
@@ -175,7 +175,7 @@ public sealed class BrowserDownloadsModule : IIslandModule
     private readonly object _gate = new();
     private readonly Dictionary<string, string> _connections = new(StringComparer.Ordinal);
 
-    public BrowserDownloadsModule(IBrowserChannel channel, IslandStateMachine states, SettingsService settings, ILogger<BrowserDownloadsModule>? logger = null)
+    public BrowserDownloadsModule(IBrowserIntegration channel, IslandStateMachine states, SettingsService settings, ILogger<BrowserDownloadsModule>? logger = null)
     {
         _channel = channel ?? throw new ArgumentNullException(nameof(channel));
         _states = states ?? throw new ArgumentNullException(nameof(states));

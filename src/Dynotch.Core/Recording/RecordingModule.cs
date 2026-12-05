@@ -28,7 +28,7 @@ public sealed class RecordingModule : IIslandModule
     public const string MessageActivityId = "dynotch.recording.message";
     public static readonly TimeSpan MessageDuration = TimeSpan.FromSeconds(6);
 
-    private readonly IScreenRecorder _recorder;
+    private readonly IScreenCaptureProvider _recorder;
     private readonly IRecordingFileSystem _files;
     private readonly IslandStateMachine _states;
     private readonly SettingsService _settings;
@@ -44,7 +44,7 @@ public sealed class RecordingModule : IIslandModule
     private string? _path;
     private DateTimeOffset _startedAt;
 
-    public RecordingModule(IScreenRecorder recorder, RecordingLibrary library, IRecordingFileSystem files,
+    public RecordingModule(IScreenCaptureProvider recorder, RecordingLibrary library, IRecordingFileSystem files,
         IslandStateMachine states, SettingsService settings, string defaultFolder,
         TimeProvider? time = null, ILogger<RecordingModule>? logger = null)
     {

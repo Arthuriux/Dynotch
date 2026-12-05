@@ -16,7 +16,7 @@ public sealed class PhoneTransferModule : IIslandModule
     public const string ModuleId = "dynotch.transfer";
     public const string ActivityId = "dynotch.transfer";
 
-    private readonly ITransferServer _server;
+    private readonly IPhoneTransferProvider _server;
     private readonly IslandStateMachine _states;
     private readonly SettingsService _settings;
     private readonly string _defaultFolder;
@@ -25,7 +25,7 @@ public sealed class PhoneTransferModule : IIslandModule
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ITimer? _expiry;
 
-    public PhoneTransferModule(ITransferServer server, IslandStateMachine states, SettingsService settings, string defaultFolder,
+    public PhoneTransferModule(IPhoneTransferProvider server, IslandStateMachine states, SettingsService settings, string defaultFolder,
         TimeProvider? time = null, ILogger<PhoneTransferModule>? logger = null)
     {
         _server = server ?? throw new ArgumentNullException(nameof(server));

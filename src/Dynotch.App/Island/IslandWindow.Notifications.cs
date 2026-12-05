@@ -157,8 +157,50 @@ public sealed partial class IslandWindow
             e.Handled = true; // don't toggle the panel
             _notifications?.Open(key);
         };
+        EnableSwipeToDismiss(row, key);
 
         return row;
+    }
+
+    /// <summary>
+    /// Spec §11 "deslizar para descartar": the row follows a horizontal drag (mouse, pen or touch); released past a
+    /// third of its width, or flicked, it is dismissed like the × button. A short drag springs back. A drag does not
+    /// raise Tapped, so it never opens the app by accident.
+    /// </summary>
+    private void EnableSwipeToDismiss(Grid row, string key)
+    {
+        var shift = new TranslateTransform();
+        row.RenderTransform = shift;
+        row.ManipulationMode = ManipulationModes.TranslateX | ManipulationModes.TranslateInertia;
+        row.ManipulationStarted += (_, e) => e.Handled = true;
+        row.ManipulationDelta += (_, e) =>
+        {
+            e.Handled = true;
+            shift.X += e.Delta.Translation.X;
+            row.Opacity = Math.Max(0.2, 1 - (Math.Abs(shift.X) / Math.Max(1, row.ActualWidth)));
+            if (e.IsInertial && Math.Abs(shift.X) > row.ActualWidth)
+            {
+                e.Complete();
+            }
+        };
+        row.ManipulationCompleted += (_, e) =>
+        {
+            e.Handled = true;
+            var width = Math.Max(1, row.ActualWidth);
+            var flick = Math.Abs(e.Velocities.Linear.X) > 1.2; // px per ms
+            if (Math.Abs(shift.X) > width / 3 || flick)
+            {
+                row.IsHitTestVisible = false;
+                shift.X = Math.Sign(shift.X == 0 ? e.Velocities.Linear.X : shift.X) * width;
+                row.Opacity = 0;
+                _ = _notifications?.DismissAsync(key);
+            }
+            else
+            {
+                shift.X = 0;
+                row.Opacity = 1;
+            }
+        };
     }
 
     private static async Task SetIconAsync(Image image, TextBlock fallback, byte[]? bytes)

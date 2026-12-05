@@ -96,6 +96,7 @@ public sealed partial class IslandWindow : Window
         InitializeClipboard(clipboard);
         InitializeFiles(files);
         InitializePanelViews();
+        InitializeLyrics();
         InitializeRecording(services.GetRequiredService<Dynotch.App.Recording.RecordingController>());
         InitializeDownloads(services.GetRequiredService<Dynotch.Core.Browser.BrowserDownloadsModule>());
         InitializeDiscord(services.GetRequiredService<Dynotch.Core.Discord.DiscordModule>());
@@ -259,10 +260,15 @@ public sealed partial class IslandWindow : Window
     }
 
     /// <summary>Applies the effective theme (active or the editor's live preview) to the whole island.</summary>
+    /// <summary>"Reduce motion" in Dynotch, or Windows animation effects turned off.</summary>
+    private bool ReduceMotion => _settings.Current.Animation.ReduceMotion || Platform.SystemAccessibility.AnimationsOff;
+
     private void ApplyTheme(bool relayout)
     {
-        var theme = _themes.Effective;
-        IslandPalette.Apply(Root.Resources, theme);
+        // Windows high contrast wins over the chosen theme (spec §47).
+        var highContrast = Platform.SystemAccessibility.HighContrast;
+        var theme = highContrast ? Platform.SystemAccessibility.ToHighContrast(_themes.Effective) : _themes.Effective;
+        IslandPalette.Apply(Root.Resources, theme, highContrast);
         _surface.SetTheme(theme, _settings.Current.Island.Opacity);
         ThemeScope.FontFamily = new FontFamily(theme.FontFamily);
         Root.RequestedTheme = theme.IsLight ? ElementTheme.Light : ElementTheme.Dark;
@@ -362,7 +368,7 @@ public sealed partial class IslandWindow : Window
         var growing = size.Width * size.Height > _shownSize.Width * _shownSize.Height;
 
         _surface.TransitionTo(size, radius, presentation != IslandPresentation.Hidden,
-            animate && !settings.Animation.ReduceMotion, speed);
+            animate && !settings.Animation.ReduceMotion && !Platform.SystemAccessibility.AnimationsOff, speed);
 
         var target = presentation switch
         {
@@ -399,6 +405,7 @@ public sealed partial class IslandWindow : Window
 
         RefreshActivity(); // e.g. stop the equalizer while hidden
         UpdateMarquees();   // only the visible view scrolls
+        ShowWelcomeIfPending();
         UpdateWidgetActivity();
         UpdateTickTimer();
     }
@@ -562,6 +569,9 @@ public sealed partial class IslandWindow : Window
                 break;
             case Native.WM_SETTINGCHANGE when (uint)e.WParam == Native.SPI_SETWORKAREA:
                 _displays.NotifyChanged();
+                break;
+            case Native.WM_SETTINGCHANGE when (uint)e.WParam == Platform.SystemAccessibility.SPI_SETHIGHCONTRAST:
+                _dispatcher.TryEnqueue(() => ApplyTheme(relayout: true));
                 break;
             case WM_TIMECHANGE:
                 _dispatcher.TryEnqueue(RefreshContent);

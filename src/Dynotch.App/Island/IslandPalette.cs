@@ -11,11 +11,12 @@ namespace Dynotch.App.Island;
 /// </summary>
 internal static class IslandPalette
 {
-    public static void Apply(ResourceDictionary resources, IslandTheme theme)
+    public static void Apply(ResourceDictionary resources, IslandTheme theme, bool highContrast = false)
     {
         var text = theme.TextColor;
         Set(resources, "IslandPrimaryText", text);
-        Set(resources, "IslandSecondaryText", theme.SecondaryTextColor);
+        // High contrast: secondary text at full strength (faded text fails the contrast it asks for).
+        Set(resources, "IslandSecondaryText", highContrast ? text : theme.SecondaryTextColor);
         Set(resources, "IslandCardBrush", theme.CardColor);
         Set(resources, "IslandButtonBrush", theme.ButtonColor);
         Set(resources, "IslandBadgeBrush", text.WithAlpha(0x26));

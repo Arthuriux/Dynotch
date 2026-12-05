@@ -24,6 +24,7 @@ public sealed record AppSettings
     public RecordingSettings Recording { get; init; } = new();
     public ScreenSearchSettings ScreenSearch { get; init; } = new();
     public MusicSettings Music { get; init; } = new();
+    public LyricsSettings Lyrics { get; init; } = new();
     public TransferSettings Transfer { get; init; } = new();
     public BrowserSettings Browser { get; init; } = new();
     public DiscordSettings Discord { get; init; } = new();
@@ -143,6 +144,28 @@ public sealed record MusicSettings
     public int ListenSeconds { get; init; } = 8;
 
     public bool KeepHistory { get; init; } = true;
+}
+
+public enum LyricsAlignment { Left, Center, Right }
+
+/// <summary>Synced lyrics (spec §9).</summary>
+public sealed record LyricsSettings
+{
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Folder searched for .lrc files; empty = Music\Lyrics.</summary>
+    public string LocalFolder { get; init; } = string.Empty;
+
+    /// <summary>Look lyrics up online (LRCLIB). Off by default: it sends title, artist and album to the Internet (spec §43).</summary>
+    public bool OnlineProvider { get; init; }
+
+    /// <summary>Text size of the active line in points (12–28).</summary>
+    public double FontSize { get; init; } = 16;
+
+    public LyricsAlignment Alignment { get; init; } = LyricsAlignment.Center;
+
+    /// <summary>Tint the lyrics background with the album art's dominant color.</summary>
+    public bool DynamicBackground { get; init; } = true;
 }
 
 public sealed record ScreenSearchSettings
@@ -305,6 +328,9 @@ public sealed record GeneralSettings
     public bool CheckForUpdates { get; init; }
 
     public bool FirstRunCompleted { get; init; }
+
+    /// <summary>Set on the first run: the welcome page shows the first time the panel opens, then it is cleared.</summary>
+    public bool WelcomePending { get; init; }
 }
 
 public sealed record IslandSettings

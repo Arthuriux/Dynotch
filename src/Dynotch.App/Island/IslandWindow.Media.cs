@@ -155,7 +155,7 @@ public sealed partial class IslandWindow
 
     /// <summary>Text only scrolls in the view that is on screen, and never with reduced motion.</summary>
     private bool MarqueeAllowed(IslandPresentation view) =>
-        _shown == view && !_settings.Current.Animation.ReduceMotion;
+        _shown == view && !ReduceMotion;
 
     /// <summary>Titles scroll when long; artist/source lines stay static (centered or trimmed).</summary>
     private void UpdateMarquees()

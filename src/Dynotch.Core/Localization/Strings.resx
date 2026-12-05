@@ -17,6 +17,13 @@
   <data name="Tray_Transfer" xml:space="preserve"><value>Transfer file</value></data>
   <data name="Tray_Exit" xml:space="preserve"><value>Exit</value></data>
   <data name="Common_ComingSoon" xml:space="preserve"><value>{0} (coming soon)</value></data>
+  <data name="Welcome_Title" xml:space="preserve"><value>Welcome to Dynotch</value></data>
+  <data name="Welcome_TipHover" xml:space="preserve"><value>Move the cursor to the island for a quick look; click it to open this panel.</value></data>
+  <data name="Welcome_TipShortcut" xml:space="preserve"><value>{0} opens the island from the keyboard.</value></data>
+  <data name="Welcome_TipButtons" xml:space="preserve"><value>The buttons at the top lead to clipboard, files, widgets, timers and more. Choose which ones to show in Settings → Island.</value></data>
+  <data name="Welcome_TipTray" xml:space="preserve"><value>Right-click the tray icon to pause, hide or exit Dynotch.</value></data>
+  <data name="Welcome_Start" xml:space="preserve"><value>Get started</value></data>
+  <data name="Welcome_Settings" xml:space="preserve"><value>Open settings</value></data>
   <data name="Island_FirstRunHint" xml:space="preserve"><value>Move the cursor to the island to get started.</value></data>
   <data name="Island_Paused" xml:space="preserve"><value>Paused</value></data>
   <data name="Island_OpenSettings" xml:space="preserve"><value>Settings</value></data>
@@ -45,6 +52,31 @@
   <data name="Section_Widgets" xml:space="preserve"><value>Widgets</value></data>
   <data name="Section_Media" xml:space="preserve"><value>Media</value></data>
   <data name="Section_Lyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Lyrics_Show" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Lyrics_Off" xml:space="preserve"><value>Lyrics are turned off in Settings → Lyrics.</value></data>
+  <data name="Lyrics_NothingPlaying" xml:space="preserve"><value>Nothing is playing.</value></data>
+  <data name="Lyrics_Searching" xml:space="preserve"><value>Looking for the lyrics…</value></data>
+  <data name="Lyrics_NotFound" xml:space="preserve"><value>No lyrics found for this song.</value></data>
+  <data name="Lyrics_NotFoundOffline" xml:space="preserve"><value>No .lrc file for this song. Add one to the lyrics folder or turn on online lyrics in Settings → Lyrics.</value></data>
+  <data name="Widget_Lyrics" xml:space="preserve"><value>Lyrics</value></data>
+  <data name="Lyrics_Header" xml:space="preserve"><value>Synced lyrics</value></data>
+  <data name="Lyrics_Intro" xml:space="preserve"><value>Open the lyrics from the note button on the media card. The current line is highlighted and follows the song; click a line to jump there. Scrolling by hand pauses the automatic scrolling for a moment.</value></data>
+  <data name="Lyrics_Enabled" xml:space="preserve"><value>Show lyrics</value></data>
+  <data name="Lyrics_SourcesHeader" xml:space="preserve"><value>Sources</value></data>
+  <data name="Lyrics_Folder" xml:space="preserve"><value>Lyrics folder</value></data>
+  <data name="Lyrics_Folder_Desc" xml:space="preserve"><value>Local .lrc files named "Artist - Title.lrc", "Title - Artist.lrc", "Title.lrc" inside a folder named after the artist, or "Title.lrc". Checked first, offline.</value></data>
+  <data name="Lyrics_Online" xml:space="preserve"><value>Look lyrics up online (LRCLIB)</value></data>
+  <data name="Lyrics_Online_Desc" xml:space="preserve"><value>Online lyrics send the title, artist, album and length of each song you play to lrclib.net. Off by default.</value></data>
+  <data name="Lyrics_Reload" xml:space="preserve"><value>Look up again</value></data>
+  <data name="Lyrics_LookHeader" xml:space="preserve"><value>Appearance</value></data>
+  <data name="Lyrics_FontSize" xml:space="preserve"><value>Text size</value></data>
+  <data name="Lyrics_Alignment" xml:space="preserve"><value>Alignment</value></data>
+  <data name="Lyrics_AlignLeft" xml:space="preserve"><value>Left</value></data>
+  <data name="Lyrics_AlignCenter" xml:space="preserve"><value>Center</value></data>
+  <data name="Lyrics_AlignRight" xml:space="preserve"><value>Right</value></data>
+  <data name="Lyrics_DynamicBackground" xml:space="preserve"><value>Dynamic background</value></data>
+  <data name="Lyrics_DynamicBackground_Desc" xml:space="preserve"><value>Tint the lyrics with the main color of the album art.</value></data>
+  <data name="Lyrics_WidgetHint" xml:space="preserve"><value>To keep the lyrics in view, add the Lyrics widget in Settings → Widgets.</value></data>
   <data name="Section_Notifications" xml:space="preserve"><value>Notifications</value></data>
   <data name="Section_Clipboard" xml:space="preserve"><value>Clipboard</value></data>
   <data name="Section_Files" xml:space="preserve"><value>Files</value></data>
@@ -320,7 +352,6 @@
   <data name="Diag_Export_Desc" xml:space="preserve"><value>Creates a ZIP with logs, system information and settings. Personal data (user name, paths, e-mails, addresses, tokens) is removed.</value></data>
   <data name="Diag_Exported" xml:space="preserve"><value>Diagnostics exported.</value></data>
   <data name="Placeholder_Coming" xml:space="preserve"><value>Coming in a later phase</value></data>
-  <data name="Placeholder_Lyrics" xml:space="preserve"><value>Synced lyrics for what is playing: current, previous and next line, karaoke scrolling, tap a line to jump there and a background tinted with the album art. Local .lrc files and an optional online provider (off by default).</value></data>
   <data name="Placeholder_Recording" xml:space="preserve"><value>Phase 14 — Screen recording of a monitor, window or region, with system audio and/or microphone, hardware-accelerated MP4 (H.264/H.265). The island shrinks to a small timer and never appears in the video.</value></data>
   <data name="Placeholder_ScreenSearch" xml:space="preserve"><value>Phase 15 — Freeze the screen, select a region and run local OCR: copy or search the text, open links, read QR codes and copy Wi-Fi passwords.</value></data>
   <data name="Placeholder_Audio" xml:space="preserve"><value>Quick output switcher (speakers, headphones, HDMI, USB DAC) with the current volume, and volume/mute changes shown in the island.</value></data>

@@ -28,6 +28,7 @@ public static class SettingsNormalizer
         var recording = settings.Recording ?? new RecordingSettings();
         var search = settings.ScreenSearch ?? new ScreenSearchSettings();
         var music = settings.Music ?? new MusicSettings();
+        var lyrics = settings.Lyrics ?? new LyricsSettings();
         var transfer = settings.Transfer ?? new TransferSettings();
 
         var compactW = Clamp(island.CompactWidth, MinWidth, MaxWidth, 196);
@@ -112,6 +113,12 @@ public static class SettingsNormalizer
             {
                 OnlineProvider = music.OnlineProvider?.Trim().ToLowerInvariant() is "audd" ? "audd" : string.Empty,
                 ListenSeconds = Math.Clamp(music.ListenSeconds, 5, 20),
+            },
+            Lyrics = lyrics with
+            {
+                LocalFolder = SanitizeFolder(lyrics.LocalFolder),
+                FontSize = double.IsFinite(lyrics.FontSize) ? Math.Clamp(lyrics.FontSize, 12, 28) : 16,
+                Alignment = Enum.IsDefined(lyrics.Alignment) ? lyrics.Alignment : LyricsAlignment.Center,
             },
             ScreenSearch = search with
             {

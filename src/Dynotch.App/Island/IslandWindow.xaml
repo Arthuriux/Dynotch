@@ -357,6 +357,12 @@
                     <!-- Tasks and notes (built in code: Today / Upcoming / Completed, notes with search, color and pin) -->
                     <Grid x:Name="PanelNotes" Grid.Row="1" RowSpacing="8" Visibility="Collapsed" />
 
+                    <!-- Synced lyrics (built in code: LyricsView) -->
+                    <Grid x:Name="PanelLyrics" Grid.Row="1" Height="300" Visibility="Collapsed" />
+
+                    <!-- First-run welcome (built in code, shown once) -->
+                    <Grid x:Name="PanelWelcome" Grid.Row="1" Visibility="Collapsed" />
+
                     <!-- File tray view (toggled from the header) -->
                     <Grid x:Name="PanelFiles" Grid.Row="1" RowSpacing="6" Visibility="Collapsed">
                         <Grid.RowDefinitions>
@@ -439,8 +445,12 @@
                                         <island:MarqueeText x:Name="PanelMediaArtist" FontSize="12" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" />
                                         <island:MarqueeText x:Name="PanelMediaSource" FontSize="11" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" Opacity="0.8" />
                                     </StackPanel>
-                                    <Button x:Name="PanelIdentifySong" Grid.Column="2" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
-                                            VerticalAlignment="Top" Click="OnIdentifySong" />
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" Spacing="2">
+                                        <Button x:Name="PanelIdentifySong" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
+                                                Click="OnIdentifySong" />
+                                        <Button x:Name="PanelLyricsButton" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D2;"
+                                                Click="OnLyricsViewClick" />
+                                    </StackPanel>
                                 </Grid>
                                 <Slider x:Name="PanelSeek" Grid.Row="2" Minimum="0" Maximum="1" StepFrequency="0.001"
                                         IsThumbToolTipEnabled="False" Margin="0,0,0,-10" />

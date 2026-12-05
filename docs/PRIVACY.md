@@ -29,6 +29,9 @@ Por defecto Dynotch: **sin analíticas, sin publicidad, sin cuenta, sin conexió
   viene desactivado y avisa antes de activarse; solo al pulsar "Identificar canción" envía unos segundos del audio
   (nunca si hay silencio). El token se cifra con DPAPI para tu usuario y no se exporta. El historial es local y se
   puede borrar.
+- Letras: por defecto solo se leen archivos .lrc de tu carpeta de letras. La búsqueda en línea (LRCLIB) es opcional,
+  viene desactivada y avisa antes de activarse; envía a lrclib.net el título, artista, álbum y duración de la canción
+  que suena, sin cuenta ni clave. Las letras encontradas se guardan solo en memoria.
 - Teléfono ↔ PC: los archivos viajan solo por tu red local, nunca por Internet. La sesión la abres tú, caduca, usa un
   secreto aleatorio y pide confirmación antes de recibir cada archivo; lo recibido nunca se abre ni ejecuta solo.
 - Navegador: la extensión solo envía datos de descargas y solo a este PC; el canal está limitado a tu usuario y Dynotch
