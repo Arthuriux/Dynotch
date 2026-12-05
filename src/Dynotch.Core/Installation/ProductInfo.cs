@@ -18,6 +18,9 @@ public static class ProductInfo
     /// <summary>Named event the app waits on: signalled by the installer to ask for a clean exit before updating.</summary>
     public const string ExitEvent = @"Local\Dynotch.Exit.8C6E2F1A";
 
+    /// <summary>Named event signalled by a second launch of Dynotch: the running instance opens the island panel.</summary>
+    public const string ActivateEvent = @"Local\Dynotch.Activate.8C6E2F1A";
+
     public const string AppExe = "Dynotch.exe";
 
     /// <summary>"Start with Windows": shortcut name in the user's Startup folder.</summary>

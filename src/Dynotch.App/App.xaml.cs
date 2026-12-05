@@ -57,6 +57,8 @@ public partial class App : Application
     private Mutex? _singleInstance;
     private EventWaitHandle? _exitRequest;
     private RegisteredWaitHandle? _exitWait;
+    private EventWaitHandle? _activateRequest;
+    private RegisteredWaitHandle? _activateWait;
     private ServiceProvider? _services;
     private IslandWindow? _island;
     private TrayIcon? _tray;
@@ -95,7 +97,13 @@ public partial class App : Application
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceMutexName, out var createdNew);
         if (!createdNew)
         {
-            // Another instance is already running. (Phase 2+: forward activation to it.)
+            // Another instance is already running: opening Dynotch again (Start menu, shortcut) opens its island.
+            // A sign-in launch only exits; the running copy is already where it should be.
+            if (!Environment.GetCommandLineArgs().Contains(Dynotch.Core.Installation.ProductInfo.StartupArgument, StringComparer.OrdinalIgnoreCase))
+            {
+                SignalRunningInstance();
+            }
+
             Exit();
             return;
         }
@@ -104,6 +112,7 @@ public partial class App : Application
         {
             _dispatcherQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
             ListenForExitRequest();
+            ListenForActivateRequest();
             _services = ConfigureServices();
             s_log = _services.GetRequiredService<ILogger<App>>();
             s_log.LogInformation("Dynotch {Version} starting on {OS}.", typeof(App).Assembly.GetName().Version, Environment.OSVersion);
@@ -688,6 +697,41 @@ public partial class App : Application
         }
     }
 
+    private static void SignalRunningInstance()
+    {
+        try
+        {
+            using var activate = EventWaitHandle.OpenExisting(Dynotch.Core.Installation.ProductInfo.ActivateEvent);
+            activate.Set();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            // The running instance is older or still starting: nothing to open.
+        }
+    }
+
+    /// <summary>A second launch signals this event; the island panel opens as if the tray icon had been clicked.</summary>
+    private void ListenForActivateRequest()
+    {
+        try
+        {
+            _activateRequest = new EventWaitHandle(false, EventResetMode.AutoReset, Dynotch.Core.Installation.ProductInfo.ActivateEvent);
+            _activateWait = ThreadPool.RegisterWaitForSingleObject(_activateRequest, (_, _) =>
+                _dispatcherQueue?.TryEnqueue(() =>
+                {
+                    if (_island is not null && !_shuttingDown)
+                    {
+                        s_log?.LogInformation("Activated by a second launch.");
+                        OpenPanel();
+                    }
+                }), null, Timeout.Infinite, executeOnlyOnce: false);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
+        {
+            s_log?.LogWarning(ex, "Activate request event unavailable.");
+        }
+    }
+
     internal async Task ShutdownAsync()
     {
         if (_shuttingDown)
@@ -724,6 +768,8 @@ public partial class App : Application
         {
             _exitWait?.Unregister(null);
             _exitRequest?.Dispose();
+            _activateWait?.Unregister(null);
+            _activateRequest?.Dispose();
             _singleInstance?.ReleaseMutex();
             _singleInstance?.Dispose();
             Exit();

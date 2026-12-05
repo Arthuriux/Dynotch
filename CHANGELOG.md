@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.4] — 2026-12-04 · Abrir Dynotch otra vez
+
+### Añadido
+- Abrir Dynotch cuando ya está en marcha (menú Inicio, acceso directo) abre el panel de la isla en la instancia que
+  ya se ejecuta, igual que un clic en el icono de la bandeja. Antes la segunda copia se cerraba sin hacer nada. El
+  arranque al iniciar sesión no abre el panel.
+
 ## [0.22.3] — 2026-12-03 · La isla siempre encima
 
 ### Corregido

@@ -5,7 +5,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Company>Dynotch</Company>
     <Product>Dynotch</Product>
-    <Version>0.22.3</Version>
+    <Version>0.22.4</Version>
     <Deterministic>true</Deterministic>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
