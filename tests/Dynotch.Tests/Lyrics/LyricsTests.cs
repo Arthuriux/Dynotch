@@ -178,3 +178,23 @@ public class LyricsModuleTests
         Assert.Null(module.Current);
     }
 }
+
+public class LyricsTitleCleanerTests
+{
+    [Theory]
+    [InlineData("BURN IT DOWN (Official 4k Music Video) - Linkin Park", "Linkin Park", "BURN IT DOWN", "Linkin Park")]
+    [InlineData("Linkin Park - Numb [Official Music Video]", "Linkin Park", "Numb", "Linkin Park")]
+    [InlineData("Numb (Official Audio)", "Linkin Park - Topic", "Numb", "Linkin Park")]
+    [InlineData("Bad Bunny - Tití Me Preguntó (Video Oficial)", "", "Tití Me Preguntó", "Bad Bunny")]
+    [InlineData("Song Name | Official Video", "Artist", "Song Name", "Artist")]
+    [InlineData("Shape of You [Lyrics]", "EdSheeranVEVO", "Shape of You", "EdSheeran")]
+    [InlineData("In the End (Live in Texas)", "Linkin Park", "In the End (Live in Texas)", "Linkin Park")]
+    [InlineData("Paint It Black (Remastered 2002)", "The Rolling Stones", "Paint It Black", "The Rolling Stones")]
+    [InlineData("Plain Song", "Artist", "Plain Song", "Artist")]
+    public void Cleans_video_titles(string title, string artist, string expectedTitle, string expectedArtist)
+    {
+        var q = LyricsTitleCleaner.Clean(new LyricsQuery(title, artist, null, TimeSpan.Zero));
+        Assert.Equal(expectedTitle, q.Title);
+        Assert.Equal(expectedArtist, q.Artist);
+    }
+}

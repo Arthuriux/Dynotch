@@ -122,8 +122,22 @@ public sealed class LrclibProvider(HttpClient http) : ILyricsProvider
             .OrderByDescending(r => !string.IsNullOrWhiteSpace(r.SyncedLyrics))
             .ThenBy(r => query.Duration > TimeSpan.Zero ? Math.Abs(r.Duration - query.Duration.TotalSeconds) : 0)
             .FirstOrDefault();
-        return ToDocument(best);
+        if (best is not null)
+        {
+            return ToDocument(best);
+        }
+
+        // A different length (a music video with an intro, a live cut): the words are right but the timing is not,
+        // so they are shown without sync rather than out of step.
+        var nearest = results
+            .Where(r => !r.Instrumental)
+            .OrderBy(r => Math.Abs(r.Duration - query.Duration.TotalSeconds))
+            .FirstOrDefault();
+        return ToDocument(nearest) is { } words ? Unsynced(words) : null;
     }
+
+    private static LyricsDocument Unsynced(LyricsDocument doc) =>
+        doc.Synced ? doc with { Lines = doc.Lines.Select(l => l with { Time = null }).ToList(), Synced = false } : doc;
 
     private async Task<T?> GetAsync<T>(string endpoint, Dictionary<string, string?> parameters, CancellationToken token) where T : class
     {

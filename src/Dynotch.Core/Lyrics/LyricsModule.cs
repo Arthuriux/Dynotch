@@ -122,7 +122,7 @@ public sealed class LyricsModule : IIslandModule, IDisposable
 
             Publish(LyricsState.Loading, null);
             lookup = _lookup = new CancellationTokenSource();
-            query = new LyricsQuery(snapshot.Title!, snapshot.Artist, snapshot.Album, snapshot.Duration);
+            query = LyricsTitleCleaner.Clean(new LyricsQuery(snapshot.Title!, snapshot.Artist, snapshot.Album, snapshot.Duration));
         }
 
         _ = LookupAsync(key, query, settings.OnlineProvider, lookup.Token);
@@ -192,6 +192,7 @@ public sealed class LyricsModule : IIslandModule, IDisposable
 
         State = state;
         Current = document;
+        _log?.LogInformation("Lyrics {State} ({Source}, {Lines} lines, synced: {Synced}).", state, document?.Source ?? "-", document?.Lines.Count ?? 0, document?.Synced ?? false);
         try
         {
             Changed?.Invoke(this, EventArgs.Empty);
