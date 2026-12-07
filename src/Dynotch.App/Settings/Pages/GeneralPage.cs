@@ -37,9 +37,7 @@ public sealed class GeneralPage : SettingsPageBase
         Card("General_Language", Combo(languages, Current.General.Language,
             tag => Update(s => s with { General = s.General with { Language = tag } })), "General_LanguageRestart");
 
-        var updates = Toggle(false, _ => { });
-        updates.IsEnabled = false; // Opt-in online feature, not implemented yet (spec §43).
-        Card("General_Updates", updates, "General_Updates_Desc");
+        AddUpdates();
 
         Header("General_Backup");
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
@@ -48,6 +46,106 @@ public sealed class GeneralPage : SettingsPageBase
         actions.Children.Add(ActionButton("General_Reset", () => _ = ResetAsync()));
         Add(actions);
         Add(_status);
+    }
+
+    // ------------------------------------------------------------------ updates (spec §43)
+
+    private readonly TextBlock _updateText = new() { TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0) };
+    private readonly ProgressBar _updateProgress = new() { Minimum = 0, Maximum = 1, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 6, 0, 0) };
+    private Button _updateCheck = null!;
+    private Button _updateInstall = null!;
+    private HyperlinkButton _updateNotes = null!;
+    private Dynotch.Core.Updates.UpdateModule _updates = null!;
+
+    private void AddUpdates()
+    {
+        _updates = App.Services.GetRequiredService<Dynotch.Core.Updates.UpdateModule>();
+        Header("General_UpdatesHeader");
+        Card("General_Updates", Toggle(Current.General.CheckForUpdates,
+            on => Update(s => s with { General = s.General with { CheckForUpdates = on } })), "General_Updates_Desc");
+
+        _updateCheck = ActionButton("Update_CheckNow", () => _ = _updates.CheckAsync());
+        _updateInstall = new Button { Style = (Style)Application.Current.Resources["AccentButtonStyle"] };
+        _updateInstall.Click += (_, _) => _ = InstallAsync();
+        _updateNotes = new HyperlinkButton { Content = Loc.Get("Update_Notes") };
+        _updateNotes.Click += (_, _) =>
+        {
+            if (_updates.Available is { } release)
+            {
+                _ = Windows.System.Launcher.LaunchUriAsync(new Uri(release.PageUrl));
+            }
+        };
+
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+        buttons.Children.Add(_updateCheck);
+        buttons.Children.Add(_updateInstall);
+        buttons.Children.Add(_updateNotes);
+        Add(_updateText);
+        Add(_updateProgress);
+        Add(buttons);
+
+        ShowUpdateState();
+        _updates.Changed += OnUpdatesChanged;
+        Unloaded += (_, _) => _updates.Changed -= OnUpdatesChanged;
+    }
+
+    private void OnUpdatesChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(ShowUpdateState);
+
+    private void ShowUpdateState()
+    {
+        var u = _updates;
+        var current = u.Current.ToString(3);
+        var latest = u.Available?.Version.ToString(3) ?? string.Empty;
+        _updateText.Text = u.State switch
+        {
+            Dynotch.Core.Updates.UpdateState.Checking => Loc.Get("Update_Checking"),
+            Dynotch.Core.Updates.UpdateState.UpToDate => Loc.Format("Update_UpToDate", current),
+            Dynotch.Core.Updates.UpdateState.Available => u.Available!.CanInstall
+                ? Loc.Format("Update_Available", latest, current)
+                : Loc.Format("Update_AvailableNoInstaller", latest, current),
+            Dynotch.Core.Updates.UpdateState.Downloading => Loc.Format("Update_Downloading", latest, (int)Math.Round(u.Progress * 100)),
+            Dynotch.Core.Updates.UpdateState.ReadyToInstall => Loc.Format("Update_Ready", latest),
+            Dynotch.Core.Updates.UpdateState.Failed => Loc.Get("Update_Failed"),
+            _ => Loc.Format("Update_Idle", current),
+        };
+
+        if (u.State is not (Dynotch.Core.Updates.UpdateState.Checking or Dynotch.Core.Updates.UpdateState.Downloading)
+            && Current.General.UpdateCheckedAt is { } at)
+        {
+            _updateText.Text += " " + Loc.Format("Update_LastChecked", at.ToLocalTime().ToString("g", CultureInfo.CurrentCulture));
+        }
+
+        var busy = u.State is Dynotch.Core.Updates.UpdateState.Checking or Dynotch.Core.Updates.UpdateState.Downloading;
+        _updateCheck.IsEnabled = !busy;
+        _updateProgress.Visibility = u.State == Dynotch.Core.Updates.UpdateState.Downloading ? Visibility.Visible : Visibility.Collapsed;
+        _updateProgress.Value = u.Progress;
+        _updateNotes.Visibility = u.Available is not null ? Visibility.Visible : Visibility.Collapsed;
+        var installable = u.Available is { CanInstall: true }
+                          && u.State is Dynotch.Core.Updates.UpdateState.Available or Dynotch.Core.Updates.UpdateState.ReadyToInstall
+                              or Dynotch.Core.Updates.UpdateState.Failed;
+        _updateInstall.Visibility = installable ? Visibility.Visible : Visibility.Collapsed;
+        _updateInstall.Content = Loc.Get(u.State == Dynotch.Core.Updates.UpdateState.ReadyToInstall ? "Update_Install" : "Update_Download");
+    }
+
+    /// <summary>Downloads (if needed) and verifies the installer, then runs it; the installer asks before updating and closes Dynotch itself.</summary>
+    private async Task InstallAsync()
+    {
+        try
+        {
+            if (await _updates.DownloadAsync() is not { } installer)
+            {
+                return; // the page shows the failure
+            }
+
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            App.LogUnexpected(ex, "Update install");
+            _status.Severity = InfoBarSeverity.Error;
+            _status.Message = Loc.Get("Update_Failed");
+            _status.IsOpen = true;
+        }
     }
 
     private static bool SafeIsEnabled(StartupRegistration startup)

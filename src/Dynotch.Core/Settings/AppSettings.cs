@@ -396,6 +396,9 @@ public sealed record GeneralSettings
     /// <summary>Off by default: no network traffic unless the user opts in.</summary>
     public bool CheckForUpdates { get; init; }
 
+    /// <summary>Last successful update check, so a restart does not ask GitHub again within the day.</summary>
+    public DateTimeOffset? UpdateCheckedAt { get; init; }
+
     public bool FirstRunCompleted { get; init; }
 
     /// <summary>Set on the first run: the welcome page shows the first time the panel opens, then it is cleared.</summary>

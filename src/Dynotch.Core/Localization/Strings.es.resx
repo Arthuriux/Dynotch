@@ -100,7 +100,23 @@
   <data name="General_LanguageSystem" xml:space="preserve"><value>Idioma de Windows</value></data>
   <data name="General_LanguageRestart" xml:space="preserve"><value>Se aplicará al reiniciar Dynotch.</value></data>
   <data name="General_Updates" xml:space="preserve"><value>Buscar actualizaciones</value></data>
-  <data name="General_Updates_Desc" xml:space="preserve"><value>Necesita conexión a Internet. Aún no disponible.</value></data>
+  <data name="General_Updates_Desc" xml:space="preserve"><value>Una vez al día Dynotch pregunta a GitHub si hay una versión nueva. Solo se envía el número de versión de Dynotch.</value></data>
+  <data name="General_UpdatesHeader" xml:space="preserve"><value>Actualizaciones</value></data>
+  <data name="Update_CheckNow" xml:space="preserve"><value>Buscar ahora</value></data>
+  <data name="Update_Checking" xml:space="preserve"><value>Buscando…</value></data>
+  <data name="Update_Idle" xml:space="preserve"><value>Versión instalada: {0}.</value></data>
+  <data name="Update_UpToDate" xml:space="preserve"><value>Tienes la versión más reciente ({0}).</value></data>
+  <data name="Update_Available" xml:space="preserve"><value>Hay una versión nueva: {0} (tienes la {1}).</value></data>
+  <data name="Update_AvailableNoInstaller" xml:space="preserve"><value>Hay una versión nueva: {0} (tienes la {1}). Descárgala desde su página.</value></data>
+  <data name="Update_Downloading" xml:space="preserve"><value>Descargando {0}… {1}%</value></data>
+  <data name="Update_Ready" xml:space="preserve"><value>La {0} está descargada y verificada.</value></data>
+  <data name="Update_Failed" xml:space="preserve"><value>No se pudo buscar o descargar la actualización. Revisa la conexión e inténtalo de nuevo.</value></data>
+  <data name="Update_LastChecked" xml:space="preserve"><value>Última comprobación: {0}</value></data>
+  <data name="Update_Download" xml:space="preserve"><value>Descargar e instalar</value></data>
+  <data name="Update_Install" xml:space="preserve"><value>Instalar ahora</value></data>
+  <data name="Update_Notes" xml:space="preserve"><value>Novedades</value></data>
+  <data name="Update_AvailableTitle" xml:space="preserve"><value>Dynotch {0} disponible</value></data>
+  <data name="Update_AvailableWhere" xml:space="preserve"><value>Configuración → General para actualizar</value></data>
   <data name="General_Backup" xml:space="preserve"><value>Configuración</value></data>
   <data name="General_Export" xml:space="preserve"><value>Exportar…</value></data>
   <data name="General_Import" xml:space="preserve"><value>Importar…</value></data>

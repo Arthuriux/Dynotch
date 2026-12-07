@@ -35,5 +35,9 @@ Por defecto Dynotch: **sin analíticas, sin publicidad, sin cuenta, sin conexió
 - Discord: desactivado por defecto; solo habla con la app de Discord de este PC y con discord.com para el inicio de
   sesión OAuth2 de tu propia aplicación. Client Secret y tokens cifrados con DPAPI; nunca se exportan.
 - No se registra teclado, no se captura la pantalla en segundo plano y no se sube nada.
-- "Buscar actualizaciones" está desactivado y marcado como "Necesita conexión a Internet".
+- Actualizaciones: "Buscar actualizaciones" viene desactivado. Activado, Dynotch pregunta a la API de GitHub una vez al
+  día por la última versión publicada de github.com/Arthuriux/Dynotch; la petición solo lleva "Dynotch/" y el número
+  de versión, sin cuenta ni identificador. "Buscar ahora" hace lo mismo una sola vez. El instalador solo se descarga
+  si pulsas "Descargar e instalar", se comprueba contra el SHA-256 publicado con la versión (si no coincide se borra)
+  y el propio instalador pregunta antes de actualizar.
 - Toda integración online futura será opt-in y mostrará el aviso antes de activarse (§43).

@@ -3,6 +3,10 @@
 ## [0.23.1] — 2026-12-06 · Karaoke, buscador de opciones y apariencia de la configuración
 
 ### Añadido
+- Buscar actualizaciones (§43), en Configuración → General. Es opcional y viene desactivado: activado, consulta una
+  vez al día la última versión publicada en GitHub y, si hay una nueva, lo avisa en la isla. "Buscar ahora" lo
+  comprueba al momento. "Descargar e instalar" baja el instalador, comprueba su SHA-256 contra el publicado y lo abre;
+  si no coincide, lo borra. Solo se envía el número de versión de Dynotch.
 - Karaoke palabra por palabra (§9): las letras .lrc con tiempo por palabra (LRC mejorado, `<mm:ss.xx>`) iluminan
   cada palabra al cantarse en la línea actual, en la página Letras y en el widget. Las letras con tiempo solo por
   línea se resaltan como antes.

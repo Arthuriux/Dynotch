@@ -87,6 +87,18 @@ public partial class App : Application
     /// <summary>Service provider (available after launch).</summary>
     public static IServiceProvider Services => Current._services ?? throw new InvalidOperationException("App not started.");
 
+    /// <summary>Version of this build (InformationalVersion without the "+commit" part).</summary>
+    internal static string RunningVersion
+    {
+        get
+        {
+            var version = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>(typeof(App).Assembly)?.InformationalVersion
+                          ?? typeof(App).Assembly.GetName().Version?.ToString(3) ?? "0.0.0";
+            var plus = version.IndexOf('+');
+            return plus > 0 ? version[..plus] : version;
+        }
+    }
+
     internal static void LogUnexpected(Exception ex, string context) => s_log?.LogError(ex, "Unexpected error in {Context}.", context);
 
     internal static void LogWarning(string message) => s_log?.LogWarning("{Message}", message);
@@ -400,6 +412,17 @@ public partial class App : Application
             sp.GetRequiredService<TimeProvider>(),
             sp.GetService<ILogger<PhoneTransferModule>>()));
         services.AddSingleton<IIslandModule>(sp => sp.GetRequiredService<PhoneTransferModule>());
+
+        // Opt-in update check (spec §43): latest GitHub release, installer verified by SHA-256.
+        services.AddSingleton(sp => new Dynotch.Core.Updates.UpdateModule(
+            sp.GetRequiredService<HttpClient>(),
+            sp.GetRequiredService<SettingsService>(),
+            sp.GetRequiredService<IslandStateMachine>(),
+            Dynotch.Core.Updates.ReleaseParser.ParseVersion(RunningVersion) ?? new Version(0, 0, 0),
+            Path.Combine(paths.Root, "updates"),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetService<ILogger<Dynotch.Core.Updates.UpdateModule>>()));
+        services.AddSingleton<IIslandModule>(sp => sp.GetRequiredService<Dynotch.Core.Updates.UpdateModule>());
 
         // Browser downloads (spec §31): extension → native host → per-user pipe.
         services.AddSingleton<IBrowserIntegration>(sp => new PipeBrowserChannel(sp.GetRequiredService<ILogger<PipeBrowserChannel>>()));
