@@ -50,3 +50,16 @@ public class NotificationTextSizeTests
         Assert.Equal(a, b with { TextSize = NotificationTextSize.Large });
     }
 }
+
+public class NotificationIconOptionTests
+{
+    [Fact]
+    public void Defaults_follow_text_with_no_tile_and_changes_are_seen()
+    {
+        var a = new NotificationSettings();
+        Assert.Equal(NotificationIconSize.MatchText, a.IconSize);
+        Assert.Equal(NotificationIconBackground.None, a.IconBackground);
+        Assert.NotEqual(a, a with { IconSize = NotificationIconSize.Large });
+        Assert.NotEqual(a, a with { IconBackground = NotificationIconBackground.Accent });
+    }
+}

@@ -25,6 +25,16 @@ public sealed class NotificationsPage : SettingsPageBase
             Enum.GetValues<NotificationTextSize>().Select(v => (v, Loc.Get($"Notif_TextSize_{v}"))),
             n.TextSize,
             v => Update(s => s with { Notifications = s.Notifications with { TextSize = v } })), "Notif_TextSize_Desc");
+        Card("Notif_IconSize", Combo(
+            Enum.GetValues<NotificationIconSize>().Select(v => (v, Loc.Get($"Notif_IconSize_{v}"))),
+            n.IconSize,
+            v => Update(s => s with { Notifications = s.Notifications with { IconSize = v } })));
+        Card("Notif_IconBackground", Combo(
+            Enum.GetValues<NotificationIconBackground>().Select(v => (v, Loc.Get($"Notif_IconBackground_{v}"))),
+            n.IconBackground,
+            v => Update(s => s with { Notifications = s.Notifications with { IconBackground = v } })), "Notif_IconBackground_Desc");
+        var states = App.Services.GetRequiredService<Dynotch.Core.Islands.IslandStateMachine>();
+        Card("Notif_Test", ActionButton("Notif_TestButton", () => Island.NotificationPreview.Post(states)), "Notif_Test_Desc");
 
         if (n.Enabled)
         {

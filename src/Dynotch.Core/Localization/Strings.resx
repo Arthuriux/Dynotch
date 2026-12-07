@@ -232,6 +232,19 @@
   <data name="Notif_TextSize" xml:space="preserve"><value>Notification text size</value></data>
   <data name="Notif_TextSize_Desc" xml:space="preserve"><value>How big the sender and message are when a notification opens the island. For more lines of message, make the island taller in Island → Expanded height.</value></data>
   <data name="Notif_TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Notif_IconSize" xml:space="preserve"><value>App icon size</value></data>
+  <data name="Notif_IconSize_MatchText" xml:space="preserve"><value>Same as the text</value></data>
+  <data name="Notif_IconSize_Small" xml:space="preserve"><value>Small</value></data>
+  <data name="Notif_IconSize_Medium" xml:space="preserve"><value>Medium</value></data>
+  <data name="Notif_IconSize_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Notif_IconBackground" xml:space="preserve"><value>Behind the icon</value></data>
+  <data name="Notif_IconBackground_Desc" xml:space="preserve"><value>Apps without their own icon always show a gray tile with a symbol.</value></data>
+  <data name="Notif_IconBackground_None" xml:space="preserve"><value>Nothing (icon only)</value></data>
+  <data name="Notif_IconBackground_Gray" xml:space="preserve"><value>Gray tile</value></data>
+  <data name="Notif_IconBackground_Accent" xml:space="preserve"><value>Accent color tile</value></data>
+  <data name="Notif_Test" xml:space="preserve"><value>Test notification</value></data>
+  <data name="Notif_Test_Desc" xml:space="preserve"><value>Shows a sample notification in the island with the current options. It does not reach Windows or the panel list.</value></data>
+  <data name="Notif_TestButton" xml:space="preserve"><value>Show test</value></data>
   <data name="Notif_TextSize_Large" xml:space="preserve"><value>Large</value></data>
   <data name="Notif_TextSize_ExtraLarge" xml:space="preserve"><value>Extra large</value></data>
   <data name="Notif_Apps" xml:space="preserve"><value>Apps</value></data>

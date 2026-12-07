@@ -306,6 +306,12 @@ public sealed record ClipboardSettings
 
 public enum NotificationTextSize { Normal, Large, ExtraLarge }
 
+/// <summary>App icon size in an expanded notification; <see cref="MatchText"/> follows the text size.</summary>
+public enum NotificationIconSize { MatchText, Small, Medium, Large }
+
+/// <summary>What goes behind the app icon: nothing (the icon alone), a gray tile or a tile in the theme accent.</summary>
+public enum NotificationIconBackground { None, Gray, Accent }
+
 public sealed record NotificationSettings
 {
     /// <summary>Show Windows notifications in the island (read locally, never stored).</summary>
@@ -320,6 +326,10 @@ public sealed record NotificationSettings
     /// <summary>Size of the text when a notification opens the island.</summary>
     public NotificationTextSize TextSize { get; init; } = NotificationTextSize.Large;
 
+    public NotificationIconSize IconSize { get; init; } = NotificationIconSize.MatchText;
+
+    public NotificationIconBackground IconBackground { get; init; } = NotificationIconBackground.None;
+
     /// <summary>App user model ids whose notifications are ignored.</summary>
     public IReadOnlyList<string> MutedApps { get; init; } = [];
 
@@ -330,9 +340,11 @@ public sealed record NotificationSettings
         && ShowPreview == other.ShowPreview
         && PeekOnArrival == other.PeekOnArrival
         && TextSize == other.TextSize
+        && IconSize == other.IconSize
+        && IconBackground == other.IconBackground
         && MutedApps.SequenceEqual(other.MutedApps, StringComparer.OrdinalIgnoreCase);
 
-    public override int GetHashCode() => HashCode.Combine(Enabled, ShowPreview, PeekOnArrival, TextSize, MutedApps.Count);
+    public override int GetHashCode() => HashCode.Combine(Enabled, ShowPreview, PeekOnArrival, TextSize, IconSize, IconBackground, MutedApps.Count);
 
     public bool IsMuted(string appId) => MutedApps.Contains(appId, StringComparer.OrdinalIgnoreCase);
 }

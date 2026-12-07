@@ -26,7 +26,10 @@
   app y la hora arriba, el remitente en letra grande y el mensaje en todas las líneas que caben. Nueva opción
   Configuración → Notificaciones → Tamaño del texto (normal, grande o muy grande). El icono de la app se ve sin el
   círculo gris detrás y recortado a su dibujo (los logotipos de Windows traen mucho margen transparente), también en
-  la lista del panel.
+  la lista del panel. También se elige el tamaño del icono (según el texto, pequeño, mediano o grande) y qué va
+  detrás (nada, un recuadro gris o uno del color de acento).
+- Botón "Prueba de notificaciones" en Configuración → Notificaciones: muestra en la isla una notificación de ejemplo
+  con las opciones actuales, sin tener que ir a Avanzado. La prueba de Avanzado también usa ya el diseño real.
 - Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
   Retroceso la descarta.
 

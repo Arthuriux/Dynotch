@@ -232,6 +232,19 @@
   <data name="Notif_TextSize" xml:space="preserve"><value>Tamaño del texto de las notificaciones</value></data>
   <data name="Notif_TextSize_Desc" xml:space="preserve"><value>Qué tan grandes se ven el remitente y el mensaje cuando una notificación abre la isla. Para ver más líneas del mensaje, haz la isla más alta en Isla → Alto expandido.</value></data>
   <data name="Notif_TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Notif_IconSize" xml:space="preserve"><value>Tamaño del icono de la app</value></data>
+  <data name="Notif_IconSize_MatchText" xml:space="preserve"><value>Según el texto</value></data>
+  <data name="Notif_IconSize_Small" xml:space="preserve"><value>Pequeño</value></data>
+  <data name="Notif_IconSize_Medium" xml:space="preserve"><value>Mediano</value></data>
+  <data name="Notif_IconSize_Large" xml:space="preserve"><value>Grande</value></data>
+  <data name="Notif_IconBackground" xml:space="preserve"><value>Fondo del icono</value></data>
+  <data name="Notif_IconBackground_Desc" xml:space="preserve"><value>Las apps sin icono propio siempre muestran un recuadro gris con un símbolo.</value></data>
+  <data name="Notif_IconBackground_None" xml:space="preserve"><value>Nada (solo el icono)</value></data>
+  <data name="Notif_IconBackground_Gray" xml:space="preserve"><value>Recuadro gris</value></data>
+  <data name="Notif_IconBackground_Accent" xml:space="preserve"><value>Recuadro del color de acento</value></data>
+  <data name="Notif_Test" xml:space="preserve"><value>Prueba de notificaciones</value></data>
+  <data name="Notif_Test_Desc" xml:space="preserve"><value>Muestra una notificación de ejemplo en la isla con las opciones actuales. No llega a Windows ni a la lista del panel.</value></data>
+  <data name="Notif_TestButton" xml:space="preserve"><value>Mostrar prueba</value></data>
   <data name="Notif_TextSize_Large" xml:space="preserve"><value>Grande</value></data>
   <data name="Notif_TextSize_ExtraLarge" xml:space="preserve"><value>Muy grande</value></data>
   <data name="Notif_Apps" xml:space="preserve"><value>Apps</value></data>

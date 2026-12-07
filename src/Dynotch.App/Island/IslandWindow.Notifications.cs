@@ -78,6 +78,13 @@ public sealed partial class IslandWindow
             _ => (17.0, 14.5, 11.5, 52.0),
         };
 
+        badge = settings.Notifications.IconSize switch
+        {
+            NotificationIconSize.Small => 40,
+            NotificationIconSize.Medium => 52,
+            NotificationIconSize.Large => 64,
+            _ => badge,
+        };
         ExpandedBadge.Width = ExpandedBadge.Height = badge;
         ExpandedBadge.CornerRadius = new CornerRadius(badge * 0.28); // app-icon squircle rather than a dot
         FitBadgeIcon(activity, ExpandedBadgeImage.Source is not null);
@@ -107,13 +114,14 @@ public sealed partial class IslandWindow
     /// </summary>
     private void FitBadgeIcon(IslandActivity? activity, bool hasImage)
     {
-        var notificationIcon = hasImage && activity?.Kind == IslandActivityKind.Notification && activity.Payload is NotificationGroup;
-        ExpandedBadge.Background = notificationIcon
+        var notification = activity?.Kind == IslandActivityKind.Notification && activity.Payload is NotificationGroup;
+        var background = notification ? _settings.Current.Notifications.IconBackground : NotificationIconBackground.Gray;
+        var bare = hasImage && background == NotificationIconBackground.None;
+        ExpandedBadge.Background = bare
             ? new SolidColorBrush(Microsoft.UI.Colors.Transparent)
-            : (Brush)Root.Resources["IslandBadgeBrush"];
-        ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = notificationIcon
-            ? ExpandedBadge.Width
-            : Math.Round(ExpandedBadge.Width * 0.65);
+            : (Brush)Root.Resources[background == NotificationIconBackground.Accent ? "IslandAccentSoftBrush" : "IslandBadgeBrush"];
+        // Alone, the icon fills the badge; on a tile it keeps a margin. Other activities keep the small image.
+        ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = Math.Round(ExpandedBadge.Width * (bare ? 1.0 : notification ? 0.72 : 0.65));
     }
 
     private void RefreshNotifications()

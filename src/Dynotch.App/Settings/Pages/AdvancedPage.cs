@@ -20,16 +20,7 @@ public sealed class AdvancedPage : SettingsPageBase
         Header("Advanced_Simulate");
         Paragraph(Loc.Get("Advanced_Simulate_Desc"));
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        row.Children.Add(ActionButton("Sim_Notification", () => states.Post(new IslandActivity
-        {
-            Id = "sim.notification",
-            Kind = IslandActivityKind.Notification,
-            Priority = IslandPriority.High,
-            Duration = TimeSpan.FromSeconds(6),
-            RequestsPeek = true,
-            Title = Loc.Get("SimText_NotificationTitle"),
-            Subtitle = Loc.Get("SimText_NotificationBody"),
-        })));
+        row.Children.Add(ActionButton("Sim_Notification", () => Island.NotificationPreview.Post(states)));
         row.Children.Add(ActionButton("Sim_Timer", () => states.Post(new IslandActivity
         {
             Id = "sim.timer",
