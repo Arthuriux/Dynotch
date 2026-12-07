@@ -28,6 +28,11 @@
             IsPaneToggleButtonVisible="False"
             PaneDisplayMode="Left"
             OpenPaneLength="240"
-            SelectionChanged="OnSelectionChanged" />
+            SelectionChanged="OnSelectionChanged">
+            <NavigationView.AutoSuggestBox>
+                <AutoSuggestBox x:Name="SearchBox" QueryIcon="Find" PlaceholderText="{l:Loc Key=Settings_Search}"
+                                TextChanged="OnSearchTextChanged" QuerySubmitted="OnSearchSubmitted" />
+            </NavigationView.AutoSuggestBox>
+        </NavigationView>
     </Grid>
 </Window>

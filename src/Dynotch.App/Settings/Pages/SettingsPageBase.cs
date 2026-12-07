@@ -18,19 +18,42 @@ public abstract class SettingsPageBase : UserControl
     protected SettingsPageBase(string titleKey)
     {
         Settings = App.Services.GetRequiredService<SettingsService>();
-        if (Current.Appearance.SettingsWindow.Compact)
+        Compact = Current.Appearance.SettingsWindow.Compact;
+        if (Compact)
         {
-            _body.Spacing = 2;
-            _body.Margin = new Thickness(24, 12, 24, 24);
+            _body.Spacing = 1;
+            _body.Margin = new Thickness(20, 8, 20, 20);
         }
 
         _body.Children.Add(new TextBlock
         {
             Text = Loc.Get(titleKey),
-            Style = (Style)Application.Current.Resources["TitleTextBlockStyle"],
-            Margin = new Thickness(0, 0, 0, 12),
+            Style = (Style)Application.Current.Resources[Compact ? "SubtitleTextBlockStyle" : "TitleTextBlockStyle"],
+            Margin = new Thickness(0, 0, 0, Compact ? 6 : 12),
         });
-        Content = new ScrollViewer { Content = _body, HorizontalScrollMode = ScrollMode.Disabled };
+        Content = _scroller = new ScrollViewer { Content = _body, HorizontalScrollMode = ScrollMode.Disabled };
+    }
+
+    private readonly ScrollViewer _scroller;
+
+    /// <summary>How far the page is scrolled (kept when the window rebuilds the page for a new look).</summary>
+    internal double ScrollOffset => _scroller.VerticalOffset;
+
+    /// <summary>Scrolls to <paramref name="offset"/> once the page has its size.</summary>
+    internal void RestoreScroll(double offset)
+    {
+        if (offset <= 0)
+        {
+            return;
+        }
+
+        void Restore(object sender, object e)
+        {
+            _scroller.LayoutUpdated -= Restore;
+            _scroller.ChangeView(null, offset, null, disableAnimation: true);
+        }
+
+        _scroller.LayoutUpdated += Restore;
     }
 
     /// <summary>Asks the window to rebuild this page (after import/reset).</summary>
@@ -54,14 +77,69 @@ public abstract class SettingsPageBase : UserControl
         }
     }
 
+    /// <summary>
+    /// Compact look (Configuración → Apariencia): lower cards, smaller titles, and card descriptions become tooltips,
+    /// so about twice as many options fit on screen.
+    /// </summary>
+    protected bool Compact { get; }
+
+    // Cards and headers by their title key, so the settings search can scroll to one and highlight it.
+    private readonly Dictionary<string, FrameworkElement> _anchors = new(StringComparer.Ordinal);
+
     protected void Add(UIElement element) => _body.Children.Add(element);
 
-    protected void Header(string key) => Add(new TextBlock
+    protected void Header(string key)
     {
-        Text = Loc.Get(key),
-        Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
-        Margin = new Thickness(1, 18, 0, 6),
-    });
+        var header = new TextBlock
+        {
+            Text = Loc.Get(key),
+            Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"],
+            Margin = Compact ? new Thickness(1, 10, 0, 3) : new Thickness(1, 18, 0, 6),
+        };
+        _anchors.TryAdd(key, header);
+        Add(header);
+    }
+
+    /// <summary>Scrolls to the card or header titled <paramref name="key"/> and flashes it (settings search).</summary>
+    internal bool Reveal(string key)
+    {
+        if (!_anchors.TryGetValue(key, out var target))
+        {
+            return false;
+        }
+
+        void Go(object sender, object e)
+        {
+            _scroller.LayoutUpdated -= Go;
+            var top = target.TransformToVisual(_body).TransformPoint(new Windows.Foundation.Point(0, 0)).Y;
+            _scroller.ChangeView(null, Math.Max(0, top - 24), null);
+            if (target is Border card)
+            {
+                var normal = card.BorderBrush;
+                var normalThickness = card.BorderThickness;
+                card.BorderBrush = SettingsWindow.ThemeBrush("AccentFillColorDefaultBrush");
+                card.BorderThickness = new Thickness(2);
+                var timer = DispatcherQueue.CreateTimer();
+                timer.Interval = TimeSpan.FromSeconds(1.6);
+                timer.IsRepeating = false;
+                timer.Tick += (_, _) =>
+                {
+                    card.BorderBrush = normal;
+                    card.BorderThickness = normalThickness;
+                };
+                timer.Start();
+            }
+
+            if (target is Control control)
+            {
+                control.Focus(FocusState.Programmatic);
+            }
+        }
+
+        _scroller.LayoutUpdated += Go;
+        _scroller.UpdateLayout();
+        return true;
+    }
 
     protected void Paragraph(string text) => Add(new TextBlock
     {
@@ -74,14 +152,20 @@ public abstract class SettingsPageBase : UserControl
     /// <summary>A settings card: title (+ optional description) on the left, control on the right.</summary>
     protected Border Card(string titleKey, FrameworkElement? control, string? descriptionKey = null)
     {
-        var compact = Current.Appearance.SettingsWindow.Compact;
-        var grid = new Grid { ColumnSpacing = 16, MinHeight = compact ? 34 : 44 };
+        var compact = Compact;
+        var grid = new Grid { ColumnSpacing = 16, MinHeight = compact ? 30 : 44 };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         text.Children.Add(new TextBlock { Text = Loc.Get(titleKey), TextWrapping = TextWrapping.Wrap });
-        if (descriptionKey is not null)
+        if (descriptionKey is not null && compact)
+        {
+            // Compact: the description is a tooltip (and the screen-reader help text) instead of a second line.
+            ToolTipService.SetToolTip(text, Loc.Get(descriptionKey));
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetHelpText(text, Loc.Get(descriptionKey));
+        }
+        else if (descriptionKey is not null)
         {
             text.Children.Add(new TextBlock
             {
@@ -109,12 +193,13 @@ public abstract class SettingsPageBase : UserControl
         var card = new Border
         {
             Child = grid,
-            Padding = compact ? new Thickness(12, 4, 12, 4) : new Thickness(16, 10, 16, 10),
+            Padding = compact ? new Thickness(12, 2, 12, 2) : new Thickness(16, 10, 16, 10),
             CornerRadius = new CornerRadius(6),
             BorderThickness = new Thickness(1),
             Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
             BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
         };
+        _anchors.TryAdd(titleKey, card);
         Add(card);
         return card;
     }

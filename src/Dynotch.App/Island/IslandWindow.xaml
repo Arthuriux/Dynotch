@@ -140,6 +140,9 @@
                                 </Grid>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <!-- Notifications: app and time above the sender -->
+                                <TextBlock x:Name="ExpandedHeader" FontSize="11.5" TextTrimming="CharacterEllipsis" MaxLines="1"
+                                           Visibility="Collapsed" Foreground="{StaticResource IslandSecondaryText}" />
                                 <TextBlock x:Name="ExpandedTitle" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                            MaxLines="1" Foreground="{StaticResource IslandPrimaryText}" />
                                 <TextBlock x:Name="ExpandedSubtitle" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="2"

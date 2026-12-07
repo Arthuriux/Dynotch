@@ -2,6 +2,7 @@ using System.Globalization;
 using Dynotch.Core.Islands;
 using Dynotch.Core.Localization;
 using Dynotch.Core.Notifications;
+using Dynotch.Core.Settings;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -47,6 +48,55 @@ public sealed partial class IslandWindow
 
         ExpandedBadgeImage.Source = image;
         ExpandedGlyph.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// A notification gets its own layout in the expanded island: a larger app icon, the app and time on a small
+    /// line, the sender in large type and the message using every line the island height allows. Other activities
+    /// keep the regular layout. Sizes follow Configuración → Notificaciones → Tamaño del texto.
+    /// </summary>
+    private void ApplyNotificationLayout(IslandActivity? activity)
+    {
+        if (activity?.Payload is not NotificationGroup group || activity.Kind != IslandActivityKind.Notification)
+        {
+            ExpandedHeader.Visibility = Visibility.Collapsed;
+            ExpandedBadge.Width = ExpandedBadge.Height = 40;
+            ExpandedBadge.CornerRadius = new CornerRadius(20);
+            ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = 26;
+            ExpandedTitle.FontSize = 14;
+            ExpandedSubtitle.FontSize = 12;
+            ExpandedSubtitle.MaxLines = 2;
+            return;
+        }
+
+        var settings = _settings.Current;
+        var (title, body, header, badge) = settings.Notifications.TextSize switch
+        {
+            NotificationTextSize.Normal => (15.0, 13.0, 11.0, 44.0),
+            NotificationTextSize.ExtraLarge => (19.5, 16.5, 12.5, 58.0),
+            _ => (17.0, 14.5, 11.5, 52.0),
+        };
+
+        ExpandedBadge.Width = ExpandedBadge.Height = badge;
+        ExpandedBadge.CornerRadius = new CornerRadius(badge * 0.28); // app-icon squircle rather than a dot
+        ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = Math.Round(badge * 0.66);
+        ExpandedHeader.FontSize = header;
+        ExpandedTitle.FontSize = title;
+        ExpandedSubtitle.FontSize = body;
+
+        var when = group.Time.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
+        ExpandedHeader.Text = $"{group.AppName} · {when}";
+        ExpandedHeader.Visibility = Visibility.Visible;
+        var sender = string.IsNullOrWhiteSpace(group.Title) ? group.AppName : group.Title!;
+        ExpandedTitle.Text = group.Count > 1 ? $"{sender} ({group.Count})" : sender;
+        var preview = settings.Notifications.ShowPreview ? group.Latest.Body : null;
+        ExpandedSubtitle.Text = string.IsNullOrWhiteSpace(preview)
+            ? (settings.Notifications.ShowPreview ? group.AppName : Loc.Get("Notif_PreviewHidden"))
+            : preview;
+
+        // As many message lines as fit under the header and sender (island padding is 12 + 12).
+        var free = settings.Island.ExpandedHeight - 24 - (header * 1.4) - (title * 1.35);
+        ExpandedSubtitle.MaxLines = Math.Clamp((int)(free / (body * 1.35)), 1, 4);
     }
 
     private void RefreshNotifications()

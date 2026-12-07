@@ -304,6 +304,8 @@ public sealed record ClipboardSettings
     public bool PeekOnCopy { get; init; } = true;
 }
 
+public enum NotificationTextSize { Normal, Large, ExtraLarge }
+
 public sealed record NotificationSettings
 {
     /// <summary>Show Windows notifications in the island (read locally, never stored).</summary>
@@ -315,6 +317,9 @@ public sealed record NotificationSettings
     /// <summary>Briefly expand the island when a notification arrives.</summary>
     public bool PeekOnArrival { get; init; } = true;
 
+    /// <summary>Size of the text when a notification opens the island.</summary>
+    public NotificationTextSize TextSize { get; init; } = NotificationTextSize.Large;
+
     /// <summary>App user model ids whose notifications are ignored.</summary>
     public IReadOnlyList<string> MutedApps { get; init; } = [];
 
@@ -324,9 +329,10 @@ public sealed record NotificationSettings
         && Enabled == other.Enabled
         && ShowPreview == other.ShowPreview
         && PeekOnArrival == other.PeekOnArrival
+        && TextSize == other.TextSize
         && MutedApps.SequenceEqual(other.MutedApps, StringComparer.OrdinalIgnoreCase);
 
-    public override int GetHashCode() => HashCode.Combine(Enabled, ShowPreview, PeekOnArrival, MutedApps.Count);
+    public override int GetHashCode() => HashCode.Combine(Enabled, ShowPreview, PeekOnArrival, TextSize, MutedApps.Count);
 
     public bool IsMuted(string appId) => MutedApps.Contains(appId, StringComparer.OrdinalIgnoreCase);
 }

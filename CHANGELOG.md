@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.23.1] — 2026-12-05 · Karaoke, estado de conexión y apariencia de la configuración
+## [0.23.1] — 2026-12-06 · Karaoke, buscador de opciones y apariencia de la configuración
 
 ### Añadido
 - Karaoke palabra por palabra (§9): las letras .lrc con tiempo por palabra (LRC mejorado, `<mm:ss.xx>`) iluminan
@@ -17,8 +17,14 @@
 - Apariencia de la ventana de configuración (Configuración → Apariencia → Ventana de configuración): estilo según
   Windows, claro, oscuro o como la isla (con los colores del tema activo); fondo Mica, Mica Alt, acrílico o sólido;
   menú de secciones a la izquierda, arriba o solo con iconos; color de acento de la isla en interruptores,
-  deslizadores y selección; y modo compacto. Los cambios se aplican al momento. Con alto contraste de Windows se
+  deslizadores y selección; y modo compacto (tarjetas más bajas, títulos más pequeños y descripciones al pasar el
+  ratón). Los cambios se aplican al momento con un fundido suave y sin perder la posición de la página. Con alto contraste de Windows se
   usan siempre los colores del sistema.
+- Buscador en la configuración: el cuadro "Buscar opciones" encuentra cualquier opción por su nombre, su descripción
+  o su sección (sin importar acentos ni mayúsculas), abre la sección y lleva a la opción, que se resalta un momento.
+- Notificaciones más legibles en la isla: al llegar una notificación, la isla muestra un icono de app más grande, la
+  app y la hora arriba, el remitente en letra grande y el mensaje en todas las líneas que caben. Nueva opción
+  Configuración → Notificaciones → Tamaño del texto (normal, grande o muy grande).
 - Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
   Retroceso la descarta.
 

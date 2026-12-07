@@ -154,6 +154,8 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reducir movimiento</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Sustituye rebotes y transformaciones por fundidos breves.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Velocidad de animación</value></data>
+  <data name="Settings_Search" xml:space="preserve"><value>Buscar opciones</value></data>
+  <data name="Settings_SearchNone" xml:space="preserve"><value>Ninguna opción coincide con «{0}»</value></data>
   <data name="SettingsLook_Header" xml:space="preserve"><value>Ventana de configuración</value></data>
   <data name="SettingsLook_Intro" xml:space="preserve"><value>Cómo se ve esta ventana. Los cambios se aplican al momento.</value></data>
   <data name="SettingsLook_Style" xml:space="preserve"><value>Estilo</value></data>
@@ -175,7 +177,7 @@
   <data name="SettingsLook_Accent" xml:space="preserve"><value>Color de acento de la isla</value></data>
   <data name="SettingsLook_Accent_Desc" xml:space="preserve"><value>Interruptores, deslizadores y la selección usan el acento del tema de la isla en lugar del de Windows.</value></data>
   <data name="SettingsLook_Compact" xml:space="preserve"><value>Compacta</value></data>
-  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Tarjetas más pequeñas y menos espacio.</value></data>
+  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Tarjetas más bajas y títulos más pequeños; la descripción de cada opción aparece al pasar el ratón por encima. Caben casi el doble de opciones en pantalla.</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Temas</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Eventos de prueba</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Envía actividades de ejemplo a la isla para probar el sistema de estados y prioridades.</value></data>
@@ -227,6 +229,11 @@
   <data name="Notif_ShowPreview" xml:space="preserve"><value>Mostrar el texto del mensaje</value></data>
   <data name="Notif_ShowPreview_Desc" xml:space="preserve"><value>Desactívalo cuando compartas pantalla.</value></data>
   <data name="Notif_Peek" xml:space="preserve"><value>Expandir brevemente al llegar una notificación</value></data>
+  <data name="Notif_TextSize" xml:space="preserve"><value>Tamaño del texto de las notificaciones</value></data>
+  <data name="Notif_TextSize_Desc" xml:space="preserve"><value>Qué tan grandes se ven el remitente y el mensaje cuando una notificación abre la isla. Para ver más líneas del mensaje, haz la isla más alta en Isla → Alto expandido.</value></data>
+  <data name="Notif_TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Notif_TextSize_Large" xml:space="preserve"><value>Grande</value></data>
+  <data name="Notif_TextSize_ExtraLarge" xml:space="preserve"><value>Muy grande</value></data>
   <data name="Notif_Apps" xml:space="preserve"><value>Apps</value></data>
   <data name="Notif_Apps_Desc" xml:space="preserve"><value>Apps que enviaron notificaciones mientras Dynotch estaba abierto. Desactiva una para silenciarla.</value></data>
   <data name="Notif_NoApps" xml:space="preserve"><value>Aún no se han recibido notificaciones.</value></data>

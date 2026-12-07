@@ -121,6 +121,7 @@ public sealed partial class IslandWindow
             ExpandedClock.Visibility = Visibility.Visible;
             ExpandedTitle.Text = paused ? Loc.Get("Island_Paused") : Loc.Get("App_Name");
             ExpandedSubtitle.Text = Loc.Get("Island_ClickForPanel");
+            ApplyNotificationLayout(null);
             UpdateTickTimer();
             return;
         }
@@ -181,6 +182,7 @@ public sealed partial class IslandWindow
             (null, { } s) => s,
             _ => KindName(activity.Kind),
         };
+        ApplyNotificationLayout(activity);
         UpdateTickTimer();
     }
 

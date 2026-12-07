@@ -154,6 +154,8 @@ STRINGS = {
  "Appearance_ReduceMotion": ("Reduce motion", "Reducir movimiento"),
  "Appearance_ReduceMotion_Desc": ("Replaces springs and morphs with short fades.", "Sustituye rebotes y transformaciones por fundidos breves."),
  "Appearance_Speed": ("Animation speed", "Velocidad de animación"),
+ "Settings_Search": ("Search options", "Buscar opciones"),
+ "Settings_SearchNone": ("No option matches “{0}”", "Ninguna opción coincide con «{0}»"),
  "SettingsLook_Header": ("Settings window", "Ventana de configuración"),
  "SettingsLook_Intro": ("How this window looks. Changes apply right away.", "Cómo se ve esta ventana. Los cambios se aplican al momento."),
  "SettingsLook_Style": ("Style", "Estilo"),
@@ -175,7 +177,7 @@ STRINGS = {
  "SettingsLook_Accent": ("Island accent color", "Color de acento de la isla"),
  "SettingsLook_Accent_Desc": ("Switches, sliders and the selection use the island theme accent instead of the Windows one.", "Interruptores, deslizadores y la selección usan el acento del tema de la isla en lugar del de Windows."),
  "SettingsLook_Compact": ("Compact", "Compacta"),
- "SettingsLook_Compact_Desc": ("Smaller cards and less spacing.", "Tarjetas más pequeñas y menos espacio."),
+ "SettingsLook_Compact_Desc": ("Lower cards and smaller titles; option descriptions show when you hover the option. About twice as many options fit on screen.", "Tarjetas más bajas y títulos más pequeños; la descripción de cada opción aparece al pasar el ratón por encima. Caben casi el doble de opciones en pantalla."),
  "Appearance_Themes": ("Themes", "Temas"),
  "Advanced_Simulate": ("Test events", "Eventos de prueba"),
  "Advanced_Simulate_Desc": ("Send sample activities to the island to try the state and priority system.", "Envía actividades de ejemplo a la isla para probar el sistema de estados y prioridades."),
@@ -227,6 +229,11 @@ STRINGS = {
  "Notif_ShowPreview": ("Show message text", "Mostrar el texto del mensaje"),
  "Notif_ShowPreview_Desc": ("Turn off when sharing your screen.", "Desactívalo cuando compartas pantalla."),
  "Notif_Peek": ("Expand briefly on new notifications", "Expandir brevemente al llegar una notificación"),
+ "Notif_TextSize": ("Notification text size", "Tamaño del texto de las notificaciones"),
+ "Notif_TextSize_Desc": ("How big the sender and message are when a notification opens the island. For more lines of message, make the island taller in Island → Expanded height.", "Qué tan grandes se ven el remitente y el mensaje cuando una notificación abre la isla. Para ver más líneas del mensaje, haz la isla más alta en Isla → Alto expandido."),
+ "Notif_TextSize_Normal": ("Normal", "Normal"),
+ "Notif_TextSize_Large": ("Large", "Grande"),
+ "Notif_TextSize_ExtraLarge": ("Extra large", "Muy grande"),
  "Notif_Apps": ("Apps", "Apps"),
  "Notif_Apps_Desc": ("Apps that sent notifications while Dynotch was running. Turn one off to mute it.", "Apps que enviaron notificaciones mientras Dynotch estaba abierto. Desactiva una para silenciarla."),
  "Notif_NoApps": ("No notifications received yet.", "Aún no se han recibido notificaciones."),
@@ -945,3 +952,65 @@ write(os.path.join(root, "Strings.resx"), 0)
 write(os.path.join(root, "Strings.es.resx"), 1)
 write_setup_cs(os.path.join(os.path.dirname(__file__), "..", "src", "Dynotch.Setup", "Text.g.cs"))
 print(f"{len(STRINGS)} strings + {len(SETUP_STRINGS)} setup strings written")
+
+# ---------------------------------------------------------------- settings search index
+# Every Card("Key", ...) and Header("Key") of the settings pages, with its section, so the search box in the settings
+# window can find an option by its title or description. Regenerated together with the strings, since a new option
+# always brings new strings.
+def write_settings_index():
+    import re
+    base = os.path.join(os.path.dirname(__file__), "..", "src", "Dynotch.App", "Settings")
+    window = open(os.path.join(base, "SettingsWindow.xaml.cs"), encoding="utf-8").read()
+    sections = dict((page, key) for key, page in re.findall(r'new\("(\w+)",\s*"[^"]*",\s*\(\)\s*=>\s*new\s+(\w+)\(\)', window))
+    entries = []
+    pages = os.path.join(base, "Pages")
+    for name in sorted(os.listdir(pages)):
+        page = name[:-3]
+        if page not in sections:
+            continue
+        text = open(os.path.join(pages, name), encoding="utf-8").read()
+        for m in re.finditer(r'\b(Card|Header)\(\s*"(\w+)"', text):
+            kind, key = m.group(1), m.group(2)
+            desc = None
+            if kind == "Card":
+                # Walk to the closing parenthesis of the call; a last string argument ending in _Desc is the description.
+                depth, i, in_str = 0, m.start() + len(kind), False
+                while i < len(text):
+                    c = text[i]
+                    if in_str:
+                        if c == chr(92):  # backslash
+                            i += 1
+                        elif c == '"':
+                            in_str = False
+                    elif c == '"':
+                        in_str = True
+                    elif c == '(':
+                        depth += 1
+                    elif c == ')':
+                        depth -= 1
+                        if depth == 0:
+                            break
+                    i += 1
+                d = re.search(r',\s*"(\w+_Desc)"\s*$', text[m.start():i])
+                desc = d.group(1) if d else None
+            if key in STRINGS and (sections[page], key) not in [(e[0], e[1]) for e in entries]:
+                entries.append((sections[page], key, desc if desc in STRINGS else None))
+        if page == "ShortcutsPage":
+            for key in STRINGS:
+                if re.fullmatch(r"Keys_[A-Za-z]+", key):
+                    entries.append((sections[page], key, None))
+    seen = set()
+    entries = [e for e in entries if not ((e[0], e[1]) in seen or seen.add((e[0], e[1])))]
+    path = os.path.join(base, "SettingsIndex.g.cs")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("// <auto-generated> GENERATED by tools/strings.py. Do not edit by hand. </auto-generated>\n")
+        f.write("namespace Dynotch.App.Settings;\n\n")
+        f.write("/// <summary>Options of every settings page (section, title key, description key) for the settings search.</summary>\n")
+        f.write("internal static class SettingsIndex\n{\n")
+        f.write("    internal static readonly (string Section, string Key, string? Description)[] Entries =\n    [\n")
+        for sec, key, desc in entries:
+            f.write(f'        ("{sec}", "{key}", {("\"" + desc + "\"") if desc else "null"}),\n')
+        f.write("    ];\n}\n")
+    print(f"{len(entries)} settings search entries written")
+
+write_settings_index()

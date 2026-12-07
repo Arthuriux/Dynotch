@@ -154,6 +154,8 @@
   <data name="Appearance_ReduceMotion" xml:space="preserve"><value>Reduce motion</value></data>
   <data name="Appearance_ReduceMotion_Desc" xml:space="preserve"><value>Replaces springs and morphs with short fades.</value></data>
   <data name="Appearance_Speed" xml:space="preserve"><value>Animation speed</value></data>
+  <data name="Settings_Search" xml:space="preserve"><value>Search options</value></data>
+  <data name="Settings_SearchNone" xml:space="preserve"><value>No option matches “{0}”</value></data>
   <data name="SettingsLook_Header" xml:space="preserve"><value>Settings window</value></data>
   <data name="SettingsLook_Intro" xml:space="preserve"><value>How this window looks. Changes apply right away.</value></data>
   <data name="SettingsLook_Style" xml:space="preserve"><value>Style</value></data>
@@ -175,7 +177,7 @@
   <data name="SettingsLook_Accent" xml:space="preserve"><value>Island accent color</value></data>
   <data name="SettingsLook_Accent_Desc" xml:space="preserve"><value>Switches, sliders and the selection use the island theme accent instead of the Windows one.</value></data>
   <data name="SettingsLook_Compact" xml:space="preserve"><value>Compact</value></data>
-  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Smaller cards and less spacing.</value></data>
+  <data name="SettingsLook_Compact_Desc" xml:space="preserve"><value>Lower cards and smaller titles; option descriptions show when you hover the option. About twice as many options fit on screen.</value></data>
   <data name="Appearance_Themes" xml:space="preserve"><value>Themes</value></data>
   <data name="Advanced_Simulate" xml:space="preserve"><value>Test events</value></data>
   <data name="Advanced_Simulate_Desc" xml:space="preserve"><value>Send sample activities to the island to try the state and priority system.</value></data>
@@ -227,6 +229,11 @@
   <data name="Notif_ShowPreview" xml:space="preserve"><value>Show message text</value></data>
   <data name="Notif_ShowPreview_Desc" xml:space="preserve"><value>Turn off when sharing your screen.</value></data>
   <data name="Notif_Peek" xml:space="preserve"><value>Expand briefly on new notifications</value></data>
+  <data name="Notif_TextSize" xml:space="preserve"><value>Notification text size</value></data>
+  <data name="Notif_TextSize_Desc" xml:space="preserve"><value>How big the sender and message are when a notification opens the island. For more lines of message, make the island taller in Island → Expanded height.</value></data>
+  <data name="Notif_TextSize_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="Notif_TextSize_Large" xml:space="preserve"><value>Large</value></data>
+  <data name="Notif_TextSize_ExtraLarge" xml:space="preserve"><value>Extra large</value></data>
   <data name="Notif_Apps" xml:space="preserve"><value>Apps</value></data>
   <data name="Notif_Apps_Desc" xml:space="preserve"><value>Apps that sent notifications while Dynotch was running. Turn one off to mute it.</value></data>
   <data name="Notif_NoApps" xml:space="preserve"><value>No notifications received yet.</value></data>

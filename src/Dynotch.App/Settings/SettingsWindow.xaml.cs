@@ -136,12 +136,14 @@ public sealed partial class SettingsWindow : Window
         }
     }
 
-    private void Show(Section section)
+    private void Show(Section section, bool keepScroll = false)
     {
         try
         {
+            var offset = keepScroll && Nav.Content is SettingsPageBase old ? old.ScrollOffset : 0;
             var page = section.Factory?.Invoke() ?? new PlaceholderPage(section.Key);
-            page.ReloadRequested += (_, _) => Show(section);
+            page.ReloadRequested += (_, _) => Show(section, keepScroll: true);
+            page.RestoreScroll(offset);
             Nav.Content = page;
         }
         catch (Exception ex)

@@ -37,3 +37,16 @@ public class SettingsWindowLookTests
         Assert.Equal(new SettingsWindowLook(), old.Appearance.SettingsWindow);
     }
 }
+
+public class NotificationTextSizeTests
+{
+    [Fact]
+    public void Default_is_large_and_takes_part_in_equality()
+    {
+        var a = new NotificationSettings();
+        Assert.Equal(NotificationTextSize.Large, a.TextSize);
+        var b = a with { TextSize = NotificationTextSize.ExtraLarge };
+        Assert.NotEqual(a, b); // a change must reach the settings Changed event
+        Assert.Equal(a, b with { TextSize = NotificationTextSize.Large });
+    }
+}

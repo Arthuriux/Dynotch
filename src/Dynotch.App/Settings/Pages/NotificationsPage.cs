@@ -2,6 +2,7 @@ using Dynotch.Core.Abstractions;
 using Dynotch.Core.Localization;
 using Dynotch.Core.Media;
 using Dynotch.Core.Notifications;
+using Dynotch.Core.Settings;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -20,6 +21,10 @@ public sealed class NotificationsPage : SettingsPageBase
         Card("Notif_Enabled", Toggle(n.Enabled, on => Update(s => s with { Notifications = s.Notifications with { Enabled = on } })), "Notif_Enabled_Desc");
         Card("Notif_ShowPreview", Toggle(n.ShowPreview, on => Update(s => s with { Notifications = s.Notifications with { ShowPreview = on } })), "Notif_ShowPreview_Desc");
         Card("Notif_Peek", Toggle(n.PeekOnArrival, on => Update(s => s with { Notifications = s.Notifications with { PeekOnArrival = on } })));
+        Card("Notif_TextSize", Combo(
+            Enum.GetValues<NotificationTextSize>().Select(v => (v, Loc.Get($"Notif_TextSize_{v}"))),
+            n.TextSize,
+            v => Update(s => s with { Notifications = s.Notifications with { TextSize = v } })), "Notif_TextSize_Desc");
 
         if (n.Enabled)
         {

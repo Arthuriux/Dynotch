@@ -3,6 +3,7 @@ using Dynotch.Core.Settings;
 using Dynotch.Core.Themes;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition.SystemBackdrops;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -123,10 +124,41 @@ public sealed partial class SettingsWindow
     internal void RefreshLook()
     {
         _lookKey = null;
-        ApplyLook();
+        ApplyLookNow();
     }
 
+    private DispatcherQueueTimer? _fadeTimer;
+
+    /// <summary>
+    /// Applies the look. While the window is on screen the content fades out, the new look goes in while it is hidden
+    /// and it fades back, so the switch is not a flash (no fade with "Reduce motion" or Windows animations off).
+    /// </summary>
     private void ApplyLook()
+    {
+        var reduceMotion = App.Services.GetRequiredService<SettingsService>().Current.Animation.ReduceMotion || SystemAccessibility.AnimationsOff;
+        if (_look is null || IsHidden || reduceMotion)
+        {
+            ApplyLookNow();
+            return;
+        }
+
+        Nav.OpacityTransition ??= new ScalarTransition { Duration = TimeSpan.FromMilliseconds(140) };
+        Nav.Opacity = 0;
+        _fadeTimer ??= DispatcherQueue.CreateTimer();
+        _fadeTimer.IsRepeating = false;
+        _fadeTimer.Interval = TimeSpan.FromMilliseconds(150);
+        _fadeTimer.Tick -= OnFadedOut;
+        _fadeTimer.Tick += OnFadedOut;
+        _fadeTimer.Start();
+    }
+
+    private void OnFadedOut(DispatcherQueueTimer sender, object args)
+    {
+        ApplyLookNow();
+        Nav.Opacity = 1;
+    }
+
+    private void ApplyLookNow()
     {
         var look = App.Services.GetRequiredService<SettingsService>().Current.Appearance.SettingsWindow;
         var theme = App.Services.GetRequiredService<ThemeService>().Effective;
@@ -187,7 +219,7 @@ public sealed partial class SettingsWindow
     {
         if (!IsHidden && Nav.SelectedItem is NavigationViewItem { Tag: Section current } && Nav.Content is not null)
         {
-            Show(current);
+            Show(current, keepScroll: true);
         }
     }
 
