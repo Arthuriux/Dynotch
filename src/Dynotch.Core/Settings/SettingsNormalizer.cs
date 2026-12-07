@@ -71,7 +71,11 @@ public static class SettingsNormalizer
                 PeekDurationMs = Math.Clamp(interaction.PeekDurationMs, 500, 30000),
             },
             Media = media,
-            Notifications = notifications with { MutedApps = SanitizeIds(notifications.MutedApps) },
+            Notifications = notifications with
+            {
+                MutedApps = SanitizeIds(notifications.MutedApps),
+                EarlierMessages = Math.Clamp(notifications.EarlierMessages, 0, 3),
+            },
             FileTray = fileTray,
             Hotkeys = Dynotch.Core.Hotkeys.HotkeyBindings.Normalize(hotkeys),
             SystemMonitor = monitor with

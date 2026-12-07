@@ -30,6 +30,10 @@
   detrás (nada, un recuadro gris o uno del color de acento).
 - Botón "Prueba de notificaciones" en Configuración → Notificaciones: muestra en la isla una notificación de ejemplo
   con las opciones actuales, sin tener que ir a Avanzado. La prueba de Avanzado también usa ya el diseño real.
+- La isla se ajusta a la notificación: un mensaje corto la abre más pequeña y uno largo o una conversación la agranda
+  (hasta un poco más que el tamaño expandido). Se ven también los mensajes anteriores del mismo chat (hasta 3) encima
+  del último, y a la derecha los botones "Abrir" y "Descartar". Las tres cosas se pueden cambiar en
+  Configuración → Notificaciones.
 - Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
   Retroceso la descarta.
 

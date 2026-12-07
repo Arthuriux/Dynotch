@@ -310,7 +310,8 @@ public sealed partial class IslandWindow : Window
         var h = _placement.Alignment.X switch { 0 => HorizontalAlignment.Left, 1 => HorizontalAlignment.Right, _ => HorizontalAlignment.Center };
         var v = _placement.Alignment.Y switch { 0 => VerticalAlignment.Top, 1 => VerticalAlignment.Bottom, _ => VerticalAlignment.Center };
         ConfigureView(CompactView, CompactInner, CompactWidthSetting(), s.CompactHeight, s.Scale, h, v);
-        ConfigureView(ExpandedView, ExpandedInner, s.ExpandedWidth, s.ExpandedHeight, s.Scale, h, v);
+        var expanded = ExpandedSize();
+        ConfigureView(ExpandedView, ExpandedInner, expanded.Width, expanded.Height, s.Scale, h, v);
         ConfigureView(PanelView, PanelInner, s.PanelWidth, s.PanelHeight, s.Scale, h, v);
 
         _surface.SetLayout(_placement);
@@ -333,7 +334,7 @@ public sealed partial class IslandWindow : Window
         var s = _settings.Current.Island;
         return presentation switch
         {
-            IslandPresentation.Expanded => new DipSize(s.ExpandedWidth * s.Scale, s.ExpandedHeight * s.Scale),
+            IslandPresentation.Expanded => new DipSize(ExpandedSize().Width * s.Scale, ExpandedSize().Height * s.Scale),
             IslandPresentation.Panel => new DipSize(s.PanelWidth * s.Scale, s.PanelHeight * s.Scale),
             _ => new DipSize(CompactWidthSetting() * s.Scale, s.CompactHeight * s.Scale),
         };
@@ -359,6 +360,11 @@ public sealed partial class IslandWindow : Window
         }
 
         var settings = _settings.Current;
+        if (presentation == IslandPresentation.Expanded)
+        {
+            RefreshActivity(); // a notification sizes the expanded island to its message: lay it out first
+        }
+
         var size = SizeFor(presentation);
         _log.LogDebug("Presentation {From} -> {To} (animate: {Animate}).", _shown, presentation, animate);
         var radius = presentation is IslandPresentation.Compact or IslandPresentation.Hidden

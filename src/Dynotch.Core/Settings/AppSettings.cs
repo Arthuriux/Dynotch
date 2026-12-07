@@ -330,6 +330,15 @@ public sealed record NotificationSettings
 
     public NotificationIconBackground IconBackground { get; init; } = NotificationIconBackground.None;
 
+    /// <summary>The island opens just as large as the message needs (up to the expanded size), instead of always full size.</summary>
+    public bool FitToMessage { get; init; } = true;
+
+    /// <summary>Earlier messages of the same conversation shown above the latest one (0 = only the latest).</summary>
+    public int EarlierMessages { get; init; } = 2;
+
+    /// <summary>Open and dismiss buttons next to the message.</summary>
+    public bool ShowActions { get; init; } = true;
+
     /// <summary>App user model ids whose notifications are ignored.</summary>
     public IReadOnlyList<string> MutedApps { get; init; } = [];
 
@@ -342,9 +351,26 @@ public sealed record NotificationSettings
         && TextSize == other.TextSize
         && IconSize == other.IconSize
         && IconBackground == other.IconBackground
+        && FitToMessage == other.FitToMessage
+        && EarlierMessages == other.EarlierMessages
+        && ShowActions == other.ShowActions
         && MutedApps.SequenceEqual(other.MutedApps, StringComparer.OrdinalIgnoreCase);
 
-    public override int GetHashCode() => HashCode.Combine(Enabled, ShowPreview, PeekOnArrival, TextSize, IconSize, IconBackground, MutedApps.Count);
+    public override int GetHashCode()
+    {
+        var hash = new HashCode();
+        hash.Add(Enabled);
+        hash.Add(ShowPreview);
+        hash.Add(PeekOnArrival);
+        hash.Add(TextSize);
+        hash.Add(IconSize);
+        hash.Add(IconBackground);
+        hash.Add(FitToMessage);
+        hash.Add(EarlierMessages);
+        hash.Add(ShowActions);
+        hash.Add(MutedApps.Count);
+        return hash.ToHashCode();
+    }
 
     public bool IsMuted(string appId) => MutedApps.Contains(appId, StringComparer.OrdinalIgnoreCase);
 }

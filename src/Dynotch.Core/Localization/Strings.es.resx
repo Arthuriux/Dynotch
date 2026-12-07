@@ -242,6 +242,14 @@
   <data name="Notif_IconBackground_None" xml:space="preserve"><value>Nada (solo el icono)</value></data>
   <data name="Notif_IconBackground_Gray" xml:space="preserve"><value>Recuadro gris</value></data>
   <data name="Notif_IconBackground_Accent" xml:space="preserve"><value>Recuadro del color de acento</value></data>
+  <data name="Notif_FitToMessage" xml:space="preserve"><value>Ajustar la isla al mensaje</value></data>
+  <data name="Notif_FitToMessage_Desc" xml:space="preserve"><value>Un mensaje corto abre una isla más pequeña; uno largo o una conversación la agrandan. Desactivado: siempre el tamaño expandido.</value></data>
+  <data name="Notif_EarlierMessages" xml:space="preserve"><value>Mensajes anteriores del chat</value></data>
+  <data name="Notif_EarlierMessages_Desc" xml:space="preserve"><value>Cuando alguien manda varios mensajes seguidos, los anteriores se ven encima del último.</value></data>
+  <data name="Notif_EarlierMessages_None" xml:space="preserve"><value>Solo el último</value></data>
+  <data name="Notif_EarlierMessages_Count" xml:space="preserve"><value>Hasta {0}</value></data>
+  <data name="Notif_ShowActions" xml:space="preserve"><value>Botones de abrir y descartar</value></data>
+  <data name="Notif_ShowActions_Desc" xml:space="preserve"><value>Junto al mensaje: abrir la app o quitar la notificación.</value></data>
   <data name="Notif_Test" xml:space="preserve"><value>Prueba de notificaciones</value></data>
   <data name="Notif_Test_Desc" xml:space="preserve"><value>Muestra una notificación de ejemplo en la isla con las opciones actuales. No llega a Windows ni a la lista del panel.</value></data>
   <data name="Notif_TestButton" xml:space="preserve"><value>Mostrar prueba</value></data>

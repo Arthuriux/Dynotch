@@ -130,6 +130,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <Border x:Name="ExpandedBadge" Width="40" Height="40" CornerRadius="20" Background="{StaticResource IslandBadgeBrush}">
                                 <Grid>
@@ -145,8 +146,17 @@
                                            Visibility="Collapsed" Foreground="{StaticResource IslandSecondaryText}" />
                                 <TextBlock x:Name="ExpandedTitle" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                            MaxLines="1" Foreground="{StaticResource IslandPrimaryText}" />
+                                <!-- Notifications: earlier messages of the same conversation, oldest first -->
+                                <StackPanel x:Name="ExpandedEarlier" Visibility="Collapsed" Opacity="0.72" />
                                 <TextBlock x:Name="ExpandedSubtitle" FontSize="12" TextTrimming="CharacterEllipsis" MaxLines="2"
                                            TextWrapping="Wrap" Foreground="{StaticResource IslandSecondaryText}" />
+                            </StackPanel>
+                            <!-- Notifications: open the app / dismiss -->
+                            <StackPanel x:Name="ExpandedNotifActions" Grid.Column="2" VerticalAlignment="Center" Spacing="6" Visibility="Collapsed">
+                                <Button x:Name="ExpandedNotifOpen" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8A7;"
+                                        Background="{StaticResource IslandBadgeBrush}" Click="OnExpandedNotificationOpen" />
+                                <Button x:Name="ExpandedNotifDismiss" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE711;"
+                                        Background="{StaticResource IslandBadgeBrush}" Click="OnExpandedNotificationDismiss" />
                             </StackPanel>
                         </Grid>
                     </Grid>

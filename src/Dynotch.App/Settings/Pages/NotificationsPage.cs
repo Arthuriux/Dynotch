@@ -33,6 +33,12 @@ public sealed class NotificationsPage : SettingsPageBase
             Enum.GetValues<NotificationIconBackground>().Select(v => (v, Loc.Get($"Notif_IconBackground_{v}"))),
             n.IconBackground,
             v => Update(s => s with { Notifications = s.Notifications with { IconBackground = v } })), "Notif_IconBackground_Desc");
+        Card("Notif_FitToMessage", Toggle(n.FitToMessage, on => Update(s => s with { Notifications = s.Notifications with { FitToMessage = on } })), "Notif_FitToMessage_Desc");
+        Card("Notif_EarlierMessages", Combo(
+            Enumerable.Range(0, 4).Select(v => (v, v == 0 ? Loc.Get("Notif_EarlierMessages_None") : Loc.Format("Notif_EarlierMessages_Count", v))),
+            n.EarlierMessages,
+            v => Update(s => s with { Notifications = s.Notifications with { EarlierMessages = v } })), "Notif_EarlierMessages_Desc");
+        Card("Notif_ShowActions", Toggle(n.ShowActions, on => Update(s => s with { Notifications = s.Notifications with { ShowActions = on } })), "Notif_ShowActions_Desc");
         var states = App.Services.GetRequiredService<Dynotch.Core.Islands.IslandStateMachine>();
         Card("Notif_Test", ActionButton("Notif_TestButton", () => Island.NotificationPreview.Post(states)), "Notif_Test_Desc");
 

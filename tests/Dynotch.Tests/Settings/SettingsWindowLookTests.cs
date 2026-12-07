@@ -63,3 +63,38 @@ public class NotificationIconOptionTests
         Assert.NotEqual(a, a with { IconBackground = NotificationIconBackground.Accent });
     }
 }
+
+public class NotificationFitOptionTests
+{
+    [Fact]
+    public void Defaults_fit_the_island_show_two_earlier_messages_and_the_buttons()
+    {
+        var a = new NotificationSettings();
+        Assert.True(a.FitToMessage);
+        Assert.Equal(2, a.EarlierMessages);
+        Assert.True(a.ShowActions);
+        Assert.NotEqual(a, a with { FitToMessage = false });
+        Assert.NotEqual(a, a with { EarlierMessages = 0 });
+        Assert.NotEqual(a, a with { ShowActions = false });
+        Assert.Equal(a.GetHashCode(), (a with { EarlierMessages = 3 } with { EarlierMessages = 2 }).GetHashCode());
+    }
+
+    [Theory]
+    [InlineData(-4, 0)]
+    [InlineData(1, 1)]
+    [InlineData(9, 3)]
+    public void Earlier_messages_are_kept_between_none_and_three(int stored, int expected)
+    {
+        var settings = new AppSettings { Notifications = new NotificationSettings { EarlierMessages = stored } };
+        Assert.Equal(expected, SettingsNormalizer.Normalize(settings).Notifications.EarlierMessages);
+    }
+
+    [Fact]
+    public void Settings_saved_before_these_options_get_the_defaults()
+    {
+        var old = SettingsSerializer.Deserialize("""{"schemaVersion":1,"notifications":{"textSize":"Large"}}""", out _);
+        Assert.True(old.Notifications.FitToMessage);
+        Assert.Equal(2, old.Notifications.EarlierMessages);
+        Assert.True(old.Notifications.ShowActions);
+    }
+}

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Dynotch.Core.Islands;
+using Dynotch.Core.Layout;
 using Dynotch.Core.Localization;
 using Dynotch.Core.Notifications;
 using Dynotch.Core.Settings;
@@ -17,6 +18,9 @@ public sealed partial class IslandWindow
     private const int MaxNotificationRows = 3;
 
     private NotificationModule? _notifications;
+
+    /// <summary>Size (before scaling) of the expanded island fitted to the current notification; null = the configured size.</summary>
+    private DipSize? _expandedFit;
 
     private void InitializeNotifications(NotificationModule module)
     {
@@ -53,32 +57,38 @@ public sealed partial class IslandWindow
 
     /// <summary>
     /// A notification gets its own layout in the expanded island: a larger app icon, the app and time on a small
-    /// line, the sender in large type and the message using every line the island height allows. Other activities
-    /// keep the regular layout. Sizes follow Configuración → Notificaciones → Tamaño del texto.
+    /// line, the sender in large type, the earlier messages of the conversation and the latest one, with open and
+    /// dismiss buttons on the right. Other activities keep the regular layout. Sizes follow Configuración →
+    /// Notificaciones; with "Ajustar la isla al mensaje" the island is only as large as the message needs.
     /// </summary>
     private void ApplyNotificationLayout(IslandActivity? activity)
     {
         if (activity?.Payload is not NotificationGroup group || activity.Kind != IslandActivityKind.Notification)
         {
             ExpandedHeader.Visibility = Visibility.Collapsed;
+            ExpandedEarlier.Visibility = Visibility.Collapsed;
+            ExpandedEarlier.Children.Clear();
+            ExpandedNotifActions.Visibility = Visibility.Collapsed;
             ExpandedBadge.Width = ExpandedBadge.Height = 40;
             ExpandedBadge.CornerRadius = new CornerRadius(20);
             FitBadgeIcon(activity, ExpandedBadgeImage.Source is not null);
             ExpandedTitle.FontSize = 14;
             ExpandedSubtitle.FontSize = 12;
             ExpandedSubtitle.MaxLines = 2;
+            SetExpandedFit(null);
             return;
         }
 
         var settings = _settings.Current;
-        var (title, body, header, badge) = settings.Notifications.TextSize switch
+        var options = settings.Notifications;
+        var (title, body, header, badge) = options.TextSize switch
         {
             NotificationTextSize.Normal => (15.0, 13.0, 11.0, 44.0),
             NotificationTextSize.ExtraLarge => (19.5, 16.5, 12.5, 58.0),
             _ => (17.0, 14.5, 11.5, 52.0),
         };
 
-        badge = settings.Notifications.IconSize switch
+        badge = options.IconSize switch
         {
             NotificationIconSize.Small => 40,
             NotificationIconSize.Medium => 52,
@@ -97,14 +107,141 @@ public sealed partial class IslandWindow
         ExpandedHeader.Visibility = Visibility.Visible;
         var sender = string.IsNullOrWhiteSpace(group.Title) ? group.AppName : group.Title!;
         ExpandedTitle.Text = group.Count > 1 ? $"{sender} ({group.Count})" : sender;
-        var preview = settings.Notifications.ShowPreview ? group.Latest.Body : null;
+        var preview = options.ShowPreview ? group.Latest.Body : null;
         ExpandedSubtitle.Text = string.IsNullOrWhiteSpace(preview)
-            ? (settings.Notifications.ShowPreview ? group.AppName : Loc.Get("Notif_PreviewHidden"))
+            ? (options.ShowPreview ? group.AppName : Loc.Get("Notif_PreviewHidden"))
             : preview;
 
-        // As many message lines as fit under the header and sender (island padding is 12 + 12).
-        var free = settings.Island.ExpandedHeight - 24 - (header * 1.4) - (title * 1.35);
-        ExpandedSubtitle.MaxLines = Math.Clamp((int)(free / (body * 1.35)), 1, 4);
+        // Earlier messages of the same conversation, one line each, oldest first (like the chat itself).
+        ExpandedEarlier.Children.Clear();
+        var earlier = options.ShowPreview
+            ? group.Items.Take(group.Count - 1).Select(i => i.Body).Where(b => !string.IsNullOrWhiteSpace(b)).TakeLast(options.EarlierMessages).ToArray()
+            : [];
+        foreach (var text in earlier)
+        {
+            ExpandedEarlier.Children.Add(new TextBlock
+            {
+                Text = text!.Replace('\n', ' '),
+                FontSize = body * 0.92,
+                MaxLines = 1,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                Foreground = (Brush)Root.Resources["IslandSecondaryText"],
+            });
+        }
+
+        ExpandedEarlier.Visibility = earlier.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        // Open / dismiss. The test notification has no app behind it: dismiss only.
+        var real = activity.Id.StartsWith(NotificationModule.ActivityPrefix, StringComparison.Ordinal);
+        ExpandedNotifActions.Visibility = options.ShowActions ? Visibility.Visible : Visibility.Collapsed;
+        ExpandedNotifOpen.Visibility = real ? Visibility.Visible : Visibility.Collapsed;
+        SetActionLabel(ExpandedNotifOpen, $"{Loc.Get("Notif_Open")}: {group.AppName}");
+        SetActionLabel(ExpandedNotifDismiss, Loc.Get("Notif_Dismiss"));
+
+        var island = settings.Island;
+        var maxHeight = NotificationMaxHeight(island);
+        if (!options.FitToMessage)
+        {
+            // Fixed size: as many message lines as fit under the header, sender and earlier messages (padding 12 + 12).
+            var free = island.ExpandedHeight - 24 - (header * 1.4) - (title * 1.35) - (earlier.Length * body * 0.92 * 1.35);
+            ExpandedSubtitle.MaxLines = Math.Clamp((int)(free / (body * 1.35)), 1, 4);
+            SetExpandedFit(null);
+            return;
+        }
+
+        ExpandedSubtitle.MaxLines = 3;
+        SetExpandedFit(MeasureNotification(island.ExpandedWidth, island.CompactHeight, maxHeight));
+    }
+
+    /// <summary>The expanded island's size before scaling: fitted to a notification, or as configured.</summary>
+    private DipSize ExpandedSize()
+    {
+        var island = _settings.Current.Island;
+        return _expandedFit ?? new DipSize(island.ExpandedWidth, island.ExpandedHeight);
+    }
+
+    /// <summary>
+    /// Applies a new fitted size to the expanded view. When the island is already open (a second message arrives
+    /// while it is shown) it animates to the new size.
+    /// </summary>
+    private void SetExpandedFit(DipSize? fit)
+    {
+        if (_expandedFit == fit)
+        {
+            return;
+        }
+
+        _expandedFit = fit;
+        var island = _settings.Current.Island;
+        var size = ExpandedSize();
+        ExpandedInner.Width = size.Width;
+        ExpandedInner.Height = size.Height;
+        ExpandedView.Width = size.Width * island.Scale;
+        ExpandedView.Height = size.Height * island.Scale;
+        if (_shown == IslandPresentation.Expanded)
+        {
+            _dispatcher.TryEnqueue(() =>
+            {
+                if (_shown == IslandPresentation.Expanded)
+                {
+                    ApplyPresentation(IslandPresentation.Expanded, animate: true);
+                }
+            });
+        }
+    }
+
+    private void OnExpandedNotificationOpen(object sender, RoutedEventArgs e)
+    {
+        if (_states.Current is { Payload: NotificationGroup group })
+        {
+            _notifications?.Open(group.Key);
+        }
+    }
+
+    private void OnExpandedNotificationDismiss(object sender, RoutedEventArgs e)
+    {
+        if (_states.Current is not { Payload: NotificationGroup group } current)
+        {
+            return;
+        }
+
+        if (current.Id.StartsWith(NotificationModule.ActivityPrefix, StringComparison.Ordinal))
+        {
+            _ = _notifications?.DismissAsync(group.Key);
+        }
+        else
+        {
+            _states.Dismiss(current.Id); // the test notification
+        }
+    }
+
+    private static void SetActionLabel(Button button, string label)
+    {
+        AutomationProperties.SetName(button, label);
+        ToolTipService.SetToolTip(button, label);
+    }
+
+    /// <summary>A conversation may grow taller than a single message, up to the panel height (the window already has room for it).</summary>
+    private static double NotificationMaxHeight(IslandSettings island) =>
+        Math.Max(island.ExpandedHeight, Math.Min(island.PanelHeight, 200));
+
+    /// <summary>Size (before scaling) the expanded island needs for the notification now in its controls.</summary>
+    private DipSize MeasureNotification(double maxWidth, double minHeight, double maxHeight)
+    {
+        var padding = ExpandedInner.Padding;
+        var horizontal = padding.Left + padding.Right;
+        var vertical = padding.Top + padding.Bottom;
+        // RefreshMedia shows this grid a moment later; it may still be hidden from the previous activity (a song),
+        // and a hidden grid measures as nothing.
+        ExpandedGeneric.Visibility = Visibility.Visible;
+        ExpandedGeneric.Measure(new Windows.Foundation.Size(maxWidth - horizontal, double.PositiveInfinity));
+        var content = ExpandedGeneric.DesiredSize;
+
+        // Not narrower than about two thirds of the configured width: a very short message still looks like a card.
+        var minWidth = Math.Min(maxWidth, Math.Max(240, maxWidth * 0.66));
+        var width = Math.Clamp(Math.Ceiling(content.Width + horizontal), minWidth, maxWidth);
+        var height = Math.Clamp(Math.Ceiling(content.Height + vertical), minHeight, maxHeight);
+        return new DipSize(width, height);
     }
 
     /// <summary>

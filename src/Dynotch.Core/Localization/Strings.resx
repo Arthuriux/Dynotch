@@ -242,6 +242,14 @@
   <data name="Notif_IconBackground_None" xml:space="preserve"><value>Nothing (icon only)</value></data>
   <data name="Notif_IconBackground_Gray" xml:space="preserve"><value>Gray tile</value></data>
   <data name="Notif_IconBackground_Accent" xml:space="preserve"><value>Accent color tile</value></data>
+  <data name="Notif_FitToMessage" xml:space="preserve"><value>Fit the island to the message</value></data>
+  <data name="Notif_FitToMessage_Desc" xml:space="preserve"><value>A short message opens a smaller island; a longer one or a conversation grows it. Off: always the expanded size.</value></data>
+  <data name="Notif_EarlierMessages" xml:space="preserve"><value>Earlier messages of the chat</value></data>
+  <data name="Notif_EarlierMessages_Desc" xml:space="preserve"><value>When someone sends several messages in a row, the previous ones are shown above the latest.</value></data>
+  <data name="Notif_EarlierMessages_None" xml:space="preserve"><value>Only the latest</value></data>
+  <data name="Notif_EarlierMessages_Count" xml:space="preserve"><value>Up to {0}</value></data>
+  <data name="Notif_ShowActions" xml:space="preserve"><value>Open and dismiss buttons</value></data>
+  <data name="Notif_ShowActions_Desc" xml:space="preserve"><value>Shown next to the message: open the app or remove the notification.</value></data>
   <data name="Notif_Test" xml:space="preserve"><value>Test notification</value></data>
   <data name="Notif_Test_Desc" xml:space="preserve"><value>Shows a sample notification in the island with the current options. It does not reach Windows or the panel list.</value></data>
   <data name="Notif_TestButton" xml:space="preserve"><value>Show test</value></data>
