@@ -14,8 +14,6 @@
 | Borde amarillo al grabar | Lo dibuja Windows para indicar la captura; no aparece en el vídeo. |
 | "El reconocimiento de texto no está disponible" | Instala un idioma con OCR: Configuración de Windows → Hora e idioma → Idioma → añadir idioma (incluye reconocimiento óptico). |
 | El texto reconocido tiene errores | Selecciona solo la zona del texto; elige el idioma correcto en Configuración → Búsqueda en pantalla. |
-| "Ninguna app informa de lo que suena" | El reproductor no usa los controles multimedia de Windows o no hay nada reproduciéndose. Activa AudD en Configuración → Multimedia para identificar cualquier audio. |
-| "El servicio de reconocimiento no respondió" | Revisa la conexión y el token de AudD (errores #900 token inválido, #901 límite sin token). Detalle en el log. |
 | El teléfono no abre la página | Misma red Wi-Fi (no la de invitados, que suele aislar dispositivos). Permite Dynotch en "redes privadas" en el aviso del firewall de Windows. Si tu red es "pública", cámbiala a privada o fija un puerto y ábrelo. |
 | "No se pudo iniciar la transferencia" | El PC no tiene una red local con puerta de enlace (Wi-Fi/Ethernet). |
 | La extensión dice "Specified native messaging host not found" tras conectar navegadores | El navegador lleva abierto desde antes del registro y sigue en segundo plano aunque cierres las ventanas. Ciérralo desde el icono junto al reloj (o desactiva "Seguir ejecutando aplicaciones en segundo plano") y ábrelo de nuevo. |

@@ -38,7 +38,7 @@ public sealed partial class IslandWindow
         }
         else
         {
-            image = await ImageDecoder.DecodeAsync((activity?.Payload as NotificationGroup)?.AppIcon, 52);
+            image = await ImageDecoder.DecodeAsync((activity?.Payload as NotificationGroup)?.AppIcon, 120);
         }
 
         if (!ReferenceEquals(_states.Current, activity))
@@ -48,6 +48,7 @@ public sealed partial class IslandWindow
 
         ExpandedBadgeImage.Source = image;
         ExpandedGlyph.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
+        FitBadgeIcon(activity, image is not null);
     }
 
     /// <summary>
@@ -62,7 +63,7 @@ public sealed partial class IslandWindow
             ExpandedHeader.Visibility = Visibility.Collapsed;
             ExpandedBadge.Width = ExpandedBadge.Height = 40;
             ExpandedBadge.CornerRadius = new CornerRadius(20);
-            ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = 26;
+            FitBadgeIcon(activity, ExpandedBadgeImage.Source is not null);
             ExpandedTitle.FontSize = 14;
             ExpandedSubtitle.FontSize = 12;
             ExpandedSubtitle.MaxLines = 2;
@@ -79,7 +80,7 @@ public sealed partial class IslandWindow
 
         ExpandedBadge.Width = ExpandedBadge.Height = badge;
         ExpandedBadge.CornerRadius = new CornerRadius(badge * 0.28); // app-icon squircle rather than a dot
-        ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = Math.Round(badge * 0.66);
+        FitBadgeIcon(activity, ExpandedBadgeImage.Source is not null);
         ExpandedHeader.FontSize = header;
         ExpandedTitle.FontSize = title;
         ExpandedSubtitle.FontSize = body;
@@ -97,6 +98,22 @@ public sealed partial class IslandWindow
         // As many message lines as fit under the header and sender (island padding is 12 + 12).
         var free = settings.Island.ExpandedHeight - 24 - (header * 1.4) - (title * 1.35);
         ExpandedSubtitle.MaxLines = Math.Clamp((int)(free / (body * 1.35)), 1, 4);
+    }
+
+    /// <summary>
+    /// A notification with the app's own icon shows the icon itself, filling the badge, without the gray circle behind
+    /// it (app logos already have their own shape and padding). Without an icon, or for other activities, the gray
+    /// badge with a glyph or a small image stays.
+    /// </summary>
+    private void FitBadgeIcon(IslandActivity? activity, bool hasImage)
+    {
+        var notificationIcon = hasImage && activity?.Kind == IslandActivityKind.Notification && activity.Payload is NotificationGroup;
+        ExpandedBadge.Background = notificationIcon
+            ? new SolidColorBrush(Microsoft.UI.Colors.Transparent)
+            : (Brush)Root.Resources["IslandBadgeBrush"];
+        ExpandedBadgeImage.Width = ExpandedBadgeImage.Height = notificationIcon
+            ? ExpandedBadge.Width
+            : Math.Round(ExpandedBadge.Width * 0.65);
     }
 
     private void RefreshNotifications()

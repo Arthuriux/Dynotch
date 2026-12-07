@@ -33,8 +33,6 @@ Implementación 100 % original: sin código, assets, iconos ni textos de tercero
   con el contador y nunca aparece en el vídeo; biblioteca para reproducir, renombrar y eliminar.
 - Búsqueda en pantalla: congela la pantalla, selecciona una zona y lee texto (OCR local), enlaces y códigos QR
   (incluidas contraseñas de Wi-Fi).
-- Identificar canción: sin conexión a partir de lo que informa el reproductor, o cualquier audio con AudD (opcional,
-  con tu token); enlaces a Spotify, YouTube y Apple Music e historial.
 - Teléfono ↔ PC por tu Wi-Fi con QR (sin nube ni cuenta), con confirmación antes de recibir.
 - Descargas del navegador en la isla (extensión opcional para Chrome, Edge, Brave y Firefox).
 - Notificaciones de Windows en la isla, agrupadas por conversación, con abrir/descartar/borrar todo y silenciar por app.

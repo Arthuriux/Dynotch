@@ -286,13 +286,13 @@ internal sealed class WindowsNotificationProvider : INotificationProvider
         byte[]? bytes = null;
         try
         {
-            var reference = un.AppInfo.DisplayInfo.GetLogo(new Windows.Foundation.Size(64, 64));
+            var reference = un.AppInfo.DisplayInfo.GetLogo(new Windows.Foundation.Size(96, 96));
             using var stream = await reference.OpenReadAsync().AsTask().ConfigureAwait(false);
             if (stream.Size is > 0 and <= MaxIconBytes)
             {
                 var buffer = new Windows.Storage.Streams.Buffer((uint)stream.Size);
                 var read = await stream.ReadAsync(buffer, (uint)stream.Size, Windows.Storage.Streams.InputStreamOptions.None).AsTask().ConfigureAwait(false);
-                bytes = read.ToArray();
+                bytes = await IconTrimmer.TrimAsync(read.ToArray()).ConfigureAwait(false);
             }
         }
         catch (Exception)

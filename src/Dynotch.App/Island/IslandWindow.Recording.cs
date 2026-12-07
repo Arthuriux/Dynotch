@@ -60,6 +60,11 @@ public sealed partial class IslandWindow
         SetButtonLabel(SearchButton, "Tray_ScreenSearch");
         SetButton(PanelIdentifySong, "Music_Identify");
         SetButton(IdentifySongButton, "Music_Identify");
+        if (!Dynotch.Core.Installation.ProductInfo.SongRecognition)
+        {
+            PanelIdentifySong.Visibility = Visibility.Collapsed;
+            IdentifySongButton.Visibility = Visibility.Collapsed;
+        }
         SetButton(PhoneButton, "Transfer_Title");
         SetButton(ExpandedRecStop, "Rec_Stop");
         BuildRecordPage();

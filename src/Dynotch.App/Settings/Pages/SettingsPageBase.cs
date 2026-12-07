@@ -47,7 +47,7 @@ public abstract class SettingsPageBase : UserControl
             return;
         }
 
-        void Restore(object sender, object e)
+        void Restore(object? sender, object e)
         {
             _scroller.LayoutUpdated -= Restore;
             _scroller.ChangeView(null, offset, null, disableAnimation: true);
@@ -108,7 +108,7 @@ public abstract class SettingsPageBase : UserControl
             return false;
         }
 
-        void Go(object sender, object e)
+        void Go(object? sender, object e)
         {
             _scroller.LayoutUpdated -= Go;
             var top = target.TransformToVisual(_body).TransformPoint(new Windows.Foundation.Point(0, 0)).Y;

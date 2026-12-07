@@ -358,7 +358,11 @@ public partial class App : Application
         // Song recognition (spec §10): offline media-session fallback + opt-in online provider.
         services.AddSingleton<ISecretStore>(_ => new DpapiSecretStore(Path.Combine(paths.Root, "secrets")));
         services.AddSingleton(_ => new HttpClient());
-        services.AddSingleton<IMusicRecognitionProvider>(sp => new AudDProvider(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ISecretStore>(), sp.GetRequiredService<TimeProvider>()));
+        if (Dynotch.Core.Installation.ProductInfo.SongRecognition)
+        {
+            services.AddSingleton<IMusicRecognitionProvider>(sp => new AudDProvider(sp.GetRequiredService<HttpClient>(), sp.GetRequiredService<ISecretStore>(), sp.GetRequiredService<TimeProvider>()));
+        }
+
         services.AddSingleton<ILoopbackSampler, LoopbackSampler>();
         services.AddSingleton<ISongHistoryStore>(sp => new SqliteSongHistoryStore(sp.GetRequiredService<SqliteDatabase>()));
         services.AddSingleton(sp => new SongRecognitionModule(
@@ -555,11 +559,14 @@ public partial class App : Application
                 : new((uint)TrayCommand.Recording, Loc.Get("Tray_StartRecording"), Enabled: recordingModule.State == RecordingState.Idle),
             new((uint)TrayCommand.RecordingsLibrary, Loc.Get("Rec_LibraryTitle")),
             new((uint)TrayCommand.ScreenSearch, Loc.Get("Tray_ScreenSearch")),
-            new((uint)TrayCommand.IdentifySong, Loc.Get("Music_Identify")),
             new((uint)TrayCommand.Transfer, Loc.Get("Tray_Transfer")),
             TrayMenuItem.Separator,
             new((uint)TrayCommand.Exit, Loc.Get("Tray_Exit")),
         };
+        if (Dynotch.Core.Installation.ProductInfo.SongRecognition)
+        {
+            items.Insert(items.FindIndex(i => i.Id == (uint)TrayCommand.Transfer), new((uint)TrayCommand.IdentifySong, Loc.Get("Music_Identify")));
+        }
 
         switch ((TrayCommand)_tray.ShowMenu(items, point))
         {

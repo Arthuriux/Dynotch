@@ -25,10 +25,6 @@ Por defecto Dynotch: **sin analíticas, sin publicidad, sin cuenta, sin conexió
 - Búsqueda en pantalla: la pantalla solo se captura al iniciarla; la imagen vive en memoria y se descarta al cerrar.
   OCR y QR se procesan en el equipo. "Buscar en la web" solo abre el navegador si lo pulsas. Las contraseñas Wi-Fi se
   copian marcadas para quedar fuera del historial del portapapeles (de Windows y de Dynotch).
-- Reconocimiento de canciones: por defecto no sale nada del PC (usa lo que informa el reproductor). AudD es opcional,
-  viene desactivado y avisa antes de activarse; solo al pulsar "Identificar canción" envía unos segundos del audio
-  (nunca si hay silencio). El token se cifra con DPAPI para tu usuario y no se exporta. El historial es local y se
-  puede borrar.
 - Letras: por defecto solo se leen archivos .lrc de tu carpeta de letras. La búsqueda en línea (LRCLIB) es opcional,
   viene desactivada y avisa antes de activarse; envía a lrclib.net el título, artista, álbum y duración de la canción
   que suena, sin cuenta ni clave. Las letras encontradas se guardan solo en memoria.
