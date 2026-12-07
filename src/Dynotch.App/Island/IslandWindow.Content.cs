@@ -119,6 +119,7 @@ public sealed partial class IslandWindow
             ExpandedGlyph.Foreground = (Brush)Root.Resources["IslandPrimaryText"];
             RefreshExpandedBadge(null);
             ExpandedClock.Visibility = Visibility.Visible;
+            ExpandedGeneric.ColumnSpacing = 18;
             ExpandedTitle.Text = paused ? Loc.Get("Island_Paused") : Loc.Get("App_Name");
             ExpandedSubtitle.Text = Loc.Get("Island_ClickForPanel");
             ApplyNotificationLayout(null);
@@ -174,6 +175,8 @@ public sealed partial class IslandWindow
         ExpandedClock.Visibility = isMessage
             ? Visibility.Collapsed
             : Visibility.Visible;
+        // The grid keeps its column gap even with the clock hidden: without this the icon sits 18 px off the edge.
+        ExpandedGeneric.ColumnSpacing = isMessage ? 0 : 18;
         ExpandedTitle.Text = activity.Title ?? KindName(activity.Kind);
         ExpandedSubtitle.Text = (live, activity.Subtitle) switch
         {
