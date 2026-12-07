@@ -18,13 +18,15 @@
   Windows, claro, oscuro o como la isla (con los colores del tema activo); fondo Mica, Mica Alt, acrílico o sólido;
   menú de secciones a la izquierda, arriba o solo con iconos; color de acento de la isla en interruptores,
   deslizadores y selección; y modo compacto (tarjetas más bajas, títulos más pequeños y descripciones al pasar el
-  ratón). Los cambios se aplican al momento con un fundido suave y sin perder la posición de la página. Con alto contraste de Windows se
-  usan siempre los colores del sistema.
+  ratón). Los cambios se aplican al momento con un fundido suave y sin perder la posición de la página. Con alto
+  contraste de Windows se usan siempre los colores del sistema.
 - Buscador en la configuración: el cuadro "Buscar opciones" encuentra cualquier opción por su nombre, su descripción
   o su sección (sin importar acentos ni mayúsculas), abre la sección y lleva a la opción, que se resalta un momento.
 - Notificaciones más legibles en la isla: al llegar una notificación, la isla muestra un icono de app más grande, la
   app y la hora arriba, el remitente en letra grande y el mensaje en todas las líneas que caben. Nueva opción
-  Configuración → Notificaciones → Tamaño del texto (normal, grande o muy grande).
+  Configuración → Notificaciones → Tamaño del texto (normal, grande o muy grande). El icono de la app se ve sin el
+  círculo gris detrás y recortado a su dibujo (los logotipos de Windows traen mucho margen transparente), también en
+  la lista del panel.
 - Notificaciones del panel con el teclado: Tab llega a cada una, Intro o Espacio abre la aplicación y Supr o
   Retroceso la descarta.
 
@@ -33,6 +35,9 @@
   y los botones "Añadir" de Accesos rápidos no tenían nombre; ahora se anuncian con el título de su opción.
 
 ### Eliminado
+- "Identificar canción" ya no aparece en la app (panel, menú de la bandeja y Configuración → Multimedia). El único
+  servicio que reconoce cualquier audio, AudD, es de pago, y no hay uno gratuito que identifique un fragmento de una
+  canción ya empezada. La isla sigue mostrando lo que suena con la información que da el reproductor.
 - La opción "Límite de FPS" de Apariencia. La isla anima con el compositor de Windows, que sigue la frecuencia de la
   pantalla, así que la opción no cambiaba nada. Los archivos de configuración que la tengan se siguen leyendo.
 
