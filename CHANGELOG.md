@@ -34,6 +34,10 @@
   Retroceso la descarta.
 
 ### Corregido
+- Una notificación que llegaba durante una llamada de Discord desaparecía casi al instante: la llamada se actualiza
+  cada vez que alguien empieza o deja de hablar, y cada actualización le quitaba el sitio. Ahora una actividad que
+  solo se actualiza conserva su lugar, y la notificación se ve completa antes de que vuelva la llamada. Lo mismo
+  aplica a la música, las descargas y los demás avisos que se refrescan solos.
 - Lectores de pantalla: los controles deslizantes de Isla, Apariencia y Letras, los botones de color de Apariencia
   y los botones "Añadir" de Accesos rápidos no tenían nombre; ahora se anuncian con el título de su opción.
 

@@ -7,6 +7,9 @@ namespace Dynotch.Core.Islands;
 /// <para>Rules:</para>
 /// <list type="bullet">
 /// <item>The current activity is the one with the highest <see cref="IslandPriority"/>; ties go to the most recently posted.</item>
+/// <item>Re-posting an activity that is already active updates it in place and keeps its place among equals: a Discord
+/// call that refreshes on every speaker change must not push away a notification that arrived after it. A re-post
+/// that asks to be shown (<see cref="IslandActivity.RequestsPeek"/>, e.g. a new song) counts as new and goes in front.</item>
 /// <item>Lower-priority activities wait in the queue and resurface when higher ones expire or are dismissed.</item>
 /// <item>Activities with a <see cref="IslandActivity.Duration"/> expire automatically (driven by <see cref="TimeProvider"/>).</item>
 /// </list>
@@ -15,10 +18,16 @@ namespace Dynotch.Core.Islands;
 /// </remarks>
 public sealed class IslandStateMachine : IDisposable
 {
-    private sealed class Entry(IslandActivity activity, long sequence, ITimer? timer)
+    private sealed class Entry(IslandActivity activity, long sequence, long version, ITimer? timer)
     {
         public IslandActivity Activity { get; } = activity;
+
+        /// <summary>Order among equal priorities (when it was first posted, or last re-posted asking to be shown).</summary>
         public long Sequence { get; } = sequence;
+
+        /// <summary>Changes on every post; the expiry timer only removes the version it was created for.</summary>
+        public long Version { get; } = version;
+
         public ITimer? Timer { get; } = timer;
     }
 
@@ -71,20 +80,25 @@ public sealed class IslandStateMachine : IDisposable
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
 
+            var version = ++_sequence;
+            var order = version;
             if (_entries.TryGetValue(activity.Id, out var existing))
             {
                 existing.Timer?.Dispose();
+                if (!activity.RequestsPeek)
+                {
+                    order = existing.Sequence; // an update keeps its place
+                }
             }
 
-            var seq = ++_sequence;
             ITimer? timer = null;
             if (activity.Duration is { } duration)
             {
                 var id = activity.Id;
-                timer = _time.CreateTimer(_ => Expire(id, seq), null, duration, Timeout.InfiniteTimeSpan);
+                timer = _time.CreateTimer(_ => Expire(id, version), null, duration, Timeout.InfiniteTimeSpan);
             }
 
-            _entries[activity.Id] = new Entry(activity, seq, timer);
+            _entries[activity.Id] = new Entry(activity, order, version, timer);
             change = Evaluate(IslandStateChangeReason.Activated);
         }
 
@@ -133,12 +147,12 @@ public sealed class IslandStateMachine : IDisposable
         lock (_gate) { return _entries.ContainsKey(id); }
     }
 
-    private void Expire(string id, long sequence)
+    private void Expire(string id, long version)
     {
         IslandStateChangedEventArgs? change;
         lock (_gate)
         {
-            if (_disposed || !_entries.TryGetValue(id, out var entry) || entry.Sequence != sequence)
+            if (_disposed || !_entries.TryGetValue(id, out var entry) || entry.Version != version)
             {
                 return; // replaced or already removed
             }

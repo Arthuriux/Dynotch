@@ -113,4 +113,51 @@ public class IslandStateMachineTests
         Assert.Throws<ArgumentException>(() => sm.Post(A(" ", IslandPriority.Normal)));
         Assert.Throws<ArgumentOutOfRangeException>(() => sm.Post(A("x", IslandPriority.Normal, TimeSpan.Zero)));
     }
+
+    [Fact]
+    public void Updates_of_an_ongoing_activity_do_not_push_away_a_newer_equal_one()
+    {
+        var time = new FakeTimeProvider();
+        using var sm = new IslandStateMachine(time);
+        sm.Post(A("discord.voice", IslandPriority.High));
+        sm.Post(A("notification", IslandPriority.High, TimeSpan.FromSeconds(6), IslandActivityKind.Notification) with { RequestsPeek = true });
+        Assert.Equal("notification", sm.Current!.Id);
+
+        // Someone starts and stops talking: the call refreshes several times.
+        sm.Post(A("discord.voice", IslandPriority.High) with { Title = "speaking" });
+        time.Advance(TimeSpan.FromSeconds(2));
+        sm.Post(A("discord.voice", IslandPriority.High) with { Title = "quiet" });
+        Assert.Equal("notification", sm.Current!.Id);
+
+        // The notification ends on its own; the call comes back with its latest data.
+        time.Advance(TimeSpan.FromSeconds(4));
+        Assert.Equal("discord.voice", sm.Current!.Id);
+        Assert.Equal("quiet", sm.Current!.Title);
+    }
+
+    [Fact]
+    public void A_repost_that_asks_to_be_shown_goes_in_front_again()
+    {
+        using var sm = new IslandStateMachine(new FakeTimeProvider());
+        sm.Post(A("song", IslandPriority.Normal, kind: IslandActivityKind.Media));
+        sm.Post(A("download", IslandPriority.Normal));
+        Assert.Equal("download", sm.Current!.Id);
+
+        sm.Post(A("song", IslandPriority.Normal, kind: IslandActivityKind.Media) with { RequestsPeek = true }); // new track
+        Assert.Equal("song", sm.Current!.Id);
+    }
+
+    [Fact]
+    public void An_update_in_place_still_resets_the_expiry()
+    {
+        var time = new FakeTimeProvider();
+        using var sm = new IslandStateMachine(time);
+        sm.Post(A("vol", IslandPriority.High, TimeSpan.FromSeconds(2)));
+        time.Advance(TimeSpan.FromSeconds(1.5));
+        sm.Post(A("vol", IslandPriority.High, TimeSpan.FromSeconds(2)));
+        time.Advance(TimeSpan.FromSeconds(1.5));
+        Assert.Equal("vol", sm.Current!.Id); // the first timer no longer removes it
+        time.Advance(TimeSpan.FromSeconds(1));
+        Assert.Null(sm.Current);
+    }
 }
