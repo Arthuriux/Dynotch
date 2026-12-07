@@ -42,6 +42,8 @@
   Retroceso la descarta.
 
 ### Corregido
+- El instalador con `--dry-run --silent` ya no instala: `--dry-run` nunca cambia nada, con o sin ventanas
+  (también al desinstalar).
 - Una notificación que llegaba durante una llamada de Discord desaparecía casi al instante: la llamada se actualiza
   cada vez que alguien empieza o deja de hablar, y cada actualización le quitaba el sitio. Ahora una actividad que
   solo se actualiza conserva su lugar, y la notificación se ve completa antes de que vuelva la llamada. Lo mismo

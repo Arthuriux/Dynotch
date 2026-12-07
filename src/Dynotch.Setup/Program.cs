@@ -104,6 +104,13 @@ int Install()
     }
     else
     {
+        if (options.DryRun)
+        {
+            // --dry-run must never change anything, with or without dialogs.
+            Log($"Dry run: would install silently into {layout.InstallFolder} (autostart: {autostart?.ToString() ?? "unchanged"})");
+            return 0;
+        }
+
         if (!CloseApp())
         {
             return 3;
@@ -160,6 +167,12 @@ int Uninstall()
             Log($"Dry run: would uninstall {folder} (remove data: {removeData})");
             return 0;
         }
+    }
+
+    if (options.DryRun)
+    {
+        Log($"Dry run: would uninstall {folder} (remove data: {removeData})");
+        return 0;
     }
 
     // The uninstaller lives inside the folder it deletes: continue from a temporary copy.
