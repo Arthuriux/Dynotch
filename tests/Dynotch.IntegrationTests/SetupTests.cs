@@ -148,6 +148,58 @@ public sealed class SetupTests : IDisposable
         Assert.Equal("exe 2.0.0", File.ReadAllText(_layout.AppExe));
     }
 
+    [Fact]
+    public void An_install_folder_held_open_is_updated_in_place()
+    {
+        Install("1.0.0");
+        // Programs opened from Dynotch inherited its working folder, the install folder, which keeps it from being
+        // renamed (the setup failed with a sharing violation). The files inside can still be swapped.
+        using (var handle = OpenFolder(_layout.InstallFolder))
+        {
+            Install("2.0.0");
+        }
+
+        Assert.Equal("exe 2.0.0", File.ReadAllText(_layout.AppExe));
+        Assert.False(File.Exists(Path.Combine(_layout.InstallFolder, "v1.0.0.txt")));
+        Assert.True(File.Exists(Path.Combine(_layout.InstallFolder, @"Extension\chromium\manifest.json")));
+        Assert.False(Directory.Exists(_layout.InstallFolder + ".new"));
+        Assert.False(Directory.Exists(_layout.InstallFolder + ".old"));
+        Assert.Equal(new Version(2, 0, 0), _engine.FindInstalled()!.Version);
+    }
+
+    [Fact]
+    public void A_locked_file_in_a_held_folder_rolls_back_and_names_the_file()
+    {
+        Install("1.0.0");
+        var locked = Path.Combine(_layout.InstallFolder, "v1.0.0.txt");
+        using (OpenFolder(_layout.InstallFolder))
+        using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var ex = Assert.Throws<FilesInUseException>(() => Install("2.0.0"));
+            Assert.Equal(locked, ex.Path, ignoreCase: true);
+            Assert.Contains(ex.Programs, p => p.Length > 0); // this test process, as Windows names it
+        }
+
+        Assert.Equal("exe 1.0.0", File.ReadAllText(_layout.AppExe));
+        Assert.True(File.Exists(locked));
+        Assert.Equal(["Dynotch"], Directory.EnumerateDirectories(Path.GetDirectoryName(_layout.InstallFolder)!).Select(Path.GetFileName)); // no .new / .old left
+
+        Install("2.0.0");
+        Assert.Equal("exe 2.0.0", File.ReadAllText(_layout.AppExe));
+    }
+
+    /// <summary>A directory handle without delete sharing, like a process's working folder.</summary>
+    private static Microsoft.Win32.SafeHandles.SafeFileHandle OpenFolder(string path)
+    {
+        const uint fileListDirectory = 0x1, shareReadWrite = 0x3, openExisting = 3, backupSemantics = 0x02000000;
+        var handle = CreateFileW(path, fileListDirectory, shareReadWrite, 0, openExisting, backupSemantics, 0);
+        Assert.False(handle.IsInvalid);
+        return handle;
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern Microsoft.Win32.SafeHandles.SafeFileHandle CreateFileW(string name, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
     private void RegisterBrowser(string browserKey, string manifestName, string hostExe)
     {
         Directory.CreateDirectory(Path.Combine(_layout.DataFolder, "browser"));

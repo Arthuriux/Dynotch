@@ -137,7 +137,11 @@ public sealed class GeneralPage : SettingsPageBase
                 return; // the page shows the failure
             }
 
-            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer) { UseShellExecute = true });
+            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installer)
+            {
+                UseShellExecute = true,
+                WorkingDirectory = Path.GetDirectoryName(installer)!, // never the install folder it replaces
+            });
         }
         catch (Exception ex)
         {

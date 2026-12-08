@@ -12,6 +12,17 @@ using Dynotch.Setup;
 // Uninstall.exe --uninstall [--silent] [--remove-data]
 
 var options = Options.Parse(args);
+
+// Started from Dynotch (Buscar actualizaciones), the setup inherits its working folder: the install folder itself,
+// which then could not be replaced.
+try
+{
+    Environment.CurrentDirectory = Path.GetTempPath();
+}
+catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+{
+}
+
 var logPath = Path.Combine(Path.GetTempPath(), "Dynotch-Setup.log");
 void Log(string message)
 {
@@ -34,11 +45,26 @@ try
 
     return options.Uninstall ? Uninstall() : Install();
 }
+catch (FilesInUseException ex)
+{
+    Log($"In use: {ex.Path} ({string.Join(", ", ex.Programs)})");
+    return Fail(ex.Programs.Count > 0 ? Text.Format("FilesInUse", string.Join(", ", ex.Programs)) : Text.Get("FilesInUseUnknown"), install: !options.Uninstall);
+}
 catch (Exception ex)
 {
-    Log("Unexpected: " + ex);
-    return Fail(ex.Message, install: !options.Uninstall);
+    Log($"Unexpected: {ex.GetType().FullName} 0x{ex.HResult:X8} {ex}");
+    return Fail(Describe(ex), install: !options.Uninstall);
 }
+
+// The setup is trimmed to resource keys (UseSystemResourceKeys), so system messages read like
+// "IO_SharingViolation_NoFileName": say it in words for the common cases.
+static string Describe(Exception ex) => ex switch
+{
+    UnauthorizedAccessException => Text.Get("FilesInUseUnknown"),
+    IOException io when (io.HResult & 0xFFFF) is 0x20 or 0x21 => Text.Get("FilesInUseUnknown"), // sharing / lock violation
+    IOException io when (io.HResult & 0xFFFF) is 0x70 or 0x27 => Text.Get("DiskFull"),
+    _ => Text.Format("UnexpectedError", ex.GetType().Name, ex.HResult.ToString("X8", System.Globalization.CultureInfo.InvariantCulture)),
+};
 
 int Install()
 {

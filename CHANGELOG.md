@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.23.3] — 2026-12-08 · Corrección
+
+### Corregido
+- Actualizar podía fallar con "IO_SharingViolation_NoFileName" cuando algún programa abierto desde Dynotch (un
+  navegador, el propio instalador lanzado desde "Buscar actualizaciones") seguía usando la carpeta de instalación
+  como carpeta de trabajo. Dynotch ya no presta su carpeta a los programas que abre, y el instalador, si la carpeta
+  sigue ocupada, reemplaza los archivos de dentro en lugar de la carpeta entera. Si un archivo concreto está
+  bloqueado, todo vuelve a quedar como estaba y el mensaje dice qué programa lo usa.
+- Los errores del instalador se muestran con un texto legible en lugar del código interno.
+
 ## [0.23.2] — 2026-12-07 · Corrección
 
 ### Corregido

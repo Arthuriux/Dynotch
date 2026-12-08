@@ -72,11 +72,10 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
     {
         var folder = layout.InstallFolder;
         var staging = folder + NewSuffix;
-        var old = folder + OldSuffix;
         log($"Install {version} into {folder}");
 
         DeleteFolder(staging);
-        DeleteFolder(old); // leftovers of an interrupted update
+        var old = OldFolder(folder); // also clears leftovers of an interrupted update
         Directory.CreateDirectory(staging);
         using (var archive = new ZipArchive(zip, ZipArchiveMode.Read))
         {
@@ -91,17 +90,26 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
 
         writeUninstaller(Path.Combine(staging, ProductInfo.UninstallerExe));
 
-        // Swap: current → .old, staging → current. A browser may keep the bridge process open from this folder.
-        StopBrowserHosts(folder);
+        // Swap: current → .old, staging → current. A browser may relaunch the bridge from this folder at any moment,
+        // so it is stopped again right before each attempt.
         var hadPrevious = Directory.Exists(folder);
         try
         {
-            if (hadPrevious)
+            if (hadPrevious && !TryRetry(() =>
+                {
+                    StopBrowserHosts(folder);
+                    Directory.Move(folder, old);
+                }))
             {
-                Retry(() => Directory.Move(folder, old));
+                // The folder itself is held (typically a program started from Dynotch, whose working folder it is):
+                // swap what is inside instead.
+                log("Install folder in use; replacing its contents");
+                SwapContents(folder, staging, old);
             }
-
-            Retry(() => Directory.Move(staging, folder));
+            else
+            {
+                Retry(() => Directory.Move(staging, folder));
+            }
         }
         catch
         {
@@ -114,7 +122,8 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
             throw;
         }
 
-        DeleteFolder(old);
+        // A file still running from the old copy (it could be renamed, not deleted) goes with the next update.
+        TryDeleteFolder(old);
 
         WriteUninstallEntry(version);
         ShellShortcut.Create(layout.ShortcutPath, layout.AppExe, null, ProductInfo.Name);
@@ -142,6 +151,7 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
         TryDelete(layout.ShortcutPath);
         Registry.CurrentUser.DeleteSubKeyTree(layout.Key(ProductInfo.UninstallKey), throwOnMissingSubKey: false);
         Retry(() => DeleteFolder(folder));
+        DeleteOldLeftovers(folder);
 
         if (removeData)
         {
@@ -278,6 +288,103 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
         }
     }
 
+    /// <summary>Where the previous files go during the swap: ".old", or a fresh name when a leftover cannot be removed.</summary>
+    private string OldFolder(string folder)
+    {
+        DeleteOldLeftovers(folder);
+        var old = folder + OldSuffix;
+        return Directory.Exists(old) ? $"{old}-{Guid.NewGuid():N}"[..(old.Length + 9)] : old;
+    }
+
+    private static void DeleteOldLeftovers(string folder)
+    {
+        var parent = Path.GetDirectoryName(folder);
+        if (parent is null || !Directory.Exists(parent))
+        {
+            return;
+        }
+
+        TryDeleteFolder(folder + OldSuffix);
+        foreach (var leftover in Directory.EnumerateDirectories(parent, Path.GetFileName(folder) + OldSuffix + "-*"))
+        {
+            TryDeleteFolder(leftover);
+        }
+    }
+
+    /// <summary>
+    /// Moves every entry of <paramref name="folder"/> into <paramref name="old"/>, then every entry of
+    /// <paramref name="staging"/> into <paramref name="folder"/>. Renaming works for a running exe and inside a folder
+    /// that is some program's working folder; a file held open without sharing does not, and then everything is put
+    /// back as it was.
+    /// </summary>
+    private void SwapContents(string folder, string staging, string old)
+    {
+        Directory.CreateDirectory(old);
+        var movedOut = new List<string>(); // names now in old
+        var movedIn = new List<string>(); // names now in folder from staging
+        string? current = null;
+        try
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(folder).ToList())
+            {
+                current = entry;
+                var name = Path.GetFileName(entry);
+                Retry(() => MoveEntry(entry, Path.Combine(old, name)));
+                movedOut.Add(name);
+            }
+
+            foreach (var entry in Directory.EnumerateFileSystemEntries(staging).ToList())
+            {
+                current = entry;
+                var name = Path.GetFileName(entry);
+                Retry(() => MoveEntry(entry, Path.Combine(folder, name)));
+                movedIn.Add(name);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log($"Could not move {current}: {ex.GetType().Name} 0x{ex.HResult:X8}; rolling back");
+            foreach (var name in movedIn)
+            {
+                MoveEntry(Path.Combine(folder, name), Path.Combine(staging, name));
+            }
+
+            foreach (var name in movedOut)
+            {
+                MoveEntry(Path.Combine(old, name), Path.Combine(folder, name));
+            }
+
+            TryDeleteFolder(old);
+            if (current is not null && current.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                var holders = FilesInUse.Holders(FilesUnder(current));
+                log($"Held by: {(holders.Count == 0 ? "unknown" : string.Join(", ", holders))}");
+                throw new FilesInUseException(current, holders, ex);
+            }
+
+            throw;
+        }
+
+        DeleteFolder(staging);
+    }
+
+    private static void MoveEntry(string from, string to)
+    {
+        if (Directory.Exists(from))
+        {
+            Directory.Move(from, to);
+        }
+        else
+        {
+            File.Move(from, to);
+        }
+    }
+
+    private static IReadOnlyList<string> FilesUnder(string path) =>
+        Directory.Exists(path)
+            ? Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories).Take(500).ToList()
+            : [path];
+
     private static void Retry(Action action)
     {
         for (var attempt = 1; ; attempt++)
@@ -291,6 +398,32 @@ internal sealed class SetupEngine(SetupLayout layout, Action<string> log)
             {
                 Thread.Sleep(300); // antivirus scans or a process that is still exiting
             }
+        }
+    }
+
+    private static bool TryRetry(Action action)
+    {
+        try
+        {
+            Retry(action);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    private static bool TryDeleteFolder(string folder)
+    {
+        try
+        {
+            DeleteFolder(folder);
+            return true;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 

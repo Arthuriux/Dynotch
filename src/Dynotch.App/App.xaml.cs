@@ -234,6 +234,17 @@ public partial class App : Application
         var paths = new AppPaths();
         paths.EnsureCreated();
 
+        // Started from its shortcut, the app's working folder is the install folder, and every program it opens
+        // (links, files, the update installer) inherits it: a browser left running would keep the folder from being
+        // replaced by an update. Nothing here reads relative paths.
+        try
+        {
+            Environment.CurrentDirectory = paths.Root;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
+
         var services = new ServiceCollection();
         services.AddSingleton(paths);
         services.AddSingleton(TimeProvider.System);

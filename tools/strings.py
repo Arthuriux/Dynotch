@@ -954,6 +954,10 @@ SETUP_STRINGS = {
  "NoPayload": ("This file does not contain Dynotch. Download the full installer.", "Este archivo no contiene Dynotch. Descarga el instalador completo."),
  "NotInstalled": ("Dynotch is not installed.", "Dynotch no está instalado."),
  "CloseFailed": ("Dynotch could not be closed. Close it from its tray icon and try again.", "No se pudo cerrar Dynotch. Ciérralo desde su icono de la bandeja y vuelve a intentarlo."),
+ "FilesInUse": ("Dynotch's files are in use by: {0}. Close it and try again.", "Estos programas están usando archivos de Dynotch: {0}. Ciérralos y vuelve a intentarlo."),
+ "FilesInUseUnknown": ("Another program is using Dynotch's folder (for example an Explorer or terminal window opened in it). Close it and try again.", "Otro programa está usando la carpeta de Dynotch (por ejemplo una ventana del Explorador o una terminal abierta en ella). Ciérralo y vuelve a intentarlo."),
+ "DiskFull": ("There is not enough free disk space.", "No hay suficiente espacio libre en el disco."),
+ "UnexpectedError": ("Unexpected error ({0}, 0x{1}).", "Error inesperado ({0}, 0x{1})."),
  "UnsupportedOS": ("Dynotch needs Windows 10 version 1809 or later.", "Dynotch necesita Windows 10 versión 1809 o posterior."),
 }
 
