@@ -58,6 +58,11 @@ public sealed partial class SettingsWindow
     private string? _lookKey;
     private string? _pageKey;
 
+    // What is applied now, so a change only touches what it needs (see ApplyLookNow).
+    private string? _themeKey;
+    private SettingsWindowBackdrop? _backdropKind;
+    private bool _backdropApplied;
+
     /// <summary>
     /// A theme brush as the settings window shows it now (its light/dark and island accent), for pages built in code:
     /// <c>Application.Current.Resources</c> would give the brush of the Windows theme, not of this window.
@@ -124,26 +129,30 @@ public sealed partial class SettingsWindow
     internal void RefreshLook()
     {
         _lookKey = null;
+        _themeKey = null; // e.g. the Windows theme changed while the window was hidden
         ApplyLookNow();
     }
 
     private DispatcherQueueTimer? _fadeTimer;
 
     /// <summary>
-    /// Applies the look. While the window is on screen the content fades out, the new look goes in while it is hidden
-    /// and it fades back, so the switch is not a flash (no fade with "Reduce motion" or Windows animations off).
+    /// Applies the look. While the window is on screen the page fades out, the new look goes in while it is hidden and
+    /// it fades back, so the switch is not a flash (no fade with "Reduce motion" or Windows animations off). Only the
+    /// page fades, not the whole NavigationView: fading the NavigationView while the combo box that made the change
+    /// was closing made Windows end the app (stowed E_ACCESSDENIED in CoreMessagingXP, 0xc000027b).
     /// </summary>
     private void ApplyLook()
     {
         var reduceMotion = App.Services.GetRequiredService<SettingsService>().Current.Animation.ReduceMotion || SystemAccessibility.AnimationsOff;
-        if (_look is null || IsHidden || reduceMotion)
+        if (_look is null || IsHidden || reduceMotion || Nav.Content is not UIElement page)
         {
             ApplyLookNow();
             return;
         }
 
-        Nav.OpacityTransition ??= new ScalarTransition { Duration = TimeSpan.FromMilliseconds(140) };
-        Nav.Opacity = 0;
+        _fading = page;
+        page.OpacityTransition ??= new ScalarTransition { Duration = TimeSpan.FromMilliseconds(140) };
+        page.Opacity = 0;
         _fadeTimer ??= DispatcherQueue.CreateTimer();
         _fadeTimer.IsRepeating = false;
         _fadeTimer.Interval = TimeSpan.FromMilliseconds(150);
@@ -152,10 +161,16 @@ public sealed partial class SettingsWindow
         _fadeTimer.Start();
     }
 
+    private UIElement? _fading;
+
     private void OnFadedOut(DispatcherQueueTimer sender, object args)
     {
-        ApplyLookNow();
-        Nav.Opacity = 1;
+        ApplyLookNow(); // may put a new page in (style, accent or compact changed): it starts visible
+        if (_fading is not null)
+        {
+            _fading.Opacity = 1;
+            _fading = null;
+        }
     }
 
     private void ApplyLookNow()
@@ -174,8 +189,15 @@ public sealed partial class SettingsWindow
         _look = look;
         _lookKey = key;
 
-        // Background: the island color, a Windows 11 material, or the plain page color.
-        SystemBackdrop = island || highContrast ? null : Backdrop(look.Backdrop);
+        // Background: the island color, a Windows 11 material, or the plain page color. The material is only
+        // recreated when it changes (a new menu or accent keeps it).
+        var backdrop = island || highContrast ? (SettingsWindowBackdrop?)null : look.Backdrop;
+        if (!_backdropApplied || backdrop != _backdropKind)
+        {
+            _backdropKind = backdrop;
+            _backdropApplied = true;
+            SystemBackdrop = backdrop is { } kind ? Backdrop(kind) : null;
+        }
 
         var requested = highContrast ? ElementTheme.Default : look.Style switch
         {
@@ -184,11 +206,18 @@ public sealed partial class SettingsWindow
             SettingsWindowStyle.Island => theme.IsLight ? ElementTheme.Light : ElementTheme.Dark,
             _ => ElementTheme.Default,
         };
-        s_overrides = AccentResources(accent);
-        RootGrid.Resources = s_overrides;
-        // Switching the theme away and back makes every {ThemeResource} look the new dictionaries up.
-        RootGrid.RequestedTheme = requested == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
-        RootGrid.RequestedTheme = requested;
+
+        // Colors: only when the style, accent or high contrast changed (a new background or menu does not need it).
+        var themeKey = $"{requested}|{highContrast}|{accent}";
+        if (themeKey != _themeKey)
+        {
+            _themeKey = themeKey;
+            s_overrides = AccentResources(accent);
+            RootGrid.Resources = s_overrides;
+            // Switching the theme away and back makes every {ThemeResource} look the new dictionaries up.
+            RootGrid.RequestedTheme = requested == ElementTheme.Dark ? ElementTheme.Light : ElementTheme.Dark;
+            RootGrid.RequestedTheme = requested;
+        }
 
         Nav.PaneDisplayMode = look.Navigation switch
         {
@@ -281,10 +310,19 @@ public sealed partial class SettingsWindow
     private static Color ToColor(ThemeColor c) => Color.FromArgb(c.A, c.R, c.G, c.B);
 
     /// <summary>The title bar is drawn by the app (ExtendsContentIntoTitleBar): its buttons follow the page theme.</summary>
+    private bool? _captionDark;
+
+    /// <summary>Caption button colors follow the page theme; they are only set again when that theme changes.</summary>
     private void UpdateCaptionButtons()
     {
-        var bar = AppWindow.TitleBar;
         var dark = s_theme == ElementTheme.Dark;
+        if (_captionDark == dark)
+        {
+            return;
+        }
+
+        _captionDark = dark;
+        var bar = AppWindow.TitleBar;
         bar.ButtonBackgroundColor = Microsoft.UI.Colors.Transparent;
         bar.ButtonInactiveBackgroundColor = Microsoft.UI.Colors.Transparent;
         bar.ButtonForegroundColor = dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black;

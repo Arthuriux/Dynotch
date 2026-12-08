@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.2] — 2026-12-07 · Corrección
+
+### Corregido
+- Cambiar el fondo, el menú o el estilo de la ventana de configuración (Configuración → Apariencia) podía cerrar
+  Dynotch. Ocurría con el fundido de la ventana entera mientras se cerraba la lista desplegable; ahora solo se funde la
+  página. Además, el material de fondo y los colores solo se vuelven a aplicar cuando de verdad cambian.
+
 ## [0.23.1] — 2026-12-06 · Karaoke, buscador de opciones y apariencia de la configuración
 
 ### Añadido
