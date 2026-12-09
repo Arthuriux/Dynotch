@@ -69,6 +69,7 @@ public sealed class IslandPage : SettingsPageBase
             v => Update(s => s with { Interaction = s.Interaction with { DwellMs = (int)v } })));
 
         Card("Island_YieldToMaximized", Toggle(i.YieldToMaximized, v => UpdateIsland(s => s with { YieldToMaximized = v })), "Island_YieldToMaximized_Desc");
+        BuildYieldApps(i);
         Card("Island_AltClickThrough", Toggle(i.AltClickThrough, v => UpdateIsland(s => s with { AltClickThrough = v })), "Island_AltClickThrough_Desc");
 
         BuildPanelButtons();
@@ -141,6 +142,73 @@ public sealed class IslandPage : SettingsPageBase
             (string)g.Tag,
             g.Children.OfType<ToggleSwitch>().FirstOrDefault()?.IsOn ?? true));
         UpdateIsland(s => s with { PanelButtons = PanelButtons.Format(buttons) });
+    }
+
+    // ------------------------------------------------------------ apps the island steps aside for
+
+    private readonly StackPanel _yieldList = new() { Spacing = 4 };
+
+    /// <summary>Only these apps / all / all except these, and the list itself (add an open app, remove one).</summary>
+    private void BuildYieldApps(IslandSettings i)
+    {
+        Card("Island_YieldApps", Combo(Enum.GetValues<YieldApps>().Select(m => (m, Loc.Get($"YieldApps_{m}"))), i.YieldApps,
+            v => UpdateIsland(s => s with { YieldApps = v })), "Island_YieldApps_Desc");
+
+        var picker = new ComboBox { Width = 240, PlaceholderText = Loc.Get("Island_YieldApps_Pick") };
+        picker.DropDownOpened += (_, _) =>
+        {
+            // The apps with a window open right now (what the user can see), by process name.
+            var listed = YieldRules.Parse(Current.Island.YieldAppList);
+            picker.ItemsSource = System.Diagnostics.Process.GetProcesses()
+                .Where(p => { try { return p.MainWindowHandle != 0; } catch (InvalidOperationException) { return false; } })
+                .Select(p => YieldRules.Normalize(p.ProcessName))
+                .Where(n => n.Length > 0 && !listed.Contains(n, StringComparer.OrdinalIgnoreCase) && n != "dynotch")
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        };
+        picker.SelectionChanged += (_, _) =>
+        {
+            if (picker.SelectedItem is string app)
+            {
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Parse(s.YieldAppList).Append(app)) });
+                picker.SelectedItem = null;
+                FillYieldList();
+            }
+        };
+        Card("Island_YieldApps_Add", picker);
+        Add(_yieldList);
+        FillYieldList();
+    }
+
+    private void FillYieldList()
+    {
+        _yieldList.Children.Clear();
+        foreach (var app in YieldRules.Parse(Current.Island.YieldAppList))
+        {
+            var remove = new Button { Content = new FontIcon { Glyph = "", FontSize = 12 }, Padding = new Microsoft.UI.Xaml.Thickness(8, 4, 8, 4) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, Loc.Format("Island_YieldApps_Remove", app));
+            remove.Click += (_, _) =>
+            {
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Parse(s.YieldAppList).Where(a => !a.Equals(app, StringComparison.OrdinalIgnoreCase))) });
+                FillYieldList();
+            };
+            var row = new Grid { ColumnSpacing = 12, Padding = new Microsoft.UI.Xaml.Thickness(16, 4, 12, 4) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new Microsoft.UI.Xaml.GridLength(1, Microsoft.UI.Xaml.GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
+            row.Children.Add(new TextBlock { Text = app, VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center });
+            Grid.SetColumn(remove, 1);
+            row.Children.Add(remove);
+            _yieldList.Children.Add(new Border
+            {
+                Child = row,
+                CornerRadius = new Microsoft.UI.Xaml.CornerRadius(6),
+                BorderThickness = new Microsoft.UI.Xaml.Thickness(1),
+                Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
+                BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
+                Margin = new Microsoft.UI.Xaml.Thickness(24, 0, 0, 0),
+            });
+        }
     }
 
     /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>

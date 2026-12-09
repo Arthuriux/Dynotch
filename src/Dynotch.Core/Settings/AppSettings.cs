@@ -439,6 +439,12 @@ public sealed record IslandSettings
     /// </summary>
     public bool YieldToMaximized { get; init; } = true;
 
+    /// <summary>Which apps <see cref="YieldToMaximized"/> applies to.</summary>
+    public Islands.YieldApps YieldApps { get; init; } = Islands.YieldApps.Listed;
+
+    /// <summary>Process names for <see cref="YieldApps"/>, separated by ';' (see <see cref="Islands.YieldRules"/>).</summary>
+    public string YieldAppList { get; init; } = Islands.YieldRules.DefaultList;
+
     /// <summary>While Alt is held over the island, clicks go to the window under it (the island steps aside).</summary>
     public bool AltClickThrough { get; init; } = true;
 }

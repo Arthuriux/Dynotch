@@ -19,7 +19,9 @@ namespace Dynotch.App.Island;
 public sealed partial class IslandWindow
 {
     private const double LineHeight = 5;
+    private const double LineHotHeight = 9;
     private const double LineWidthFactor = 0.5;
+    private const double LineHotWidthFactor = 0.62;
     private static readonly TimeSpan LineHoverDelay = TimeSpan.FromMilliseconds(400);
     private static readonly TimeSpan AltPoll = TimeSpan.FromMilliseconds(60);
 
@@ -29,6 +31,8 @@ public sealed partial class IslandWindow
     private bool _overMaximized;
     private bool _pointerInside;
     private bool _altThrough;
+    private bool _lineHot; // the pointer rests on the line: it grows a little while the hover delay runs
+    private readonly Dictionary<uint, string> _processNames = [];
 
     /// <summary>The resting island is a thin line now (Compact or the hidden hover footprint).</summary>
     private bool LineMode => _overMaximized && _settings.Current.Island.YieldToMaximized;
@@ -40,6 +44,7 @@ public sealed partial class IslandWindow
         _lineHoverTimer.Interval = LineHoverDelay;
         _lineHoverTimer.Tick += (_, _) =>
         {
+            _lineHot = false;
             if (_pointerInside && !_altThrough)
             {
                 _interaction.PointerEntered();
@@ -80,10 +85,17 @@ public sealed partial class IslandWindow
         }
     }
 
+    /// <summary>The foreground window is maximized or full screen on the island's monitor, and is one of the chosen apps.</summary>
     private bool ForegroundIsMaximizedHere()
     {
         var foreground = Native.GetForegroundWindow();
-        if (foreground == 0 || foreground == Hwnd || !Native.IsWindowVisible(foreground) || Native.IsIconic(foreground) || !Native.IsZoomed(foreground))
+        if (foreground == 0 || foreground == Hwnd || !Native.IsWindowVisible(foreground) || Native.IsIconic(foreground))
+        {
+            return false;
+        }
+
+        var monitor = Native.MonitorFromWindow(foreground, Native.MONITOR_DEFAULTTONEAREST);
+        if (monitor != Native.MonitorFromWindow(Hwnd, Native.MONITOR_DEFAULTTONEAREST) || !(Native.IsZoomed(foreground) || CoversMonitor(foreground, monitor)))
         {
             return false;
         }
@@ -95,14 +107,66 @@ public sealed partial class IslandWindow
             return false; // the desktop and the taskbar
         }
 
-        return Native.MonitorFromWindow(foreground, Native.MONITOR_DEFAULTTONEAREST) == Native.MonitorFromWindow(Hwnd, Native.MONITOR_DEFAULTTONEAREST);
+        var s = _settings.Current.Island;
+        return YieldRules.Applies(s.YieldApps, s.YieldAppList, ProcessName(foreground));
+    }
+
+    /// <summary>Full screen (a browser video, a game in a borderless window): the window covers the whole monitor.</summary>
+    private static bool CoversMonitor(nint window, nint monitor)
+    {
+        var info = new Native.MONITORINFOEX { cbSize = System.Runtime.InteropServices.Marshal.SizeOf<Native.MONITORINFOEX>() };
+        if (!Native.GetWindowRect(window, out var r) || !Native.GetMonitorInfo(monitor, ref info))
+        {
+            return false;
+        }
+
+        var m = info.rcMonitor;
+        return r.Left <= m.Left && r.Top <= m.Top && r.Right >= m.Right && r.Bottom >= m.Bottom;
+    }
+
+    /// <summary>"chrome" for a Chrome window (cached per process: foreground changes are frequent).</summary>
+    private string? ProcessName(nint window)
+    {
+        _ = Native.GetWindowThreadProcessId(window, out var pid);
+        if (pid == 0)
+        {
+            return null;
+        }
+
+        if (_processNames.TryGetValue(pid, out var cached))
+        {
+            return cached;
+        }
+
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+            if (_processNames.Count > 64)
+            {
+                _processNames.Clear();
+            }
+
+            return _processNames[pid] = process.ProcessName;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Settings changed (apps or the option itself): the line may start or stop applying.</summary>
+    private void RefreshYield()
+    {
+        _processNames.Clear();
+        UpdateOverMaximized();
     }
 
     /// <summary>The line: half the compact width, a few pixels high.</summary>
     private DipSize LineSize()
     {
         var s = _settings.Current.Island;
-        return new DipSize(Math.Max(48, CompactWidthSetting() * s.Scale * LineWidthFactor), LineHeight);
+        var factor = _lineHot ? LineHotWidthFactor : LineWidthFactor;
+        return new DipSize(Math.Max(48, CompactWidthSetting() * s.Scale * factor), _lineHot ? LineHotHeight : LineHeight);
     }
 
     /// <summary>Pointer entered the island. False when the controller must not hear about it (yet).</summary>
@@ -122,6 +186,8 @@ public sealed partial class IslandWindow
         if (LineMode && _shown is IslandPresentation.Compact or IslandPresentation.Hidden)
         {
             _lineHoverTimer?.Start(); // only a pointer that rests on the line opens it
+            _lineHot = true;          // meanwhile the line grows a little: "it is here, keep resting"
+            ApplyPresentation(_shown, animate: true);
             return false;
         }
 
@@ -132,6 +198,12 @@ public sealed partial class IslandWindow
     {
         _pointerInside = false;
         _lineHoverTimer?.Stop();
+        if (_lineHot)
+        {
+            _lineHot = false;
+            ApplyPresentation(_shown, animate: true);
+        }
+
         if (!_altThrough)
         {
             _altTimer?.Stop();

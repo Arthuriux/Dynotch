@@ -99,6 +99,8 @@ internal static class SettingsIndex
         ("Island", "Island_YieldToMaximized", "Island_YieldToMaximized_Desc"),
         ("Island", "Island_AltClickThrough", "Island_AltClickThrough_Desc"),
         ("Island", "Island_PanelButtons", null),
+        ("Island", "Island_YieldApps", "Island_YieldApps_Desc"),
+        ("Island", "Island_YieldApps_Add", null),
         ("Lyrics", "Lyrics_Header", null),
         ("Lyrics", "Lyrics_Enabled", null),
         ("Lyrics", "Lyrics_SourcesHeader", null),
