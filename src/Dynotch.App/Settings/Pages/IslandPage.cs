@@ -18,8 +18,14 @@ public sealed class IslandPage : SettingsPageBase
         Header("Island_Position");
         Card("Island_Anchor", Combo(Enum.GetValues<IslandAnchor>().Select(a => (a, Loc.Get($"Anchor_{a}"))), i.Anchor,
             v => UpdateIsland(s => s with { Anchor = v })));
-        Card("Island_Style", Combo(Enum.GetValues<IslandStyle>().Select(a => (a, Loc.Get($"Style_{a}"))), i.Style,
-            v => UpdateIsland(s => s with { Style = v })));
+        // The margin only separates a floating island from the edge; a notch is fused to it.
+        var margin = SliderFor(0, 64, 1, i.Margin, v => UpdateIsland(s => s with { Margin = v }, null));
+        margin.IsEnabled = i.Style == IslandStyle.Floating;
+        Card("Island_Style", Combo(Enum.GetValues<IslandStyle>().Select(a => (a, Loc.Get($"Style_{a}"))), i.Style, v =>
+        {
+            margin.IsEnabled = v == IslandStyle.Floating;
+            UpdateIsland(s => s with { Style = v }, null);
+        }));
 
         var displays = App.Services.GetRequiredService<Win32DisplayService>().GetDisplays();
         var specific = Combo(displays.Select(d => (d.DeviceName, DisplayName(d))),
@@ -41,16 +47,17 @@ public sealed class IslandPage : SettingsPageBase
         Card("Island_SpecificMonitor", specific);
 
         Header("Island_Size");
-        Card("Island_CompactWidth", SliderFor(120, 400, 2, i.CompactWidth, v => UpdateIsland(s => s with { CompactWidth = v })));
-        Card("Island_CompactHeight", SliderFor(26, 60, 1, i.CompactHeight, v => UpdateIsland(s => s with { CompactHeight = v })));
-        Card("Island_ExpandedWidth", SliderFor(240, 700, 2, i.ExpandedWidth, v => UpdateIsland(s => s with { ExpandedWidth = v })));
-        Card("Island_ExpandedHeight", SliderFor(60, 220, 1, i.ExpandedHeight, v => UpdateIsland(s => s with { ExpandedHeight = v })));
-        Card("Island_PanelWidth", SliderFor(400, 1000, 4, i.PanelWidth, v => UpdateIsland(s => s with { PanelWidth = v })));
-        Card("Island_PanelHeight", SliderFor(200, 640, 4, i.PanelHeight, v => UpdateIsland(s => s with { PanelHeight = v })));
-        Card("Island_CornerRadius", SliderFor(0, 48, 1, i.CornerRadius, v => UpdateIsland(s => s with { CornerRadius = v })));
-        Card("Island_Margin", SliderFor(0, 64, 1, i.Margin, v => UpdateIsland(s => s with { Margin = v })));
-        Card("Island_Scale", SliderFor(0.75, 1.5, 0.05, i.Scale, v => UpdateIsland(s => s with { Scale = v }), "0.00"));
-        Card("Island_Opacity", SliderFor(0.4, 1, 0.01, i.Opacity, v => UpdateIsland(s => s with { Opacity = v }), "0.00"));
+        Card("Island_Preview", PreviewButtons(), "Island_Preview_Desc");
+        Card("Island_CompactWidth", SliderFor(120, 400, 2, i.CompactWidth, v => UpdateIsland(s => s with { CompactWidth = v }, IslandPresentation.Compact)));
+        Card("Island_CompactHeight", SliderFor(26, 60, 1, i.CompactHeight, v => UpdateIsland(s => s with { CompactHeight = v }, IslandPresentation.Compact)));
+        Card("Island_ExpandedWidth", SliderFor(240, 700, 2, i.ExpandedWidth, v => UpdateIsland(s => s with { ExpandedWidth = v }, IslandPresentation.Expanded)));
+        Card("Island_ExpandedHeight", SliderFor(60, 220, 1, i.ExpandedHeight, v => UpdateIsland(s => s with { ExpandedHeight = v }, IslandPresentation.Expanded)));
+        Card("Island_PanelWidth", SliderFor(400, 1000, 4, i.PanelWidth, v => UpdateIsland(s => s with { PanelWidth = v }, IslandPresentation.Panel)));
+        Card("Island_PanelHeight", SliderFor(200, 640, 4, i.PanelHeight, v => UpdateIsland(s => s with { PanelHeight = v }, IslandPresentation.Panel)));
+        Card("Island_CornerRadius", SliderFor(0, 48, 1, i.CornerRadius, v => UpdateIsland(s => s with { CornerRadius = v }, null)), "Island_CornerRadius_Desc");
+        Card("Island_Margin", margin, "Island_Margin_Desc");
+        Card("Island_Scale", SliderFor(0.75, 1.5, 0.05, i.Scale, v => UpdateIsland(s => s with { Scale = v }, null), "0.00"));
+        Card("Island_Opacity", SliderFor(0.4, 1, 0.01, i.Opacity, v => UpdateIsland(s => s with { Opacity = v }, null), "0.00"), "Island_Opacity_Desc");
 
         var n = Current.Interaction;
         Header("Interaction_Header");
@@ -131,6 +138,30 @@ public sealed class IslandPage : SettingsPageBase
             (string)g.Tag,
             g.Children.OfType<ToggleSwitch>().FirstOrDefault()?.IsOn ?? true));
         UpdateIsland(s => s with { PanelButtons = PanelButtons.Format(buttons) });
+    }
+
+    /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>
+    private static StackPanel PreviewButtons()
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var presentation in new[] { IslandPresentation.Compact, IslandPresentation.Expanded, IslandPresentation.Panel })
+        {
+            var button = new Button { Content = Loc.Get($"Island_Preview_{presentation}") };
+            button.Click += (_, _) => PreviewIsland(presentation, PreviewHold);
+            row.Children.Add(button);
+        }
+
+        return row;
+    }
+
+    /// <summary>
+    /// A size or shape change, shown live in <paramref name="show"/> while the slider moves. Null (shape options that
+    /// apply to every size) keeps whatever is being previewed, e.g. the panel, and otherwise shows the expanded island.
+    /// </summary>
+    private void UpdateIsland(Func<IslandSettings, IslandSettings> change, IslandPresentation? show)
+    {
+        UpdateIsland(change);
+        PreviewIsland(show ?? CurrentPreview);
     }
 
     private void UpdateIsland(Func<IslandSettings, IslandSettings> change) =>

@@ -65,6 +65,20 @@ public abstract class SettingsPageBase : UserControl
 
     protected void RequestReload() => ReloadRequested?.Invoke(this, EventArgs.Empty);
 
+    /// <summary>How long a moved slider keeps the island previewed after its last step.</summary>
+    protected static readonly TimeSpan PreviewLinger = TimeSpan.FromSeconds(2.5);
+
+    /// <summary>How long a preview button keeps it.</summary>
+    protected static readonly TimeSpan PreviewHold = TimeSpan.FromSeconds(6);
+
+    /// <summary>Shows the island in <paramref name="presentation"/> for a moment, so a size or look change is seen live.</summary>
+    protected static void PreviewIsland(Dynotch.Core.Islands.IslandPresentation presentation, TimeSpan? duration = null) =>
+        App.Services.GetRequiredService<Dynotch.Core.Islands.IslandInteractionController>().Preview(presentation, duration ?? PreviewLinger);
+
+    /// <summary>The presentation being previewed now, or Expanded: for options that change every size alike.</summary>
+    protected static Dynotch.Core.Islands.IslandPresentation CurrentPreview =>
+        App.Services.GetRequiredService<Dynotch.Core.Islands.IslandInteractionController>().Previewing ?? Dynotch.Core.Islands.IslandPresentation.Expanded;
+
     protected void Update(Func<AppSettings, AppSettings> change)
     {
         try

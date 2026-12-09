@@ -105,7 +105,11 @@ async function refreshAll() {
 }
 
 api.downloads.onCreated.addListener(item => { report(item); refreshAll(); });
+// Only changes of the download itself: when the browser starts it rechecks old downloads (exists, danger…),
+// which must not look like a download that just finished.
+const RELEVANT = ['state', 'paused', 'bytesReceived', 'totalBytes', 'filename', 'canResume', 'error'];
 api.downloads.onChanged.addListener(async delta => {
+  if (!RELEVANT.some(k => k in delta)) return;
   const [item] = await api.downloads.search({ id: delta.id });
   report(item);
   refreshAll();

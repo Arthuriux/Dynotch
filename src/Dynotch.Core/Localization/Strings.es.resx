@@ -147,6 +147,11 @@
   <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} — {1}×{2} @ {3}%</value></data>
   <data name="Monitor_PrimarySuffix" xml:space="preserve"><value> (principal)</value></data>
   <data name="Island_Size" xml:space="preserve"><value>Tamaño y forma</value></data>
+  <data name="Island_Preview" xml:space="preserve"><value>Vista previa</value></data>
+  <data name="Island_Preview_Desc" xml:space="preserve"><value>Muestra la isla así unos segundos. Al mover un control de tamaño o forma también se muestra mientras lo ajustas.</value></data>
+  <data name="Island_Preview_Compact" xml:space="preserve"><value>Compacta</value></data>
+  <data name="Island_Preview_Expanded" xml:space="preserve"><value>Expandida</value></data>
+  <data name="Island_Preview_Panel" xml:space="preserve"><value>Panel</value></data>
   <data name="Island_CompactWidth" xml:space="preserve"><value>Ancho compacto</value></data>
   <data name="Island_CompactHeight" xml:space="preserve"><value>Alto compacto</value></data>
   <data name="Island_ExpandedWidth" xml:space="preserve"><value>Ancho expandido</value></data>
@@ -155,8 +160,11 @@
   <data name="Island_PanelHeight" xml:space="preserve"><value>Alto del panel</value></data>
   <data name="Island_CornerRadius" xml:space="preserve"><value>Redondeado</value></data>
   <data name="Island_Margin" xml:space="preserve"><value>Margen respecto al borde</value></data>
+  <data name="Island_Margin_Desc" xml:space="preserve"><value>Solo con el estilo Isla (flotante): el Notch va siempre pegado al borde.</value></data>
   <data name="Island_Scale" xml:space="preserve"><value>Escala</value></data>
-  <data name="Island_Opacity" xml:space="preserve"><value>Opacidad</value></data>
+  <data name="Island_Opacity" xml:space="preserve"><value>Opacidad de toda la isla</value></data>
+  <data name="Island_Opacity_Desc" xml:space="preserve"><value>También se atenúan el texto y los iconos. Para que solo el fondo deje ver lo de atrás, usa la transparencia del fondo del tema (Apariencia).</value></data>
+  <data name="Island_CornerRadius_Desc" xml:space="preserve"><value>De la isla expandida y del panel; la isla compacta siempre es una cápsula.</value></data>
   <data name="Interaction_Header" xml:space="preserve"><value>Comportamiento</value></data>
   <data name="Interaction_Mode" xml:space="preserve"><value>Abrir la isla</value></data>
   <data name="Mode_Hover" xml:space="preserve"><value>Al pasar el cursor</value></data>
@@ -429,7 +437,8 @@
   <data name="Theme_EditorHint" xml:space="preserve"><value>Los cambios se ven en la isla al instante; guarda para conservarlos. Los temas incluidos se guardan como copia.</value></data>
   <data name="Theme_Name" xml:space="preserve"><value>Nombre</value></data>
   <data name="Theme_Background" xml:space="preserve"><value>Fondo</value></data>
-  <data name="Theme_Transparency" xml:space="preserve"><value>Opacidad del fondo (transparencia)</value></data>
+  <data name="Theme_Transparency" xml:space="preserve"><value>Transparencia del fondo</value></data>
+  <data name="Theme_Transparency_Desc" xml:space="preserve"><value>Solo el fondo: el texto y los iconos siguen nítidos. Se guarda con el tema; la opacidad de toda la isla está en Isla.</value></data>
   <data name="Theme_Border" xml:space="preserve"><value>Borde</value></data>
   <data name="Theme_BorderThickness" xml:space="preserve"><value>Grosor del borde</value></data>
   <data name="Theme_Accent" xml:space="preserve"><value>Color de acento</value></data>
@@ -440,9 +449,6 @@
   <data name="Theme_Bounce" xml:space="preserve"><value>Rebote de la animación</value></data>
   <data name="Theme_Bounce_Desc" xml:space="preserve"><value>Valores más bajos rebotan más.</value></data>
   <data name="Theme_Font" xml:space="preserve"><value>Tipografía</value></data>
-  <data name="Theme_Radius" xml:space="preserve"><value>Redondeado</value></data>
-  <data name="Theme_Blur" xml:space="preserve"><value>Desenfoque</value></data>
-  <data name="Theme_Blur_Desc" xml:space="preserve"><value>No disponible: Windows aplica el desenfoque acrílico a toda una ventana rectangular, no a la forma redondeada y animada de la isla.</value></data>
   <data name="Theme_Save" xml:space="preserve"><value>Guardar tema</value></data>
   <data name="Theme_Discard" xml:space="preserve"><value>Descartar cambios</value></data>
   <data name="Theme_Export" xml:space="preserve"><value>Exportar…</value></data>

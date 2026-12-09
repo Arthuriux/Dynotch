@@ -40,18 +40,16 @@ public sealed class AppearancePage : SettingsPageBase
         Card("Theme_Name", name);
 
         Card("Theme_Background", ColorButton(_draft.Background, alpha: false, c => Edit(t => t with { Background = c })));
-        Card("Theme_Transparency", SliderFor(0.4, 1, 0.01, _draft.BackgroundOpacity, v => Edit(t => t with { BackgroundOpacity = v }), "0.00"));
+        Card("Theme_Transparency", SliderFor(0.4, 1, 0.01, _draft.BackgroundOpacity, v => EditLive(t => t with { BackgroundOpacity = v }), "0.00"), "Theme_Transparency_Desc");
         Card("Theme_Border", ColorButton(_draft.Border, alpha: true, c => Edit(t => t with { Border = c })));
-        Card("Theme_BorderThickness", SliderFor(0, 4, 0.5, _draft.BorderThickness, v => Edit(t => t with { BorderThickness = v }), "0.0"));
+        Card("Theme_BorderThickness", SliderFor(0, 4, 0.5, _draft.BorderThickness, v => EditLive(t => t with { BorderThickness = v }), "0.0"));
         Card("Theme_Accent", ColorButton(_draft.Accent, alpha: false, c => Edit(t => t with { Accent = c })));
         Card("Theme_Text", ColorButton(_draft.Text, alpha: true, c => Edit(t => t with { Text = c })));
         Card("Theme_Shadow", ColorButton(_draft.ShadowColor, alpha: false, c => Edit(t => t with { ShadowColor = c })));
-        Card("Theme_ShadowIntensity", SliderFor(0, 1, 0.05, _draft.ShadowIntensity, v => Edit(t => t with { ShadowIntensity = v }), "0.00"));
-        Card("Theme_ShadowSize", SliderFor(0, 12, 1, _draft.ShadowSize, v => Edit(t => t with { ShadowSize = v })));
-        Card("Theme_Bounce", SliderFor(0.5, 1, 0.02, _draft.Bounce, v => Edit(t => t with { Bounce = v }), "0.00"), "Theme_Bounce_Desc");
+        Card("Theme_ShadowIntensity", SliderFor(0, 1, 0.05, _draft.ShadowIntensity, v => EditLive(t => t with { ShadowIntensity = v }), "0.00"));
+        Card("Theme_ShadowSize", SliderFor(0, 12, 1, _draft.ShadowSize, v => EditLive(t => t with { ShadowSize = v })));
+        Card("Theme_Bounce", SliderFor(0.5, 1, 0.02, _draft.Bounce, v => EditLive(t => t with { Bounce = v }), "0.00"), "Theme_Bounce_Desc");
         Card("Theme_Font", Combo(IslandTheme.Fonts.Select(f => (f, f)), _draft.FontFamily, f => Edit(t => t with { FontFamily = f })));
-        Card("Theme_Radius", SliderFor(0, 48, 1, Current.Island.CornerRadius, v => Update(s => s with { Island = s.Island with { CornerRadius = v } })));
-        Card("Theme_Blur", null, "Theme_Blur_Desc");
 
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 12, 0, 0) };
         var save = ActionButton("Theme_Save", () => _ = SaveAsync());
@@ -207,6 +205,13 @@ public sealed class AppearancePage : SettingsPageBase
         _draft = change(_draft).Normalize();
         _themes.Preview(_draft); // live on the island
         UpdatePreview();
+    }
+
+    /// <summary>A slider edit: also opens the island for a moment so the change is seen on it, not only in the sample.</summary>
+    private void EditLive(Func<IslandTheme, IslandTheme> change)
+    {
+        Edit(change);
+        PreviewIsland(CurrentPreview);
     }
 
     private void UpdatePreview()

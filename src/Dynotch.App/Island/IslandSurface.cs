@@ -29,6 +29,7 @@ internal sealed class IslandSurface
     private readonly CompositionSpriteShape _strokeShape;
     private readonly List<CompositionSpriteShape> _rings = [];
     private float _bounce = 0.74f;
+    private static readonly TimeSpan SnapTime = TimeSpan.FromMilliseconds(1);
     private readonly CompositionColorBrush _stroke;
 
     public IslandSurface(UIElement surfaceHost, UIElement contentHost)
@@ -146,12 +147,21 @@ internal sealed class IslandSurface
 
         if (!animate)
         {
-            _props.StopAnimation("Size");
-            _props.StopAnimation("Radius");
-            _props.InsertVector2("Size", targetSize);
-            _props.InsertScalar("Radius", targetRadius);
-            _root.StopAnimation("Opacity");
-            _root.Opacity = targetOpacity;
+            // A 1 ms animation instead of StopAnimation + Insert: stopping a spring that had just started and writing the
+            // value in the same frame could leave the stopped animation's value (seen as a square island after a
+            // settings slider moved right as the island morphed from the panel).
+            var snapSize = _compositor.CreateVector2KeyFrameAnimation();
+            snapSize.InsertKeyFrame(1f, targetSize);
+            snapSize.Duration = SnapTime;
+            _props.StartAnimation("Size", snapSize);
+            var snapRadius = _compositor.CreateScalarKeyFrameAnimation();
+            snapRadius.InsertKeyFrame(1f, targetRadius);
+            snapRadius.Duration = SnapTime;
+            _props.StartAnimation("Radius", snapRadius);
+            var snapOpacity = _compositor.CreateScalarKeyFrameAnimation();
+            snapOpacity.InsertKeyFrame(1f, targetOpacity);
+            snapOpacity.Duration = SnapTime;
+            _root.StartAnimation("Opacity", snapOpacity);
             return;
         }
 

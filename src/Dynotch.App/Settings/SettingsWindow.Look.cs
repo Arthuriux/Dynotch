@@ -143,6 +143,13 @@ public sealed partial class SettingsWindow
     /// </summary>
     private void ApplyLook()
     {
+        // Most Appearance options are the island's (shadow, bounce, border, opacity…): while one of their sliders moves
+        // the window's own look does not change, and fading on every step blanked the page until the slider was let go.
+        if (_look is not null && LookKey() == _lookKey)
+        {
+            return;
+        }
+
         var reduceMotion = App.Services.GetRequiredService<SettingsService>().Current.Animation.ReduceMotion || SystemAccessibility.AnimationsOff;
         if (_look is null || IsHidden || reduceMotion || Nav.Content is not UIElement page)
         {
@@ -173,14 +180,22 @@ public sealed partial class SettingsWindow
         }
     }
 
-    private void ApplyLookNow()
+    /// <summary>Everything the window's look depends on; equal keys look the same.</summary>
+    private static string LookKey() => Resolve().Key;
+
+    private static (SettingsWindowLook Look, IslandTheme Theme, bool HighContrast, bool Island, ThemeColor? Accent, string Key) Resolve()
     {
         var look = App.Services.GetRequiredService<SettingsService>().Current.Appearance.SettingsWindow;
         var theme = App.Services.GetRequiredService<ThemeService>().Effective;
         var highContrast = SystemAccessibility.HighContrast; // the system colors win (spec §47)
         var island = look.Style == SettingsWindowStyle.Island && !highContrast;
         var accent = (island || look.IslandAccent) && !highContrast ? theme.AccentColor : (ThemeColor?)null;
-        var key = $"{look}|{highContrast}|{(island ? theme.Background : null)}|{accent}";
+        return (look, theme, highContrast, island, accent, $"{look}|{highContrast}|{(island ? theme.Background : null)}|{accent}");
+    }
+
+    private void ApplyLookNow()
+    {
+        var (look, theme, highContrast, island, accent, key) = Resolve();
         if (key == _lookKey)
         {
             return;
@@ -257,12 +272,13 @@ public sealed partial class SettingsWindow
         switch (kind)
         {
             case SettingsWindowBackdrop.Mica or SettingsWindowBackdrop.MicaAlt when MicaController.IsSupported():
-                return new MicaBackdrop { Kind = kind == SettingsWindowBackdrop.MicaAlt ? MicaKind.BaseAlt : MicaKind.Base };
+                var mica = kind == SettingsWindowBackdrop.MicaAlt ? MicaKind.BaseAlt : MicaKind.Base;
+                return new AlwaysActiveBackdrop(() => new MicaController { Kind = mica });
             case SettingsWindowBackdrop.Solid:
                 return null;
             default:
                 // Acrylic, or Mica on Windows 10.
-                return DesktopAcrylicController.IsSupported() ? new DesktopAcrylicBackdrop() : null;
+                return DesktopAcrylicController.IsSupported() ? new AlwaysActiveBackdrop(() => new DesktopAcrylicController()) : null;
         }
     }
 
@@ -330,5 +346,59 @@ public sealed partial class SettingsWindow
         bar.ButtonHoverBackgroundColor = dark ? Color.FromArgb(24, 255, 255, 255) : Color.FromArgb(24, 0, 0, 0);
         bar.ButtonPressedBackgroundColor = dark ? Color.FromArgb(40, 255, 255, 255) : Color.FromArgb(40, 0, 0, 0);
         bar.ButtonInactiveForegroundColor = dark ? Color.FromArgb(140, 255, 255, 255) : Color.FromArgb(140, 0, 0, 0);
+    }
+}
+
+/// <summary>
+/// A Windows 11 material that keeps its look when the window loses focus. The built-in MicaBackdrop and
+/// DesktopAcrylicBackdrop switch to their "inactive" fallback then (acrylic turned into a plain color, Mica Alt into
+/// Mica), which looked like the chosen background was lost.
+/// </summary>
+internal sealed partial class AlwaysActiveBackdrop(Func<ISystemBackdropControllerWithTargets> create) : SystemBackdrop
+{
+    private ISystemBackdropControllerWithTargets? _controller;
+    private SystemBackdropConfiguration? _configuration;
+
+    protected override void OnTargetConnected(Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop connectedTarget, XamlRoot xamlRoot)
+    {
+        base.OnTargetConnected(connectedTarget, xamlRoot);
+        _configuration = new SystemBackdropConfiguration { IsInputActive = true };
+        Follow(GetDefaultSystemBackdropConfiguration(connectedTarget, xamlRoot));
+        _controller = create();
+        _controller.AddSystemBackdropTarget(connectedTarget);
+        _controller.SetSystemBackdropConfiguration(_configuration);
+    }
+
+    protected override void OnTargetDisconnected(Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop disconnectedTarget)
+    {
+        base.OnTargetDisconnected(disconnectedTarget);
+        if (_controller is not null)
+        {
+            _controller.RemoveSystemBackdropTarget(disconnectedTarget);
+            (_controller as IDisposable)?.Dispose();
+            _controller = null;
+        }
+
+        _configuration = null;
+    }
+
+    /// <summary>Light/dark and high contrast follow the window as usual; only "is active" stays on.</summary>
+    protected override void OnDefaultSystemBackdropConfigurationChanged(Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
+    {
+        base.OnDefaultSystemBackdropConfigurationChanged(target, xamlRoot);
+        Follow(GetDefaultSystemBackdropConfiguration(target, xamlRoot));
+    }
+
+    private void Follow(SystemBackdropConfiguration defaults)
+    {
+        if (_configuration is null)
+        {
+            return;
+        }
+
+        _configuration.Theme = defaults.Theme;
+        _configuration.IsHighContrast = defaults.IsHighContrast;
+        _configuration.HighContrastBackgroundColor = defaults.HighContrastBackgroundColor;
+        _configuration.IsInputActive = true;
     }
 }

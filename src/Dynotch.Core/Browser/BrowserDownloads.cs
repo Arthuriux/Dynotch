@@ -266,16 +266,26 @@ public sealed class BrowserDownloadsModule : IIslandModule
             return; // hello/ping or invalid: ignored
         }
 
+        bool announce;
         lock (_gate)
         {
+            // "Completed" is news only for a download seen in progress in this run. When a browser starts it rechecks
+            // its old downloads (does the file still exist?) and the extension reports each one again as complete.
+            var previous = _downloads.GetValueOrDefault(download.Key);
+            announce = download.State != DownloadState.Completed || previous is { State: not DownloadState.Completed };
             if (download.State == DownloadState.Interrupted)
             {
                 _downloads.Remove(download.Key);
             }
-            else
+            else if (download.State != DownloadState.Completed || previous is not null)
             {
                 _downloads[download.Key] = download;
             }
+        }
+
+        if (!announce)
+        {
+            return;
         }
 
         Publish(download);

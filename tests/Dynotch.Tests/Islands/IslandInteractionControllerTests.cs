@@ -35,6 +35,36 @@ public class IslandInteractionControllerTests
     }
 
     [Fact]
+    public void Preview_shows_a_presentation_while_settings_change_then_returns()
+    {
+        var (c, t) = Create(InteractionMode.Smart); // nothing to show: hidden
+        Assert.Equal(IslandPresentation.Hidden, c.Presentation);
+
+        c.Preview(IslandPresentation.Expanded, TimeSpan.FromSeconds(2));
+        Assert.Equal(IslandPresentation.Expanded, c.Presentation);
+        t.Advance(TimeSpan.FromSeconds(1.5));
+        c.Preview(IslandPresentation.Expanded, TimeSpan.FromSeconds(2)); // the slider moved again: time restarts
+        t.Advance(TimeSpan.FromSeconds(1.5));
+        Assert.Equal(IslandPresentation.Expanded, c.Presentation);
+
+        c.Preview(IslandPresentation.Panel, TimeSpan.FromSeconds(2));
+        Assert.Equal(IslandPresentation.Panel, c.Presentation);
+        t.Advance(TimeSpan.FromSeconds(2.1));
+        Assert.Equal(IslandPresentation.Hidden, c.Presentation);
+        Assert.Null(c.Previewing);
+
+        // Paused still previews; the user's "hide" wins; Escape ends it.
+        c.SetPaused(true);
+        c.Preview(IslandPresentation.Compact, TimeSpan.FromSeconds(2));
+        Assert.Equal(IslandPresentation.Compact, c.Presentation);
+        c.Collapse();
+        Assert.Equal(IslandPresentation.Hidden, c.Presentation);
+        c.SetUserHidden(true);
+        c.Preview(IslandPresentation.Expanded, TimeSpan.FromSeconds(2));
+        Assert.Equal(IslandPresentation.Hidden, c.Presentation);
+    }
+
+    [Fact]
     public void Reentering_during_dwell_keeps_it_open()
     {
         var (c, t) = Create(InteractionMode.Hover);

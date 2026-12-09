@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.23.4] — 2026-12-08 · Vista previa de la isla
+
+### Añadido
+- Vista previa de la isla en Configuración → Isla: los botones Compacta, Expandida y Panel la muestran así unos
+  segundos. Al mover un control de tamaño o forma (anchos y altos, redondeado, margen, escala, opacidad) la isla se
+  abre en esa forma y se ve cambiar mientras lo ajustas. Redondeado, margen, escala, opacidad y los controles de
+  Apariencia (transparencia, borde, sombra, rebote) mantienen la vista previa abierta (por ejemplo, el panel) o, si no
+  hay ninguna, la abren expandida.
+
+### Cambiado
+- El redondeado está solo en Configuración → Isla (antes aparecía también en Apariencia y era el mismo ajuste). Se
+  quitó de Apariencia la tarjeta "Desenfoque", que no era un ajuste.
+- "Opacidad" en Isla pasa a llamarse "Opacidad de toda la isla" (atenúa también texto e iconos) y en Apariencia
+  "Transparencia del fondo" (solo el fondo, guardada con el tema), cada una con su explicación.
+
+### Corregido
+- Al encender el equipo y abrir el navegador aparecía "Descarga completada" por descargas antiguas: el navegador las
+  revisa al arrancar y la extensión las volvía a enviar. Ahora solo se avisa de una descarga que se vio en curso en
+  esta sesión. Extensión 1.3.1: ya no reenvía esas revisiones.
+- Mover un control deslizante de Apariencia (sombra, rebote, borde, opacidad) dejaba la ventana de configuración en
+  blanco hasta soltarlo. La página solo se funde cuando cambia el aspecto de la propia ventana.
+- "Margen respecto al borde" no hacía nada con el estilo Notch, sin decir por qué: ahora está desactivado en ese
+  estilo y explica que solo se aplica a la isla flotante.
+- La isla podía quedarse con las esquinas cuadradas si un ajuste cambiaba justo mientras pasaba de panel a
+  expandida.
+- La ventana de configuración con fondo acrílico o Mica Alt ya no cambia a color sólido o a Mica al perder el foco.
+
 ## [0.23.3] — 2026-12-08 · Corrección
 
 ### Corregido

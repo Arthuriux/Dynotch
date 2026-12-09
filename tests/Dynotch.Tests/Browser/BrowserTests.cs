@@ -169,6 +169,28 @@ public class BrowserDownloadsModuleTests
     }
 
     [Fact]
+    public async Task Old_completed_downloads_reported_at_browser_start_are_not_announced()
+    {
+        var (module, channel, states, _) = Rig();
+        await module.StartAsync(default);
+        channel.Receive("c1", """{"type":"hello","browser":"Brave"}""");
+
+        // The browser rechecks yesterday's downloads when it starts: each arrives as "complete".
+        channel.Receive("c1", Msg(1, "complete", received: 1000));
+        channel.Receive("c1", Msg(2, "complete", received: 1000));
+        Assert.Empty(states.Active);
+        Assert.Empty(module.Downloads);
+
+        // A download that finishes in this run is still announced, once.
+        channel.Receive("c1", Msg(3, "in_progress"));
+        channel.Receive("c1", Msg(3, "complete", received: 1000));
+        Assert.Equal(BrowserDownloadsModule.ActivityPrefix + "c1:3", states.Current!.Id);
+        states.Dismiss(BrowserDownloadsModule.ActivityPrefix + "c1:3");
+        channel.Receive("c1", Msg(3, "complete", received: 1000));
+        Assert.DoesNotContain(states.Active, a => a.Id == BrowserDownloadsModule.ActivityPrefix + "c1:3");
+    }
+
+    [Fact]
     public async Task Connected_browsers_follow_hello_and_disconnect()
     {
         var (module, channel, _, _) = Rig();

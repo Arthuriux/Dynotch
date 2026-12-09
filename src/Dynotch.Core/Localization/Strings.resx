@@ -147,6 +147,11 @@
   <data name="Monitor_Item" xml:space="preserve"><value>Monitor {0} — {1}×{2} @ {3}%</value></data>
   <data name="Monitor_PrimarySuffix" xml:space="preserve"><value> (primary)</value></data>
   <data name="Island_Size" xml:space="preserve"><value>Size and shape</value></data>
+  <data name="Island_Preview" xml:space="preserve"><value>Preview</value></data>
+  <data name="Island_Preview_Desc" xml:space="preserve"><value>Shows the island this way for a few seconds. Moving a size or shape slider also shows it while you adjust it.</value></data>
+  <data name="Island_Preview_Compact" xml:space="preserve"><value>Compact</value></data>
+  <data name="Island_Preview_Expanded" xml:space="preserve"><value>Expanded</value></data>
+  <data name="Island_Preview_Panel" xml:space="preserve"><value>Panel</value></data>
   <data name="Island_CompactWidth" xml:space="preserve"><value>Compact width</value></data>
   <data name="Island_CompactHeight" xml:space="preserve"><value>Compact height</value></data>
   <data name="Island_ExpandedWidth" xml:space="preserve"><value>Expanded width</value></data>
@@ -155,8 +160,11 @@
   <data name="Island_PanelHeight" xml:space="preserve"><value>Panel height</value></data>
   <data name="Island_CornerRadius" xml:space="preserve"><value>Corner radius</value></data>
   <data name="Island_Margin" xml:space="preserve"><value>Margin from edge</value></data>
+  <data name="Island_Margin_Desc" xml:space="preserve"><value>Only with the floating Island style: the notch stays fused to the edge.</value></data>
   <data name="Island_Scale" xml:space="preserve"><value>Scale</value></data>
-  <data name="Island_Opacity" xml:space="preserve"><value>Opacity</value></data>
+  <data name="Island_Opacity" xml:space="preserve"><value>Opacity of the whole island</value></data>
+  <data name="Island_Opacity_Desc" xml:space="preserve"><value>Text and icons fade too. To make only the background see-through, use the theme's background transparency (Appearance).</value></data>
+  <data name="Island_CornerRadius_Desc" xml:space="preserve"><value>Of the expanded island and the panel; the compact island is always a capsule.</value></data>
   <data name="Interaction_Header" xml:space="preserve"><value>Behavior</value></data>
   <data name="Interaction_Mode" xml:space="preserve"><value>Open the island</value></data>
   <data name="Mode_Hover" xml:space="preserve"><value>On hover</value></data>
@@ -429,7 +437,8 @@
   <data name="Theme_EditorHint" xml:space="preserve"><value>Changes show on the island right away; save to keep them. Built-in themes are saved as a copy.</value></data>
   <data name="Theme_Name" xml:space="preserve"><value>Name</value></data>
   <data name="Theme_Background" xml:space="preserve"><value>Background</value></data>
-  <data name="Theme_Transparency" xml:space="preserve"><value>Background opacity</value></data>
+  <data name="Theme_Transparency" xml:space="preserve"><value>Background transparency</value></data>
+  <data name="Theme_Transparency_Desc" xml:space="preserve"><value>Only the background: text and icons stay solid. Saved with the theme; the opacity of the whole island is in Island.</value></data>
   <data name="Theme_Border" xml:space="preserve"><value>Border</value></data>
   <data name="Theme_BorderThickness" xml:space="preserve"><value>Border thickness</value></data>
   <data name="Theme_Accent" xml:space="preserve"><value>Accent color</value></data>
@@ -440,9 +449,6 @@
   <data name="Theme_Bounce" xml:space="preserve"><value>Animation bounce</value></data>
   <data name="Theme_Bounce_Desc" xml:space="preserve"><value>Lower values bounce more.</value></data>
   <data name="Theme_Font" xml:space="preserve"><value>Typography</value></data>
-  <data name="Theme_Radius" xml:space="preserve"><value>Corner radius</value></data>
-  <data name="Theme_Blur" xml:space="preserve"><value>Blur</value></data>
-  <data name="Theme_Blur_Desc" xml:space="preserve"><value>Not available: Windows applies acrylic blur to a whole rectangular window, not to the island's rounded, animated shape.</value></data>
   <data name="Theme_Save" xml:space="preserve"><value>Save theme</value></data>
   <data name="Theme_Discard" xml:space="preserve"><value>Discard changes</value></data>
   <data name="Theme_Export" xml:space="preserve"><value>Export…</value></data>

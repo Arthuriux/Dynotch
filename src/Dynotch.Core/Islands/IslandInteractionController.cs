@@ -25,10 +25,12 @@ public sealed class IslandInteractionController : IDisposable
     private bool _paused;
     private bool _userHidden;
     private bool _held;
+    private IslandPresentation? _preview;
 
     private ITimer? _hoverTimer;
     private ITimer? _collapseTimer;
     private ITimer? _peekTimer;
+    private ITimer? _previewTimer;
 
     private IslandPresentation _presentation;
 
@@ -189,6 +191,8 @@ public sealed class IslandInteractionController : IDisposable
         _panel = false;
         _peeking = false;
         CancelTimer(ref _peekTimer);
+        _preview = null;
+        CancelTimer(ref _previewTimer);
     });
 
     /// <summary>Opens the panel programmatically (hotkey, tray).</summary>
@@ -202,6 +206,30 @@ public sealed class IslandInteractionController : IDisposable
             StartTimer(ref _collapseTimer, _options.Dwell + TimeSpan.FromSeconds(4), CollapseNow);
         }
     });
+
+    /// <summary>
+    /// Shows <paramref name="presentation"/> for <paramref name="duration"/> so a settings change can be seen while it
+    /// is made (Configuración → Isla). Every call restarts the time; Hidden ends the preview. It shows even while paused
+    /// or in Smart mode with nothing to show, but not while the user has hidden the island.
+    /// </summary>
+    public void Preview(IslandPresentation presentation, TimeSpan duration) => Mutate(() =>
+    {
+        if (presentation == IslandPresentation.Hidden)
+        {
+            _preview = null;
+            CancelTimer(ref _previewTimer);
+            return;
+        }
+
+        _preview = presentation;
+        StartTimer(ref _previewTimer, duration, () => _preview = null);
+    });
+
+    /// <summary>The presentation being previewed, if any.</summary>
+    public IslandPresentation? Previewing
+    {
+        get { lock (_gate) { return _preview; } }
+    }
 
     /// <summary>Informs the controller about the state machine's current activity.</summary>
     /// <param name="current">The current activity (null when idle).</param>
@@ -270,6 +298,11 @@ public sealed class IslandInteractionController : IDisposable
             return IslandPresentation.Hidden;
         }
 
+        if (_preview is { } preview)
+        {
+            return preview;
+        }
+
         if (_panel)
         {
             return IslandPresentation.Panel;
@@ -317,7 +350,8 @@ public sealed class IslandInteractionController : IDisposable
             Mutate(() =>
             {
                 // Ignore if this timer was cancelled/replaced after it was scheduled.
-                if (!ReferenceEquals(_hoverTimer, created) && !ReferenceEquals(_collapseTimer, created) && !ReferenceEquals(_peekTimer, created))
+                if (!ReferenceEquals(_hoverTimer, created) && !ReferenceEquals(_collapseTimer, created) && !ReferenceEquals(_peekTimer, created)
+                    && !ReferenceEquals(_previewTimer, created))
                 {
                     return;
                 }
@@ -341,6 +375,7 @@ public sealed class IslandInteractionController : IDisposable
             CancelTimer(ref _hoverTimer);
             CancelTimer(ref _collapseTimer);
             CancelTimer(ref _peekTimer);
+            CancelTimer(ref _previewTimer);
         }
     }
 }
