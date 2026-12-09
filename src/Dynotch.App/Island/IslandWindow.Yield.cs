@@ -161,6 +161,14 @@ public sealed partial class IslandWindow
         UpdateOverMaximized();
     }
 
+    /// <summary>The chosen line color, or the theme accent.</summary>
+    private Dynotch.Core.Themes.ThemeColor LineColor()
+    {
+        var accent = _themes.Effective.AccentColor;
+        var chosen = _settings.Current.Island.LineColor;
+        return string.IsNullOrWhiteSpace(chosen) ? accent : Dynotch.Core.Themes.ThemeColor.Parse(chosen, accent);
+    }
+
     /// <summary>The line: half the compact width, a few pixels high.</summary>
     private DipSize LineSize()
     {

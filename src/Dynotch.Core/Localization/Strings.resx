@@ -168,6 +168,9 @@
   <data name="Interaction_Header" xml:space="preserve"><value>Behavior</value></data>
   <data name="Island_YieldToMaximized" xml:space="preserve"><value>Step aside over maximized windows</value></data>
   <data name="Island_YieldToMaximized_Desc" xml:space="preserve"><value>Over a maximized or full-screen window of the apps below (e.g. a browser with many tabs) the resting island becomes a thin line in its accent color, so what is under it can be clicked. Rest the pointer on the line (it grows) to bring it back; notifications and other activities still show.</value></data>
+  <data name="Island_LineColor" xml:space="preserve"><value>Color of the thin line</value></data>
+  <data name="Island_LineColor_Desc" xml:space="preserve"><value>The theme accent by default, so it changes with the theme.</value></data>
+  <data name="Island_LineColor_Accent" xml:space="preserve"><value>Use the theme accent</value></data>
   <data name="Island_YieldApps" xml:space="preserve"><value>Step aside over</value></data>
   <data name="Island_YieldApps_Desc" xml:space="preserve"><value>Which apps, when their window is maximized or full screen. Some full-screen apps do not get in the way: leave them out.</value></data>
   <data name="YieldApps_Listed" xml:space="preserve"><value>Only the apps in the list</value></data>

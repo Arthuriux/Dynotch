@@ -168,6 +168,9 @@
   <data name="Interaction_Header" xml:space="preserve"><value>Comportamiento</value></data>
   <data name="Island_YieldToMaximized" xml:space="preserve"><value>Apartarse sobre ventanas maximizadas</value></data>
   <data name="Island_YieldToMaximized_Desc" xml:space="preserve"><value>Sobre una ventana maximizada o a pantalla completa de las apps de abajo (por ejemplo, un navegador con muchas pestañas), la isla en reposo se vuelve una línea fina de su color de acento y puedes hacer clic en lo que hay debajo. Deja el cursor un momento sobre la línea (se agranda) para recuperarla; las notificaciones y demás actividades se siguen mostrando.</value></data>
+  <data name="Island_LineColor" xml:space="preserve"><value>Color de la línea fina</value></data>
+  <data name="Island_LineColor_Desc" xml:space="preserve"><value>Por defecto, el acento del tema, así que cambia con el tema.</value></data>
+  <data name="Island_LineColor_Accent" xml:space="preserve"><value>Usar el acento del tema</value></data>
   <data name="Island_YieldApps" xml:space="preserve"><value>Apartarse sobre</value></data>
   <data name="Island_YieldApps_Desc" xml:space="preserve"><value>Qué apps, cuando su ventana está maximizada o en pantalla completa. Hay apps a pantalla completa a las que la isla no estorba: déjalas fuera.</value></data>
   <data name="YieldApps_Listed" xml:space="preserve"><value>Solo las apps de la lista</value></data>

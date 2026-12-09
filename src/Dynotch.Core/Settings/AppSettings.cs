@@ -445,6 +445,9 @@ public sealed record IslandSettings
     /// <summary>Process names for <see cref="YieldApps"/>, separated by ';' (see <see cref="Islands.YieldRules"/>).</summary>
     public string YieldAppList { get; init; } = Islands.YieldRules.DefaultList;
 
+    /// <summary>Color of the thin line ("#RRGGBB"); empty uses the theme accent.</summary>
+    public string LineColor { get; init; } = string.Empty;
+
     /// <summary>While Alt is held over the island, clicks go to the window under it (the island steps aside).</summary>
     public bool AltClickThrough { get; init; } = true;
 }

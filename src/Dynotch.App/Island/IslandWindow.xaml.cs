@@ -379,7 +379,7 @@ public sealed partial class IslandWindow : Window
 
         // The line takes the theme accent: thin as it is, it must still say "the island is here".
         var lineShown = LineMode && presentation is IslandPresentation.Compact;
-        _surface.SetLine(lineShown ? _themes.Effective.AccentColor : null);
+        _surface.SetLine(lineShown ? LineColor() : null);
         _surface.TransitionTo(size, radius, presentation != IslandPresentation.Hidden,
             animate && !settings.Animation.ReduceMotion && !Platform.SystemAccessibility.AnimationsOff, speed);
 

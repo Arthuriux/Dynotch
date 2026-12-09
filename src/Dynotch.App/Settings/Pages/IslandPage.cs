@@ -69,6 +69,7 @@ public sealed class IslandPage : SettingsPageBase
             v => Update(s => s with { Interaction = s.Interaction with { DwellMs = (int)v } })));
 
         Card("Island_YieldToMaximized", Toggle(i.YieldToMaximized, v => UpdateIsland(s => s with { YieldToMaximized = v })), "Island_YieldToMaximized_Desc");
+        BuildLineColor(i);
         BuildYieldApps(i);
         Card("Island_AltClickThrough", Toggle(i.AltClickThrough, v => UpdateIsland(s => s with { AltClickThrough = v })), "Island_AltClickThrough_Desc");
 
@@ -154,24 +155,20 @@ public sealed class IslandPage : SettingsPageBase
         Card("Island_YieldApps", Combo(Enum.GetValues<YieldApps>().Select(m => (m, Loc.Get($"YieldApps_{m}"))), i.YieldApps,
             v => UpdateIsland(s => s with { YieldApps = v })), "Island_YieldApps_Desc");
 
-        var picker = new ComboBox { Width = 240, PlaceholderText = Loc.Get("Island_YieldApps_Pick") };
+        var picker = new ComboBox { Width = 280, PlaceholderText = Loc.Get("Island_YieldApps_Pick") };
         picker.DropDownOpened += (_, _) =>
         {
-            // The apps with a window open right now (what the user can see), by process name.
-            var listed = YieldRules.Parse(Current.Island.YieldAppList);
-            picker.ItemsSource = System.Diagnostics.Process.GetProcesses()
-                .Where(p => { try { return p.MainWindowHandle != 0; } catch (InvalidOperationException) { return false; } })
-                .Select(p => YieldRules.Normalize(p.ProcessName))
-                .Where(n => n.Length > 0 && !listed.Contains(n, StringComparer.OrdinalIgnoreCase) && n != "dynotch")
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
-                .ToList();
+            picker.Items.Clear();
+            foreach (var app in OpenApps(YieldRules.Parse(Current.Island.YieldAppList)))
+            {
+                picker.Items.Add(new ComboBoxItem { Content = AppRow(app), Tag = app });
+            }
         };
         picker.SelectionChanged += (_, _) =>
         {
-            if (picker.SelectedItem is string app)
+            if (picker.SelectedItem is ComboBoxItem { Tag: YieldApp app })
             {
-                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Parse(s.YieldAppList).Append(app)) });
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Entries(s.YieldAppList).Append(app)) });
                 picker.SelectedItem = null;
                 FillYieldList();
             }
@@ -181,22 +178,105 @@ public sealed class IslandPage : SettingsPageBase
         FillYieldList();
     }
 
+    /// <summary>The apps with a window open right now (what the user can see), with their exe when it can be read.</summary>
+    private static List<YieldApp> OpenApps(IReadOnlyList<string> listed)
+    {
+        var apps = new Dictionary<string, YieldApp>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    var name = YieldRules.Normalize(p.ProcessName);
+                    if (p.MainWindowHandle == 0 || name.Length == 0 || name == "dynotch" || listed.Contains(name, StringComparer.OrdinalIgnoreCase) || apps.ContainsKey(name))
+                    {
+                        continue;
+                    }
+
+                    string? path = null;
+                    try
+                    {
+                        path = p.MainModule?.FileName; // not readable for elevated or protected processes
+                    }
+                    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+                    {
+                    }
+
+                    apps[name] = new YieldApp(name, path);
+                }
+                catch (InvalidOperationException)
+                {
+                    // exited meanwhile
+                }
+            }
+        }
+
+        return apps.Values.OrderBy(DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>The app's own name ("Google Chrome") from its exe, or the process name with a capital ("Chrome").</summary>
+    private static string DisplayName(YieldApp app)
+    {
+        try
+        {
+            if (app.Path is { } path && File.Exists(path)
+                && System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription is { Length: > 0 } description)
+            {
+                return description.Trim();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+
+        return YieldRules.DisplayName(app.Name);
+    }
+
+    /// <summary>Icon + name, for the picker and the list.</summary>
+    private static StackPanel AppRow(YieldApp app)
+    {
+        var icon = new Image { Width = 20, Height = 20 };
+        var fallback = new FontIcon { Glyph = "\uECAA", FontSize = 16 };
+        var iconHost = new Grid { Width = 20, Height = 20, Children = { fallback, icon } };
+        LoadIcon(app.Path, icon, fallback);
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            Children = { iconHost, new TextBlock { Text = DisplayName(app), VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center } },
+        };
+    }
+
+    private static void LoadIcon(string? path, Image target, FontIcon fallback)
+    {
+        if (path is null || !File.Exists(path) || ShellIcons.FromFile(path) is not { } icon)
+        {
+            return; // keeps the generic app glyph (e.g. apps whose exe cannot be read)
+        }
+
+        target.Source = icon;
+        fallback.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+    }
+
     private void FillYieldList()
     {
         _yieldList.Children.Clear();
-        foreach (var app in YieldRules.Parse(Current.Island.YieldAppList))
+        foreach (var app in YieldRules.Entries(Current.Island.YieldAppList))
         {
-            var remove = new Button { Content = new FontIcon { Glyph = "", FontSize = 12 }, Padding = new Microsoft.UI.Xaml.Thickness(8, 4, 8, 4) };
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, Loc.Format("Island_YieldApps_Remove", app));
+            var remove = new Button { Content = new FontIcon { Glyph = "\uE711", FontSize = 12 }, Padding = new Microsoft.UI.Xaml.Thickness(8, 4, 8, 4) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, Loc.Format("Island_YieldApps_Remove", DisplayName(app)));
             remove.Click += (_, _) =>
             {
-                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Parse(s.YieldAppList).Where(a => !a.Equals(app, StringComparison.OrdinalIgnoreCase))) });
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Entries(s.YieldAppList).Where(a => !a.Name.Equals(app.Name, StringComparison.OrdinalIgnoreCase))) });
                 FillYieldList();
             };
             var row = new Grid { ColumnSpacing = 12, Padding = new Microsoft.UI.Xaml.Thickness(16, 4, 12, 4) };
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = new Microsoft.UI.Xaml.GridLength(1, Microsoft.UI.Xaml.GridUnitType.Star) });
             row.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
-            row.Children.Add(new TextBlock { Text = app, VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center });
+            var label = AppRow(app);
+            label.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
+            row.Children.Add(label);
             Grid.SetColumn(remove, 1);
             row.Children.Add(remove);
             _yieldList.Children.Add(new Border
@@ -209,6 +289,33 @@ public sealed class IslandPage : SettingsPageBase
                 Margin = new Microsoft.UI.Xaml.Thickness(24, 0, 0, 0),
             });
         }
+    }
+
+    /// <summary>The thin line's color: the theme accent, or one the user picks.</summary>
+    private void BuildLineColor(IslandSettings i)
+    {
+        var accent = App.Services.GetRequiredService<Dynotch.Core.Themes.ThemeService>().Effective.AccentColor.ToString();
+        var host = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var useAccent = new Button { Content = Loc.Get("Island_LineColor_Accent"), IsEnabled = !string.IsNullOrWhiteSpace(i.LineColor) };
+        void Fill(string value)
+        {
+            host.Children.Clear();
+            host.Children.Add(AppearancePage.ColorButton(value, alpha: false, c =>
+            {
+                UpdateIsland(s => s with { LineColor = c });
+                useAccent.IsEnabled = true;
+            }));
+            host.Children.Add(useAccent);
+        }
+
+        useAccent.Click += (_, _) =>
+        {
+            UpdateIsland(s => s with { LineColor = string.Empty });
+            useAccent.IsEnabled = false;
+            Fill(accent);
+        };
+        Fill(string.IsNullOrWhiteSpace(i.LineColor) ? accent : i.LineColor);
+        Card("Island_LineColor", host, "Island_LineColor_Desc");
     }
 
     /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>
