@@ -173,6 +173,9 @@ internal static class Native
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool GetWindowRect(nint hwnd, out RECT rect);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern nint FindWindowEx(nint parent, nint childAfter, string? className, string? windowName);
+
     public const int VK_MENU = 0x12;
     public const uint EVENT_SYSTEM_MINIMIZEEND = 0x0017;
     public const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B;

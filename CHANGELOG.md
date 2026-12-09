@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.24.0] — 2026-12-09 · La isla se aparta
+
+### Añadido
+- La isla se aparta sobre ventanas maximizadas o a pantalla completa (por ejemplo, un navegador con muchas pestañas):
+  en reposo se vuelve una línea fina y se puede hacer clic en lo que hay debajo. Al dejar el cursor sobre la línea se
+  agranda y, tras un momento, la isla se abre; el atajo de abrir la isla también la trae. Las notificaciones y demás
+  actividades se siguen mostrando.
+- Configuración → Isla: color de la línea (por defecto el acento del tema), cuánto reposar sobre ella antes de que se
+  abra, y sobre qué apps se aparta (solo las de la lista, todas, o todas menos las de la lista). La lista se edita
+  eligiendo entre las apps abiertas, con su icono y su nombre; las apps de la Tienda (Configuración, Calculadora…)
+  también cuentan.
+- Alt + clic atraviesa la isla: mientras se mantiene Alt con el cursor encima, la isla se aparta y el clic llega a lo
+  que hay debajo.
+
 ## [0.23.4] — 2026-12-08 · Vista previa de la isla
 
 ### Añadido

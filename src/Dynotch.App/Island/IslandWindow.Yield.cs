@@ -22,7 +22,6 @@ public sealed partial class IslandWindow
     private const double LineHotHeight = 9;
     private const double LineWidthFactor = 0.5;
     private const double LineHotWidthFactor = 0.62;
-    private static readonly TimeSpan LineHoverDelay = TimeSpan.FromMilliseconds(400);
     private static readonly TimeSpan AltPoll = TimeSpan.FromMilliseconds(60);
 
     private ForegroundWatcher? _foreground;
@@ -41,7 +40,6 @@ public sealed partial class IslandWindow
     {
         _lineHoverTimer = _dispatcher.CreateTimer();
         _lineHoverTimer.IsRepeating = false;
-        _lineHoverTimer.Interval = LineHoverDelay;
         _lineHoverTimer.Tick += (_, _) =>
         {
             _lineHot = false;
@@ -108,7 +106,23 @@ public sealed partial class IslandWindow
         }
 
         var s = _settings.Current.Island;
-        return YieldRules.Applies(s.YieldApps, s.YieldAppList, ProcessName(foreground));
+        return YieldRules.Applies(s.YieldApps, s.YieldAppList, ProcessName(HostedWindow(foreground)));
+    }
+
+    /// <summary>
+    /// Store apps (Configuración, Calculadora, Fotos…) live inside a frame window that belongs to
+    /// ApplicationFrameHost; the app itself owns the CoreWindow inside it.
+    /// </summary>
+    private static nint HostedWindow(nint window)
+    {
+        var name = new StringBuilder(64);
+        if (Native.GetClassName(window, name, name.Capacity) == 0 || name.ToString() != "ApplicationFrameWindow")
+        {
+            return window;
+        }
+
+        var core = Native.FindWindowEx(window, 0, "Windows.UI.Core.CoreWindow", null);
+        return core != 0 ? core : window;
     }
 
     /// <summary>Full screen (a browser video, a game in a borderless window): the window covers the whole monitor.</summary>
@@ -193,7 +207,12 @@ public sealed partial class IslandWindow
 
         if (LineMode && _shown is IslandPresentation.Compact or IslandPresentation.Hidden)
         {
-            _lineHoverTimer?.Start(); // only a pointer that rests on the line opens it
+            if (_lineHoverTimer is { } timer)
+            {
+                timer.Interval = TimeSpan.FromMilliseconds(Math.Clamp(_settings.Current.Island.LineDelayMs, 0, 3000));
+                timer.Start(); // only a pointer that rests on the line opens it
+            }
+
             _lineHot = true;          // meanwhile the line grows a little: "it is here, keep resting"
             ApplyPresentation(_shown, animate: true);
             return false;

@@ -445,6 +445,9 @@ public sealed record IslandSettings
     /// <summary>Process names for <see cref="YieldApps"/>, separated by ';' (see <see cref="Islands.YieldRules"/>).</summary>
     public string YieldAppList { get; init; } = Islands.YieldRules.DefaultList;
 
+    /// <summary>How long the pointer must rest on the thin line before the island opens.</summary>
+    public int LineDelayMs { get; init; } = 400;
+
     /// <summary>Color of the thin line ("#RRGGBB"); empty uses the theme accent.</summary>
     public string LineColor { get; init; } = string.Empty;
 

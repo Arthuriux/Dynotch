@@ -153,7 +153,11 @@ public sealed class IslandPage : SettingsPageBase
     private void BuildYieldApps(IslandSettings i)
     {
         Card("Island_YieldApps", Combo(Enum.GetValues<YieldApps>().Select(m => (m, Loc.Get($"YieldApps_{m}"))), i.YieldApps,
-            v => UpdateIsland(s => s with { YieldApps = v })), "Island_YieldApps_Desc");
+            v =>
+            {
+                UpdateIsland(s => s with { YieldApps = v });
+                FillYieldList(); // the empty-list warning depends on the mode
+            }), "Island_YieldApps_Desc");
 
         var picker = new ComboBox { Width = 280, PlaceholderText = Loc.Get("Island_YieldApps_Pick") };
         picker.DropDownOpened += (_, _) =>
@@ -178,6 +182,14 @@ public sealed class IslandPage : SettingsPageBase
         FillYieldList();
     }
 
+    /// <summary>Windows' own helper processes that own a window but are not apps the user would pick.</summary>
+    private static readonly HashSet<string> SystemProcesses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "applicationframehost", "textinputhost", "opacitywnd", "shellexperiencehost", "startmenuexperiencehost",
+        "searchhost", "searchapp", "lockapp", "systemsettingsbroker", "widgets", "widgetservice", "gamebar",
+        "gamebarftserver", "crossdeviceresume", "shellhost",
+    };
+
     /// <summary>The apps with a window open right now (what the user can see), with their exe when it can be read.</summary>
     private static List<YieldApp> OpenApps(IReadOnlyList<string> listed)
     {
@@ -189,7 +201,7 @@ public sealed class IslandPage : SettingsPageBase
                 try
                 {
                     var name = YieldRules.Normalize(p.ProcessName);
-                    if (p.MainWindowHandle == 0 || name.Length == 0 || name == "dynotch" || listed.Contains(name, StringComparer.OrdinalIgnoreCase) || apps.ContainsKey(name))
+                    if (p.MainWindowHandle == 0 || name.Length == 0 || name == "dynotch" || SystemProcesses.Contains(name) || listed.Contains(name, StringComparer.OrdinalIgnoreCase) || apps.ContainsKey(name))
                     {
                         continue;
                     }
@@ -259,6 +271,18 @@ public sealed class IslandPage : SettingsPageBase
     private void FillYieldList()
     {
         _yieldList.Children.Clear();
+        var island = Current.Island;
+        if (island.YieldApps != YieldApps.All && YieldRules.Entries(island.YieldAppList).Count == 0)
+        {
+            _yieldList.Children.Add(new TextBlock
+            {
+                Text = Loc.Get(island.YieldApps == YieldApps.Listed ? "Island_YieldApps_EmptyListed" : "Island_YieldApps_EmptyExcept"),
+                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
+                Foreground = SettingsWindow.ThemeBrush(island.YieldApps == YieldApps.Listed ? "SystemFillColorCautionBrush" : "TextFillColorSecondaryBrush"),
+                Margin = new Microsoft.UI.Xaml.Thickness(24, 2, 0, 4),
+            });
+        }
+
         foreach (var app in YieldRules.Entries(Current.Island.YieldAppList))
         {
             var remove = new Button { Content = new FontIcon { Glyph = "\uE711", FontSize = 12 }, Padding = new Microsoft.UI.Xaml.Thickness(8, 4, 8, 4) };
@@ -313,6 +337,7 @@ public sealed class IslandPage : SettingsPageBase
         };
         Fill(string.IsNullOrWhiteSpace(i.LineColor) ? accent : i.LineColor);
         Card("Island_LineColor", host, "Island_LineColor_Desc");
+        Card("Island_LineDelay", Number(0, 3000, 50, i.LineDelayMs, v => UpdateIsland(s => s with { LineDelayMs = (int)v })), "Island_LineDelay_Desc");
     }
 
     /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>

@@ -102,6 +102,7 @@ internal static class SettingsIndex
         ("Island", "Island_YieldApps", "Island_YieldApps_Desc"),
         ("Island", "Island_YieldApps_Add", null),
         ("Island", "Island_LineColor", "Island_LineColor_Desc"),
+        ("Island", "Island_LineDelay", "Island_LineDelay_Desc"),
         ("Lyrics", "Lyrics_Header", null),
         ("Lyrics", "Lyrics_Enabled", null),
         ("Lyrics", "Lyrics_SourcesHeader", null),
