@@ -86,6 +86,7 @@ public sealed partial class IslandWindow : Window
         _monitors = new MonitorTracker(_displays, _dispatcher, Hwnd);
         _monitors.CandidateChanged += (_, _) => ScheduleRelayout();
         _topmost = new TopmostKeeper(Hwnd);
+        InitializeYield();
 
         _regionTimer = CreateTimer(() => SetRegion(_pendingRegion));
         _relayoutTimer = CreateTimer(Relayout);
@@ -225,6 +226,7 @@ public sealed partial class IslandWindow : Window
         _hideTimer.Stop();
         _monitors.Dispose();
         _topmost.Dispose();
+        ShutdownYield();
         _subclass.Dispose();
         Close();
     }
@@ -336,6 +338,7 @@ public sealed partial class IslandWindow : Window
         {
             IslandPresentation.Expanded => new DipSize(ExpandedSize().Width * s.Scale, ExpandedSize().Height * s.Scale),
             IslandPresentation.Panel => new DipSize(s.PanelWidth * s.Scale, s.PanelHeight * s.Scale),
+            _ when LineMode => LineSize(),
             _ => new DipSize(CompactWidthSetting() * s.Scale, s.CompactHeight * s.Scale),
         };
     }
@@ -385,7 +388,9 @@ public sealed partial class IslandWindow : Window
 
         foreach (var view in new FrameworkElement[] { CompactView, ExpandedView, PanelView })
         {
-            var show = view == target && presentation != IslandPresentation.Hidden;
+            // As a thin line the compact island shows no content.
+            var show = view == target && presentation != IslandPresentation.Hidden
+                       && !(view == CompactView && LineMode);
             view.IsHitTestVisible = show;
             _surface.AnimateContent(view, show, animate, speed, delayed: growing);
         }
@@ -431,7 +436,9 @@ public sealed partial class IslandWindow : Window
         var hitSize = presentation == IslandPresentation.Hidden ? SizeFor(IslandPresentation.Compact) : size;
         var canvas = new DipRect(0, 0, _placement.CanvasSize.Width, _placement.CanvasSize.Height);
         // The region also clips rendering, so it must include the theme's border and glow.
-        var target = _placement.IslandRect(hitSize).Inflate(Math.Max(HitSlop, _themeExtent)).Intersect(canvas);
+        // As a thin line it must not reach over what is under it (its glow is cut instead).
+        var line = LineMode && presentation is IslandPresentation.Compact or IslandPresentation.Hidden;
+        var target = _placement.IslandRect(hitSize).Inflate(line ? HitSlop : Math.Max(HitSlop, _themeExtent)).Intersect(canvas);
 
         var now = animate && _region.Width > 0 ? _region.Union(target) : target;
         SetRegion(now);
@@ -457,6 +464,12 @@ public sealed partial class IslandWindow : Window
             scale = 1;
         }
 
+        _region = rect;
+        if (_altThrough)
+        {
+            return; // Alt is held: the island lets clicks through until it is released (IslandWindow.Yield)
+        }
+
         var px = rect.ToPixels(scale);
         var region = Native.CreateRectRgn(px.X, px.Y, px.Right, px.Bottom);
         if (Native.SetWindowRgn(Hwnd, region, true) == 0)
@@ -464,7 +477,6 @@ public sealed partial class IslandWindow : Window
             Native.DeleteObject(region); // on success the system owns the region
         }
 
-        _region = rect;
         _log.LogTrace("Input region set to {Rect} DIP ({Pixels} px).", rect, px);
     }
 
@@ -473,7 +485,10 @@ public sealed partial class IslandWindow : Window
     private void OnPointerEntered(object sender, PointerRoutedEventArgs e)
     {
         _log.LogTrace("Pointer entered.");
-        _interaction.PointerEntered();
+        if (YieldOnPointerEntered())
+        {
+            _interaction.PointerEntered();
+        }
     }
 
     private void OnPointerExited(object sender, PointerRoutedEventArgs e)
@@ -484,6 +499,7 @@ public sealed partial class IslandWindow : Window
         _log.LogTrace("Pointer exited (cursor still over island: {Over}).", over);
         if (!over)
         {
+            YieldOnPointerExited();
             _interaction.PointerExited();
         }
     }

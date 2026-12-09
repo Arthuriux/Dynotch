@@ -166,6 +166,10 @@
   <data name="Island_Opacity_Desc" xml:space="preserve"><value>También se atenúan el texto y los iconos. Para que solo el fondo deje ver lo de atrás, usa la transparencia del fondo del tema (Apariencia).</value></data>
   <data name="Island_CornerRadius_Desc" xml:space="preserve"><value>De la isla expandida y del panel; la isla compacta siempre es una cápsula.</value></data>
   <data name="Interaction_Header" xml:space="preserve"><value>Comportamiento</value></data>
+  <data name="Island_YieldToMaximized" xml:space="preserve"><value>Apartarse sobre ventanas maximizadas</value></data>
+  <data name="Island_YieldToMaximized_Desc" xml:space="preserve"><value>Sobre una ventana maximizada (por ejemplo, un navegador con muchas pestañas), la isla en reposo se vuelve una línea fina y puedes hacer clic en lo que hay debajo. Deja el cursor un momento sobre la línea para recuperarla; las notificaciones y demás actividades se siguen mostrando.</value></data>
+  <data name="Island_AltClickThrough" xml:space="preserve"><value>Alt + clic atraviesa la isla</value></data>
+  <data name="Island_AltClickThrough_Desc" xml:space="preserve"><value>Mientras mantienes Alt con el cursor sobre la isla, esta se aparta y puedes hacer clic en lo que hay debajo. Vuelve al soltar Alt.</value></data>
   <data name="Interaction_Mode" xml:space="preserve"><value>Abrir la isla</value></data>
   <data name="Mode_Hover" xml:space="preserve"><value>Al pasar el cursor</value></data>
   <data name="Mode_Click" xml:space="preserve"><value>Al hacer clic</value></data>

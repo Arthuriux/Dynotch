@@ -166,6 +166,10 @@
   <data name="Island_Opacity_Desc" xml:space="preserve"><value>Text and icons fade too. To make only the background see-through, use the theme's background transparency (Appearance).</value></data>
   <data name="Island_CornerRadius_Desc" xml:space="preserve"><value>Of the expanded island and the panel; the compact island is always a capsule.</value></data>
   <data name="Interaction_Header" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Island_YieldToMaximized" xml:space="preserve"><value>Step aside over maximized windows</value></data>
+  <data name="Island_YieldToMaximized_Desc" xml:space="preserve"><value>Over a maximized window (e.g. a browser with many tabs) the resting island becomes a thin line, so what is under it can be clicked. Rest the pointer on the line to bring it back; notifications and other activities still show.</value></data>
+  <data name="Island_AltClickThrough" xml:space="preserve"><value>Alt + click goes through the island</value></data>
+  <data name="Island_AltClickThrough_Desc" xml:space="preserve"><value>While you hold Alt with the pointer over the island it steps aside, so you can click what is under it. It comes back when you release Alt.</value></data>
   <data name="Interaction_Mode" xml:space="preserve"><value>Open the island</value></data>
   <data name="Mode_Hover" xml:space="preserve"><value>On hover</value></data>
   <data name="Mode_Click" xml:space="preserve"><value>On click</value></data>

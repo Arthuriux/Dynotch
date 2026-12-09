@@ -68,6 +68,9 @@ public sealed class IslandPage : SettingsPageBase
         Card("Interaction_Dwell", Number(0, 10000, 100, n.DwellMs,
             v => Update(s => s with { Interaction = s.Interaction with { DwellMs = (int)v } })));
 
+        Card("Island_YieldToMaximized", Toggle(i.YieldToMaximized, v => UpdateIsland(s => s with { YieldToMaximized = v })), "Island_YieldToMaximized_Desc");
+        Card("Island_AltClickThrough", Toggle(i.AltClickThrough, v => UpdateIsland(s => s with { AltClickThrough = v })), "Island_AltClickThrough_Desc");
+
         BuildPanelButtons();
     }
 

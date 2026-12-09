@@ -96,6 +96,8 @@ internal static class SettingsIndex
         ("Island", "Interaction_Mode", null),
         ("Island", "Interaction_HoverDelay", null),
         ("Island", "Interaction_Dwell", null),
+        ("Island", "Island_YieldToMaximized", "Island_YieldToMaximized_Desc"),
+        ("Island", "Island_AltClickThrough", "Island_AltClickThrough_Desc"),
         ("Island", "Island_PanelButtons", null),
         ("Lyrics", "Lyrics_Header", null),
         ("Lyrics", "Lyrics_Enabled", null),

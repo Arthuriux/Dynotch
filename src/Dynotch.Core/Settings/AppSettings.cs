@@ -432,6 +432,15 @@ public sealed record IslandSettings
 
     /// <summary>Order and visibility of the panel header buttons (see <see cref="Islands.PanelButtons"/>).</summary>
     public string PanelButtons { get; init; } = Islands.PanelButtons.Default;
+
+    /// <summary>
+    /// Over a maximized window the resting island shrinks to a thin line, so what is under it (browser tabs) can be
+    /// clicked; resting the pointer on the line brings it back. Activities still show as usual.
+    /// </summary>
+    public bool YieldToMaximized { get; init; } = true;
+
+    /// <summary>While Alt is held over the island, clicks go to the window under it (the island steps aside).</summary>
+    public bool AltClickThrough { get; init; } = true;
 }
 
 public sealed record InteractionSettings
