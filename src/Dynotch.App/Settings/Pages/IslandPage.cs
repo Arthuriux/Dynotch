@@ -194,15 +194,7 @@ public sealed class IslandPage : SettingsPageBase
                         continue;
                     }
 
-                    string? path = null;
-                    try
-                    {
-                        path = p.MainModule?.FileName; // not readable for elevated or protected processes
-                    }
-                    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
-                    {
-                    }
-
+                    var path = ShellIcons.ExePath(p.Id); // null only for protected system processes
                     apps[name] = new YieldApp(name, path);
                 }
                 catch (InvalidOperationException)
@@ -236,6 +228,11 @@ public sealed class IslandPage : SettingsPageBase
     /// <summary>Icon + name, for the picker and the list.</summary>
     private static StackPanel AppRow(YieldApp app)
     {
+        if (app.Path is null && ShellIcons.FindExe(app.Name) is { } found)
+        {
+            app = app with { Path = found }; // saved without its exe (the default browsers): look it up for the icon
+        }
+
         var icon = new Image { Width = 20, Height = 20 };
         var fallback = new FontIcon { Glyph = "\uECAA", FontSize = 16 };
         var iconHost = new Grid { Width = 20, Height = 20, Children = { fallback, icon } };

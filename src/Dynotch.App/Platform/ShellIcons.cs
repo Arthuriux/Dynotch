@@ -89,6 +89,77 @@ internal static class ShellIcons
     [DllImport("user32.dll")]
     private static extern bool DestroyIcon(nint icon);
 
+    private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern nint OpenProcess(uint access, [MarshalAs(UnmanagedType.Bool)] bool inherit, int pid);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool QueryFullProcessImageName(nint process, uint flags, char[] name, ref int size);
+
+    [DllImport("kernel32.dll")]
+    private static extern bool CloseHandle(nint handle);
+
+    /// <summary>
+    /// The exe of a running process. Unlike Process.MainModule this also works for apps running as administrator
+    /// (AnyDesk, for example) and needs no more than the right to ask for the name.
+    /// </summary>
+    public static string? ExePath(int pid)
+    {
+        var handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (handle == 0)
+        {
+            return null;
+        }
+
+        try
+        {
+            var buffer = new char[1024];
+            var size = buffer.Length;
+            return QueryFullProcessImageName(handle, 0, buffer, ref size) ? new string(buffer, 0, size) : null;
+        }
+        finally
+        {
+            CloseHandle(handle);
+        }
+    }
+
+    /// <summary>
+    /// The exe for a process name saved without one (the browsers of the default list): a running process with
+    /// that name, else the app's registered path (App Paths, as the Run dialog uses). Read-only.
+    /// </summary>
+    public static string? FindExe(string processName)
+    {
+        foreach (var p in System.Diagnostics.Process.GetProcessesByName(processName))
+        {
+            using (p)
+            {
+                if (ExePath(p.Id) is { } running)
+                {
+                    return running;
+                }
+            }
+        }
+
+        foreach (var root in new[] { Microsoft.Win32.Registry.CurrentUser, Microsoft.Win32.Registry.LocalMachine })
+        {
+            try
+            {
+                using var key = root.OpenSubKey($@"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\{processName}.exe");
+                if (key?.GetValue(null) is string registered && File.Exists(registered.Trim('"')))
+                {
+                    return registered.Trim('"');
+                }
+            }
+            catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+            {
+            }
+        }
+
+        return null;
+    }
+
     private static readonly Dictionary<string, (int Width, int Height, byte[] Pixels)?> Cache = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The exe's icon (32 px), or null when the shell gives none. Call on the UI thread.</summary>
