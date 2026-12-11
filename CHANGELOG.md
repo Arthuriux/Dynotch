@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.24.0] — 2026-12-09 · La isla se aparta
+## [0.24.0] — 2026-12-10 · La isla se aparta
 
 ### Añadido
 - La isla se aparta sobre ventanas maximizadas o a pantalla completa (por ejemplo, un navegador con muchas pestañas):
