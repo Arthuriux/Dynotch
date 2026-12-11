@@ -221,7 +221,7 @@ public sealed class AppearancePage : SettingsPageBase
         _preview.Child = capsule;
     }
 
-    private static Button ColorButton(string value, bool alpha, Action<string> changed)
+    internal static Button ColorButton(string value, bool alpha, Action<string> changed)
     {
         var color = ToColor(ThemeColor.Parse(value, default));
         var swatch = new Border

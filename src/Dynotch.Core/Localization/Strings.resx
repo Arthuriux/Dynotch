@@ -166,6 +166,25 @@
   <data name="Island_Opacity_Desc" xml:space="preserve"><value>Text and icons fade too. To make only the background see-through, use the theme's background transparency (Appearance).</value></data>
   <data name="Island_CornerRadius_Desc" xml:space="preserve"><value>Of the expanded island and the panel; the compact island is always a capsule.</value></data>
   <data name="Interaction_Header" xml:space="preserve"><value>Behavior</value></data>
+  <data name="Island_YieldToMaximized" xml:space="preserve"><value>Step aside over maximized windows</value></data>
+  <data name="Island_YieldToMaximized_Desc" xml:space="preserve"><value>Over a maximized or full-screen window of the apps below (e.g. a browser with many tabs) the resting island becomes a thin line in its accent color, so what is under it can be clicked. Rest the pointer on the line (it grows) or use the open-island shortcut (Shortcuts) to bring it back; notifications and other activities still show.</value></data>
+  <data name="Island_LineColor" xml:space="preserve"><value>Color of the thin line</value></data>
+  <data name="Island_LineColor_Desc" xml:space="preserve"><value>The theme accent by default, so it changes with the theme.</value></data>
+  <data name="Island_LineColor_Accent" xml:space="preserve"><value>Use the theme accent</value></data>
+  <data name="Island_LineDelay" xml:space="preserve"><value>Rest on the line before it opens (ms)</value></data>
+  <data name="Island_LineDelay_Desc" xml:space="preserve"><value>Longer: passing over it towards a tab never opens it. Shorter: it opens sooner.</value></data>
+  <data name="Island_YieldApps_EmptyListed" xml:space="preserve"><value>The list is empty: the island does not step aside over any app.</value></data>
+  <data name="Island_YieldApps_EmptyExcept" xml:space="preserve"><value>The list is empty: the island steps aside over every app.</value></data>
+  <data name="Island_YieldApps" xml:space="preserve"><value>Step aside over</value></data>
+  <data name="Island_YieldApps_Desc" xml:space="preserve"><value>Which apps, when their window is maximized or full screen. Some full-screen apps do not get in the way: leave them out.</value></data>
+  <data name="YieldApps_Listed" xml:space="preserve"><value>Only the apps in the list</value></data>
+  <data name="YieldApps_All" xml:space="preserve"><value>Every app</value></data>
+  <data name="YieldApps_AllExceptListed" xml:space="preserve"><value>Every app except those in the list</value></data>
+  <data name="Island_YieldApps_Add" xml:space="preserve"><value>Add an open app to the list</value></data>
+  <data name="Island_YieldApps_Pick" xml:space="preserve"><value>Choose an app</value></data>
+  <data name="Island_YieldApps_Remove" xml:space="preserve"><value>Remove {0} from the list</value></data>
+  <data name="Island_AltClickThrough" xml:space="preserve"><value>Alt + click goes through the island</value></data>
+  <data name="Island_AltClickThrough_Desc" xml:space="preserve"><value>While you hold Alt with the pointer over the island it steps aside, so you can click what is under it. It comes back when you release Alt.</value></data>
   <data name="Interaction_Mode" xml:space="preserve"><value>Open the island</value></data>
   <data name="Mode_Hover" xml:space="preserve"><value>On hover</value></data>
   <data name="Mode_Click" xml:space="preserve"><value>On click</value></data>

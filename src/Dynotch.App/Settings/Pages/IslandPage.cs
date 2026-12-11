@@ -68,6 +68,11 @@ public sealed class IslandPage : SettingsPageBase
         Card("Interaction_Dwell", Number(0, 10000, 100, n.DwellMs,
             v => Update(s => s with { Interaction = s.Interaction with { DwellMs = (int)v } })));
 
+        Card("Island_YieldToMaximized", Toggle(i.YieldToMaximized, v => UpdateIsland(s => s with { YieldToMaximized = v })), "Island_YieldToMaximized_Desc");
+        BuildLineColor(i);
+        BuildYieldApps(i);
+        Card("Island_AltClickThrough", Toggle(i.AltClickThrough, v => UpdateIsland(s => s with { AltClickThrough = v })), "Island_AltClickThrough_Desc");
+
         BuildPanelButtons();
     }
 
@@ -138,6 +143,201 @@ public sealed class IslandPage : SettingsPageBase
             (string)g.Tag,
             g.Children.OfType<ToggleSwitch>().FirstOrDefault()?.IsOn ?? true));
         UpdateIsland(s => s with { PanelButtons = PanelButtons.Format(buttons) });
+    }
+
+    // ------------------------------------------------------------ apps the island steps aside for
+
+    private readonly StackPanel _yieldList = new() { Spacing = 4 };
+
+    /// <summary>Only these apps / all / all except these, and the list itself (add an open app, remove one).</summary>
+    private void BuildYieldApps(IslandSettings i)
+    {
+        Card("Island_YieldApps", Combo(Enum.GetValues<YieldApps>().Select(m => (m, Loc.Get($"YieldApps_{m}"))), i.YieldApps,
+            v =>
+            {
+                UpdateIsland(s => s with { YieldApps = v });
+                FillYieldList(); // the empty-list warning depends on the mode
+            }), "Island_YieldApps_Desc");
+
+        var picker = new ComboBox { Width = 280, PlaceholderText = Loc.Get("Island_YieldApps_Pick") };
+        picker.DropDownOpened += (_, _) =>
+        {
+            picker.Items.Clear();
+            foreach (var app in OpenApps(YieldRules.Parse(Current.Island.YieldAppList)))
+            {
+                picker.Items.Add(new ComboBoxItem { Content = AppRow(app), Tag = app });
+            }
+        };
+        picker.SelectionChanged += (_, _) =>
+        {
+            if (picker.SelectedItem is ComboBoxItem { Tag: YieldApp app })
+            {
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Entries(s.YieldAppList).Append(app)) });
+                picker.SelectedItem = null;
+                FillYieldList();
+            }
+        };
+        Card("Island_YieldApps_Add", picker);
+        Add(_yieldList);
+        FillYieldList();
+    }
+
+    /// <summary>Windows' own helper processes that own a window but are not apps the user would pick.</summary>
+    private static readonly HashSet<string> SystemProcesses = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "applicationframehost", "textinputhost", "opacitywnd", "shellexperiencehost", "startmenuexperiencehost",
+        "searchhost", "searchapp", "lockapp", "systemsettingsbroker", "widgets", "widgetservice", "gamebar",
+        "gamebarftserver", "crossdeviceresume", "shellhost",
+    };
+
+    /// <summary>The apps with a window open right now (what the user can see), with their exe when it can be read.</summary>
+    private static List<YieldApp> OpenApps(IReadOnlyList<string> listed)
+    {
+        var apps = new Dictionary<string, YieldApp>(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in System.Diagnostics.Process.GetProcesses())
+        {
+            using (p)
+            {
+                try
+                {
+                    var name = YieldRules.Normalize(p.ProcessName);
+                    if (p.MainWindowHandle == 0 || name.Length == 0 || name == "dynotch" || SystemProcesses.Contains(name) || listed.Contains(name, StringComparer.OrdinalIgnoreCase) || apps.ContainsKey(name))
+                    {
+                        continue;
+                    }
+
+                    var path = ShellIcons.ExePath(p.Id); // null only for protected system processes
+                    apps[name] = new YieldApp(name, path);
+                }
+                catch (InvalidOperationException)
+                {
+                    // exited meanwhile
+                }
+            }
+        }
+
+        return apps.Values.OrderBy(DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
+
+    /// <summary>The app's own name ("Google Chrome") from its exe, or the process name with a capital ("Chrome").</summary>
+    private static string DisplayName(YieldApp app)
+    {
+        try
+        {
+            if (app.Path is { } path && File.Exists(path)
+                && System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription is { Length: > 0 } description)
+            {
+                return description.Trim();
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+        }
+
+        return YieldRules.DisplayName(app.Name);
+    }
+
+    /// <summary>Icon + name, for the picker and the list.</summary>
+    private static StackPanel AppRow(YieldApp app)
+    {
+        if (app.Path is null && ShellIcons.FindExe(app.Name) is { } found)
+        {
+            app = app with { Path = found }; // saved without its exe (the default browsers): look it up for the icon
+        }
+
+        var icon = new Image { Width = 20, Height = 20 };
+        var fallback = new FontIcon { Glyph = "\uECAA", FontSize = 16 };
+        var iconHost = new Grid { Width = 20, Height = 20, Children = { fallback, icon } };
+        LoadIcon(app.Path, icon, fallback);
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 10,
+            Children = { iconHost, new TextBlock { Text = DisplayName(app), VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center } },
+        };
+    }
+
+    private static void LoadIcon(string? path, Image target, FontIcon fallback)
+    {
+        if (path is null || !File.Exists(path) || ShellIcons.FromFile(path) is not { } icon)
+        {
+            return; // keeps the generic app glyph (e.g. apps whose exe cannot be read)
+        }
+
+        target.Source = icon;
+        fallback.Visibility = Microsoft.UI.Xaml.Visibility.Collapsed;
+    }
+
+    private void FillYieldList()
+    {
+        _yieldList.Children.Clear();
+        var island = Current.Island;
+        if (island.YieldApps != YieldApps.All && YieldRules.Entries(island.YieldAppList).Count == 0)
+        {
+            _yieldList.Children.Add(new TextBlock
+            {
+                Text = Loc.Get(island.YieldApps == YieldApps.Listed ? "Island_YieldApps_EmptyListed" : "Island_YieldApps_EmptyExcept"),
+                TextWrapping = Microsoft.UI.Xaml.TextWrapping.Wrap,
+                Foreground = SettingsWindow.ThemeBrush(island.YieldApps == YieldApps.Listed ? "SystemFillColorCautionBrush" : "TextFillColorSecondaryBrush"),
+                Margin = new Microsoft.UI.Xaml.Thickness(24, 2, 0, 4),
+            });
+        }
+
+        foreach (var app in YieldRules.Entries(Current.Island.YieldAppList))
+        {
+            var remove = new Button { Content = new FontIcon { Glyph = "\uE711", FontSize = 12 }, Padding = new Microsoft.UI.Xaml.Thickness(8, 4, 8, 4) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(remove, Loc.Format("Island_YieldApps_Remove", DisplayName(app)));
+            remove.Click += (_, _) =>
+            {
+                UpdateIsland(s => s with { YieldAppList = YieldRules.Format(YieldRules.Entries(s.YieldAppList).Where(a => !a.Name.Equals(app.Name, StringComparison.OrdinalIgnoreCase))) });
+                FillYieldList();
+            };
+            var row = new Grid { ColumnSpacing = 12, Padding = new Microsoft.UI.Xaml.Thickness(16, 4, 12, 4) };
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = new Microsoft.UI.Xaml.GridLength(1, Microsoft.UI.Xaml.GridUnitType.Star) });
+            row.ColumnDefinitions.Add(new ColumnDefinition { Width = Microsoft.UI.Xaml.GridLength.Auto });
+            var label = AppRow(app);
+            label.VerticalAlignment = Microsoft.UI.Xaml.VerticalAlignment.Center;
+            row.Children.Add(label);
+            Grid.SetColumn(remove, 1);
+            row.Children.Add(remove);
+            _yieldList.Children.Add(new Border
+            {
+                Child = row,
+                CornerRadius = new Microsoft.UI.Xaml.CornerRadius(6),
+                BorderThickness = new Microsoft.UI.Xaml.Thickness(1),
+                Background = SettingsWindow.ThemeBrush("CardBackgroundFillColorDefaultBrush"),
+                BorderBrush = SettingsWindow.ThemeBrush("CardStrokeColorDefaultBrush"),
+                Margin = new Microsoft.UI.Xaml.Thickness(24, 0, 0, 0),
+            });
+        }
+    }
+
+    /// <summary>The thin line's color: the theme accent, or one the user picks.</summary>
+    private void BuildLineColor(IslandSettings i)
+    {
+        var accent = App.Services.GetRequiredService<Dynotch.Core.Themes.ThemeService>().Effective.AccentColor.ToString();
+        var host = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        var useAccent = new Button { Content = Loc.Get("Island_LineColor_Accent"), IsEnabled = !string.IsNullOrWhiteSpace(i.LineColor) };
+        void Fill(string value)
+        {
+            host.Children.Clear();
+            host.Children.Add(AppearancePage.ColorButton(value, alpha: false, c =>
+            {
+                UpdateIsland(s => s with { LineColor = c });
+                useAccent.IsEnabled = true;
+            }));
+            host.Children.Add(useAccent);
+        }
+
+        useAccent.Click += (_, _) =>
+        {
+            UpdateIsland(s => s with { LineColor = string.Empty });
+            useAccent.IsEnabled = false;
+            Fill(accent);
+        };
+        Fill(string.IsNullOrWhiteSpace(i.LineColor) ? accent : i.LineColor);
+        Card("Island_LineColor", host, "Island_LineColor_Desc");
+        Card("Island_LineDelay", Number(0, 3000, 50, i.LineDelayMs, v => UpdateIsland(s => s with { LineDelayMs = (int)v })), "Island_LineDelay_Desc");
     }
 
     /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>

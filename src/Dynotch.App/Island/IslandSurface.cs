@@ -29,6 +29,8 @@ internal sealed class IslandSurface
     private readonly CompositionSpriteShape _strokeShape;
     private readonly List<CompositionSpriteShape> _rings = [];
     private float _bounce = 0.74f;
+    private Color _themeFill = Color.FromArgb(245, 14, 14, 18);
+    private Color? _line;
     private static readonly TimeSpan SnapTime = TimeSpan.FromMilliseconds(1);
     private readonly CompositionColorBrush _stroke;
 
@@ -94,12 +96,20 @@ internal sealed class IslandSurface
     public void SetTheme(Dynotch.Core.Themes.IslandTheme theme, double opacity)
     {
         var bg = theme.BackgroundColor.WithOpacity(theme.BackgroundOpacity * opacity);
-        _fill.Color = Color.FromArgb(bg.A, bg.R, bg.G, bg.B);
+        _themeFill = Color.FromArgb(bg.A, bg.R, bg.G, bg.B);
+        _fill.Color = _line is { } line ? line : _themeFill;
         var border = theme.BorderColor;
         _stroke.Color = Color.FromArgb(border.A, border.R, border.G, border.B);
         _strokeShape.StrokeThickness = (float)theme.BorderThickness;
         _bounce = (float)theme.Bounce;
         RebuildRings(theme.ShadowTint, theme.ShadowIntensity, theme.ShadowSize);
+    }
+
+    /// <summary>Fills the island with <paramref name="accent"/> while it is a thin line (null: the theme's background again).</summary>
+    public void SetLine(Dynotch.Core.Themes.ThemeColor? accent)
+    {
+        _line = accent is { } a ? Color.FromArgb(220, a.R, a.G, a.B) : null;
+        _fill.Color = _line ?? _themeFill;
     }
 
     /// <summary>

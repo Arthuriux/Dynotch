@@ -432,6 +432,27 @@ public sealed record IslandSettings
 
     /// <summary>Order and visibility of the panel header buttons (see <see cref="Islands.PanelButtons"/>).</summary>
     public string PanelButtons { get; init; } = Islands.PanelButtons.Default;
+
+    /// <summary>
+    /// Over a maximized window the resting island shrinks to a thin line, so what is under it (browser tabs) can be
+    /// clicked; resting the pointer on the line brings it back. Activities still show as usual.
+    /// </summary>
+    public bool YieldToMaximized { get; init; } = true;
+
+    /// <summary>Which apps <see cref="YieldToMaximized"/> applies to.</summary>
+    public Islands.YieldApps YieldApps { get; init; } = Islands.YieldApps.Listed;
+
+    /// <summary>Process names for <see cref="YieldApps"/>, separated by ';' (see <see cref="Islands.YieldRules"/>).</summary>
+    public string YieldAppList { get; init; } = Islands.YieldRules.DefaultList;
+
+    /// <summary>How long the pointer must rest on the thin line before the island opens.</summary>
+    public int LineDelayMs { get; init; } = 400;
+
+    /// <summary>Color of the thin line ("#RRGGBB"); empty uses the theme accent.</summary>
+    public string LineColor { get; init; } = string.Empty;
+
+    /// <summary>While Alt is held over the island, clicks go to the window under it (the island steps aside).</summary>
+    public bool AltClickThrough { get; init; } = true;
 }
 
 public sealed record InteractionSettings
