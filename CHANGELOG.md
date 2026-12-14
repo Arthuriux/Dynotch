@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.24.1] — 2026-12-14 · Panel más compacto
+
+### Añadido
+- Al dejar el cursor sobre una notificación de la isla aparece el mensaje completo (solo si está activada la vista
+  previa del contenido).
+
+### Cambiado
+- La tarjeta de multimedia del panel se reacomoda según el alto del panel en vez de cortar los botones: con poco alto
+  quita los tiempos y la línea de origen, y al mínimo pone la portada a la izquierda, a todo el alto, con el título, la
+  barra y los controles (aleatorio, anterior, reproducir, siguiente y repetir) a su derecha.
+
+### Corregido
+- La ventana de configuración con fondo acrílico o Mica Alt registraba un error repetido al cambiar el tema del
+  sistema.
+- Discord: el registro anota cada cambio de estado de la conexión y, si falta configuración, qué parte falta, para
+  poder diagnosticar cuándo deja de conectarse.
+
 ## [0.24.0] — 2026-12-10 · La isla se aparta
 
 ### Añadido

@@ -385,7 +385,8 @@ internal sealed partial class AlwaysActiveBackdrop(Func<ISystemBackdropControlle
     /// <summary>Light/dark and high contrast follow the window as usual; only "is active" stays on.</summary>
     protected override void OnDefaultSystemBackdropConfigurationChanged(Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop target, XamlRoot xamlRoot)
     {
-        base.OnDefaultSystemBackdropConfigurationChanged(target, xamlRoot);
+        // No base call: the base applies the default configuration to the default controller, which this backdrop
+        // does not use, and throws ArgumentException ("target") for a target it does not know.
         Follow(GetDefaultSystemBackdropConfiguration(target, xamlRoot));
     }
 

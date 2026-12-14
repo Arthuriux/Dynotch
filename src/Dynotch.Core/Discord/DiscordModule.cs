@@ -140,8 +140,11 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(s.ClientId) || string.IsNullOrWhiteSpace(_secrets.Get(SecretSecret)))
+        var missingId = string.IsNullOrWhiteSpace(s.ClientId);
+        var missingSecret = string.IsNullOrWhiteSpace(_secrets.Get(SecretSecret));
+        if (missingId || missingSecret)
         {
+            _logger.LogInformation("Discord not configured (client id missing: {MissingId}, secret missing: {MissingSecret}).", missingId, missingSecret);
             SetStatus(DiscordStatus.NotConfigured);
             return;
         }
@@ -672,6 +675,7 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
             return;
         }
 
+        _logger.LogInformation("Discord status {Previous} -> {Status}.", Status, status);
         Status = status;
         if (status is DiscordStatus.Ready or DiscordStatus.InVoice)
         {

@@ -431,8 +431,9 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Media player card (shown while a media session is active) -->
-                        <Border x:Name="PanelMediaCard" CornerRadius="14" Background="{StaticResource IslandCardBrush}" Padding="14,12" Visibility="Collapsed">
-                            <Grid RowSpacing="2">
+                        <Border x:Name="PanelMediaCard" CornerRadius="14" Background="{StaticResource IslandCardBrush}" Padding="14,12" Visibility="Collapsed"
+                                SizeChanged="OnPanelMediaCardSizeChanged">
+                            <Grid x:Name="PanelMediaGrid" RowSpacing="2">
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
@@ -440,13 +441,13 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
-                                <Grid ColumnSpacing="12">
+                                <Grid x:Name="PanelMediaHeader" ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="60" Height="60" CornerRadius="12" Background="{StaticResource IslandBadgeBrush}">
+                                    <Border x:Name="PanelArtBox" Width="60" Height="60" CornerRadius="12" Background="{StaticResource IslandBadgeBrush}">
                                         <Grid>
                                             <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8D6;" FontSize="22" Opacity="0.6"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource IslandPrimaryText}" />
@@ -458,7 +459,7 @@
                                         <island:MarqueeText x:Name="PanelMediaArtist" FontSize="12" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" />
                                         <island:MarqueeText x:Name="PanelMediaSource" FontSize="11" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" Opacity="0.8" />
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" Spacing="2">
+                                    <StackPanel x:Name="PanelSideButtons" Grid.Column="2" VerticalAlignment="Top" Spacing="2">
                                         <Button x:Name="PanelIdentifySong" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
                                                 Click="OnIdentifySong" />
                                         <Button x:Name="PanelLyricsButton" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D2;"
@@ -467,11 +468,11 @@
                                 </Grid>
                                 <Slider x:Name="PanelSeek" Grid.Row="2" Minimum="0" Maximum="1" StepFrequency="0.001"
                                         IsThumbToolTipEnabled="False" Margin="0,0,0,-10" />
-                                <Grid Grid.Row="3">
+                                <Grid x:Name="PanelTimes" Grid.Row="3">
                                     <TextBlock x:Name="PanelElapsed" FontSize="11" Foreground="{StaticResource IslandSecondaryText}" />
                                     <TextBlock x:Name="PanelRemaining" FontSize="11" HorizontalAlignment="Right" Foreground="{StaticResource IslandSecondaryText}" />
                                 </Grid>
-                                <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
+                                <StackPanel x:Name="PanelControls" Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="2">
                                     <Button x:Name="PanelShuffle" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8B1;" Click="OnMediaShuffle" />
                                     <Button x:Name="PanelBack" Style="{StaticResource IslandSmallMediaButton}" Content="&#xEB9E;" Click="OnMediaBack" />
                                     <Button x:Name="PanelPrevious" Style="{StaticResource IslandMediaButton}" Content="&#xE892;" Click="OnMediaPrevious" />

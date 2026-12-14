@@ -345,6 +345,17 @@ public sealed partial class IslandWindow
         Grid.SetColumn(text, 1);
         row.Children.Add(text);
 
+        // Resting the pointer on the text shows the whole message (only when previews are allowed: otherwise the body
+        // stays hidden on purpose).
+        if (!string.IsNullOrWhiteSpace(detail))
+        {
+            var full = new StackPanel { Spacing = 4, MaxWidth = 380 };
+            full.Children.Add(new TextBlock { Text = sender, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            full.Children.Add(new TextBlock { Text = detail.Trim(), TextWrapping = TextWrapping.Wrap, MaxLines = 20, TextTrimming = TextTrimming.CharacterEllipsis });
+            var tip = new ToolTip { Content = full, Placement = Microsoft.UI.Xaml.Controls.Primitives.PlacementMode.Bottom };
+            ToolTipService.SetToolTip(text, tip);
+        }
+
         var dismiss = new Button
         {
             Content = "",
