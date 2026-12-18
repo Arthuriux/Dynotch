@@ -10,8 +10,8 @@
   <data name="Tray_Show" xml:space="preserve"><value>Mostrar isla</value></data>
   <data name="Tray_Hide" xml:space="preserve"><value>Ocultar isla</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Configuración</value></data>
-  <data name="Tray_Pause" xml:space="preserve"><value>Pausar</value></data>
-  <data name="Tray_Resume" xml:space="preserve"><value>Reanudar</value></data>
+  <data name="Tray_Pause" xml:space="preserve"><value>No molestar</value></data>
+  <data name="Tray_Resume" xml:space="preserve"><value>Desactivar No molestar</value></data>
   <data name="Tray_Recording" xml:space="preserve"><value>Grabación</value></data>
   <data name="Tray_ScreenSearch" xml:space="preserve"><value>Buscar en pantalla</value></data>
   <data name="Tray_Transfer" xml:space="preserve"><value>Transferir archivo</value></data>
@@ -25,7 +25,7 @@
   <data name="Welcome_Start" xml:space="preserve"><value>Empezar</value></data>
   <data name="Welcome_Settings" xml:space="preserve"><value>Abrir configuración</value></data>
   <data name="Island_FirstRunHint" xml:space="preserve"><value>Acerca el cursor a la isla para comenzar.</value></data>
-  <data name="Island_Paused" xml:space="preserve"><value>En pausa</value></data>
+  <data name="Island_Paused" xml:space="preserve"><value>No molestar</value></data>
   <data name="Island_OpenSettings" xml:space="preserve"><value>Configuración</value></data>
   <data name="Island_HideIsland" xml:space="preserve"><value>Ocultar isla</value></data>
   <data name="Island_ClickForPanel" xml:space="preserve"><value>Haz clic para abrir el panel</value></data>
@@ -175,6 +175,10 @@
   <data name="Island_LineDelay_Desc" xml:space="preserve"><value>Más largo: pasar por encima camino a una pestaña nunca la abre. Más corto: se abre antes.</value></data>
   <data name="Island_YieldApps_EmptyListed" xml:space="preserve"><value>La lista está vacía: la isla no se aparta en ninguna app.</value></data>
   <data name="Island_YieldApps_EmptyExcept" xml:space="preserve"><value>La lista está vacía: la isla se aparta en todas las apps.</value></data>
+  <data name="Theme_Preview_Desc" xml:space="preserve"><value>Muestra la isla así unos segundos; mientras editas el tema conserva esa forma.</value></data>
+  <data name="Island_ResetSizes" xml:space="preserve"><value>Restaurar tamaños</value></data>
+  <data name="Island_ResetSizes_Desc" xml:space="preserve"><value>Anchos, altos, redondeado, margen, escala y opacidad vuelven a sus valores de fábrica. La posición, el estilo y el comportamiento no cambian.</value></data>
+  <data name="Island_ResetSizes_Button" xml:space="preserve"><value>Restaurar</value></data>
   <data name="Island_YieldApps" xml:space="preserve"><value>Apartarse sobre</value></data>
   <data name="Island_YieldApps_Desc" xml:space="preserve"><value>Qué apps, cuando su ventana está maximizada o en pantalla completa. Hay apps a pantalla completa a las que la isla no estorba: déjalas fuera.</value></data>
   <data name="YieldApps_Listed" xml:space="preserve"><value>Solo las apps de la lista</value></data>
@@ -262,6 +266,7 @@
   <data name="Notif_NewMessages" xml:space="preserve"><value>{0} mensajes nuevos</value></data>
   <data name="Notif_PreviewHidden" xml:space="preserve"><value>Nueva notificación</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notificaciones</value></data>
+  <data name="Panel_ShowPlayer" xml:space="preserve"><value>Mostrar el reproductor</value></data>
   <data name="Notif_ClearAll" xml:space="preserve"><value>Borrar todo</value></data>
   <data name="Notif_KeyboardHelp" xml:space="preserve"><value>Enter abre la app y Supr la descarta. También puedes deslizarla hacia un lado.</value></data>
   <data name="Notif_Dismiss" xml:space="preserve"><value>Descartar</value></data>

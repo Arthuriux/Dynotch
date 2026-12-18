@@ -76,6 +76,7 @@ public sealed partial class IslandWindow
             ExpandedSubtitle.FontSize = 12;
             ExpandedSubtitle.MaxLines = 2;
             SetExpandedFit(null);
+            FitExpandedTextToHeight();
             return;
         }
 
@@ -146,11 +147,52 @@ public sealed partial class IslandWindow
             var free = island.ExpandedHeight - 24 - (header * 1.4) - (title * 1.35) - (earlier.Length * body * 0.92 * 1.35);
             ExpandedSubtitle.MaxLines = Math.Clamp((int)(free / (body * 1.35)), 1, 4);
             SetExpandedFit(null);
+            FitExpandedTextToHeight();
             return;
         }
 
         ExpandedSubtitle.MaxLines = 3;
         SetExpandedFit(MeasureNotification(island.ExpandedWidth, island.CompactHeight, maxHeight));
+        FitExpandedTextToHeight();
+    }
+
+    /// <summary>
+    /// A low expanded island (e.g. 60 DIP) cut the second line of "Copiado" and similar messages and the icon: the
+    /// badge shrinks to the height, the message keeps as many lines as fit (at least one), then the app/time line and
+    /// earlier messages step aside, and open/dismiss sit side by side instead of stacked.
+    /// </summary>
+    private void FitExpandedTextToHeight()
+    {
+        var inner = ExpandedSize().Height - ExpandedInner.Padding.Top - ExpandedInner.Padding.Bottom;
+        if (inner <= 0)
+        {
+            return;
+        }
+
+        var badge = Math.Max(24, Math.Min(ExpandedBadge.Width, inner));
+        if (badge < ExpandedBadge.Width)
+        {
+            ExpandedBadge.CornerRadius = new CornerRadius(ExpandedBadge.CornerRadius.TopLeft * badge / ExpandedBadge.Width);
+            ExpandedBadge.Width = ExpandedBadge.Height = badge;
+        }
+
+        var title = ExpandedTitle.FontSize * 1.35;
+        var line = ExpandedSubtitle.FontSize * 1.35;
+        double Used() => title
+            + (ExpandedHeader.Visibility == Visibility.Visible ? ExpandedHeader.FontSize * 1.4 : 0)
+            + (ExpandedEarlier.Visibility == Visibility.Visible ? ExpandedEarlier.Children.Count * line * 0.92 : 0);
+        if (Used() + line > inner)
+        {
+            ExpandedEarlier.Visibility = Visibility.Collapsed;
+        }
+
+        if (Used() + line > inner)
+        {
+            ExpandedHeader.Visibility = Visibility.Collapsed;
+        }
+
+        ExpandedSubtitle.MaxLines = Math.Clamp((int)((inner - Used()) / line), 1, Math.Max(1, ExpandedSubtitle.MaxLines));
+        ExpandedNotifActions.Orientation = inner < 64 ? Orientation.Horizontal : Orientation.Vertical;
     }
 
     /// <summary>The expanded island's size before scaling: fitted to a notification, or as configured.</summary>
@@ -456,20 +498,40 @@ public sealed partial class IslandWindow
 
     private void OnClearNotifications(object sender, RoutedEventArgs e) => _ = _notifications?.DismissAllAsync();
 
+    private bool _panelHasMedia;
+
+    /// <summary>Narrow panel with a player and notifications: which of the two has the row.</summary>
+    private bool _panelShowNotifications;
+
+    private void OnPanelSwapClick(object sender, RoutedEventArgs e)
+    {
+        _panelShowNotifications = !_panelShowNotifications;
+        LayoutPanelCards();
+    }
+
     /// <summary>
     /// Arranges the panel cards: the player (if any) goes left; notifications take the next free slot;
-    /// the activity list and the widgets placeholder fill what is left.
+    /// the activity list and the widgets placeholder fill what is left. A narrow panel has no room for two cards
+    /// beside the player: alone, the player takes the whole row; with notifications, one of them takes the row and a
+    /// small button inside it (bell and count beside the song, a note beside "Clear all") switches to the other.
     /// </summary>
     private void LayoutPanelCards()
     {
-        var hasMedia = PanelMediaCard.Visibility == Visibility.Visible;
-        var hasNotifications = (_notifications?.Center.Count ?? 0) > 0;
-
-        PanelNotificationsCard.Visibility = hasNotifications ? Visibility.Visible : Visibility.Collapsed;
+        var hasMedia = _panelHasMedia;
+        var notificationCount = _notifications?.Center.Count ?? 0;
+        var hasNotifications = notificationCount > 0;
         ClearNotificationsButton.Visibility = hasNotifications ? Visibility.Visible : Visibility.Collapsed;
 
-        FrameworkElement left, right;
-        if (hasMedia)
+        FrameworkElement left;
+        FrameworkElement? right;
+        var swap = false;
+        if (hasMedia && _panelBodyNarrow)
+        {
+            swap = hasNotifications;
+            left = swap && _panelShowNotifications ? PanelNotificationsCard : PanelMediaCard;
+            right = null;
+        }
+        else if (hasMedia)
         {
             left = PanelMediaCard;
             right = hasNotifications ? PanelNotificationsCard : PanelActivityCard;
@@ -487,18 +549,27 @@ public sealed partial class IslandWindow
 
         foreach (var card in new FrameworkElement[] { PanelMediaCard, PanelNotificationsCard, PanelActivityCard, PanelWidgetsCard })
         {
-            if (card == left || card == right)
-            {
-                card.Visibility = Visibility.Visible;
-                Grid.SetColumn(card, card == left ? 0 : 1);
-            }
-            else if (card != PanelMediaCard)
-            {
-                card.Visibility = Visibility.Collapsed;
-            }
+            var shown = card == left || card == right;
+            card.Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
+            Grid.SetColumn(card, card == right ? 1 : 0);
+            Grid.SetColumnSpan(card, card == left && right is null ? 2 : 1);
         }
 
-        PanelBody.ColumnDefinitions[0].Width = new GridLength(hasMedia ? 1.45 : 1, GridUnitType.Star);
+        // The switch lives in the card that has the row: bell and count beside the song, a note beside "Clear all".
+        var toNotifications = swap && left == PanelMediaCard;
+        PanelToNotifications.Visibility = toNotifications ? Visibility.Visible : Visibility.Collapsed;
+        PanelToPlayer.Visibility = swap && left == PanelNotificationsCard ? Visibility.Visible : Visibility.Collapsed;
+        if (swap)
+        {
+            PanelNotificationCount.Text = notificationCount.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            var toList = $"{Loc.Get("Notif_Title")} ({notificationCount})";
+            AutomationProperties.SetName(PanelToNotifications, toList);
+            ToolTipService.SetToolTip(PanelToNotifications, toList);
+            AutomationProperties.SetName(PanelToPlayer, Loc.Get("Panel_ShowPlayer"));
+            ToolTipService.SetToolTip(PanelToPlayer, Loc.Get("Panel_ShowPlayer"));
+        }
+
+        PanelBody.ColumnDefinitions[0].Width = new GridLength(hasMedia && !swap ? 1.45 : 1, GridUnitType.Star);
         UpdateWidgetActivity();
     }
 }

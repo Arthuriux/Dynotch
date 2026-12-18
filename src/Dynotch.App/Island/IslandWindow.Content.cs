@@ -80,7 +80,10 @@ public sealed partial class IslandWindow
         PanelDate.Text = date;
 
         var paused = _interaction.IsPaused;
-        PauseButton.Content = paused ? "" : "";
+        // "Do not disturb": the island stops opening on hover and only shows urgent things. The moon is lit while it is on.
+        PauseButton.Content = "\uE708";
+        PauseButton.Opacity = paused ? 1 : 0.6;
+        PauseButton.Foreground = paused ? (Microsoft.UI.Xaml.Media.Brush)Root.Resources["IslandAccentBrush"] : (Microsoft.UI.Xaml.Media.Brush)Root.Resources["IslandPrimaryText"];
         var pauseLabel = Loc.Get(paused ? "Tray_Resume" : "Tray_Pause");
         ToolTipService.SetToolTip(PauseButton, pauseLabel);
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(PauseButton, pauseLabel);

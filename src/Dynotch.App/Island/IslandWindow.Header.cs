@@ -24,7 +24,7 @@ public sealed partial class IslandWindow
         [PanelButtons.Widgets] = ("Widgets_Title", ""),
         [PanelButtons.Files] = ("Shelf_Title", ""),
         [PanelButtons.Clipboard] = ("Clip_Title", ""),
-        [PanelButtons.Pause] = ("Tray_Pause", ""),
+        [PanelButtons.Pause] = ("Tray_Pause", "\uE708"),
         [PanelButtons.Hide] = ("Island_HideIsland", ""),
     };
 

@@ -13,7 +13,9 @@ namespace Dynotch.App.Settings.Pages;
 /// </summary>
 public abstract class SettingsPageBase : UserControl
 {
-    private readonly StackPanel _body = new() { Spacing = 4, Margin = new Thickness(36, 20, 36, 36), MaxWidth = 860, HorizontalAlignment = HorizontalAlignment.Stretch };
+    // Left-aligned next to the navigation, like Windows Settings: with Stretch + MaxWidth a maximized window centred the
+    // column and left a wide empty gap on its left.
+    private readonly StackPanel _body = new() { Spacing = 4, Margin = new Thickness(36, 20, 36, 36), MaxWidth = 1000, HorizontalAlignment = HorizontalAlignment.Left };
 
     protected SettingsPageBase(string titleKey)
     {
@@ -32,6 +34,9 @@ public abstract class SettingsPageBase : UserControl
             Margin = new Thickness(0, 0, 0, Compact ? 6 : 12),
         });
         Content = _scroller = new ScrollViewer { Content = _body, HorizontalScrollMode = ScrollMode.Disabled };
+        // Left alignment alone would size the column to its content: give it the page's width, up to the maximum.
+        _scroller.SizeChanged += (_, e) =>
+            _body.Width = Math.Max(0, Math.Min(_body.MaxWidth, e.NewSize.Width - _body.Margin.Left - _body.Margin.Right));
     }
 
     private readonly ScrollViewer _scroller;
@@ -72,6 +77,20 @@ public abstract class SettingsPageBase : UserControl
     protected static readonly TimeSpan PreviewHold = TimeSpan.FromSeconds(6);
 
     /// <summary>Shows the island in <paramref name="presentation"/> for a moment, so a size or look change is seen live.</summary>
+    /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>
+    protected static StackPanel PreviewButtons()
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var presentation in new[] { Dynotch.Core.Islands.IslandPresentation.Compact, Dynotch.Core.Islands.IslandPresentation.Expanded, Dynotch.Core.Islands.IslandPresentation.Panel })
+        {
+            var button = new Button { Content = Loc.Get($"Island_Preview_{presentation}") };
+            button.Click += (_, _) => PreviewIsland(presentation, PreviewHold);
+            row.Children.Add(button);
+        }
+
+        return row;
+    }
+
     protected static void PreviewIsland(Dynotch.Core.Islands.IslandPresentation presentation, TimeSpan? duration = null) =>
         App.Services.GetRequiredService<Dynotch.Core.Islands.IslandInteractionController>().Preview(presentation, duration ?? PreviewLinger);
 

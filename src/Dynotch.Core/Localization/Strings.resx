@@ -10,8 +10,8 @@
   <data name="Tray_Show" xml:space="preserve"><value>Show island</value></data>
   <data name="Tray_Hide" xml:space="preserve"><value>Hide island</value></data>
   <data name="Tray_Settings" xml:space="preserve"><value>Settings</value></data>
-  <data name="Tray_Pause" xml:space="preserve"><value>Pause</value></data>
-  <data name="Tray_Resume" xml:space="preserve"><value>Resume</value></data>
+  <data name="Tray_Pause" xml:space="preserve"><value>Do not disturb</value></data>
+  <data name="Tray_Resume" xml:space="preserve"><value>Turn off Do not disturb</value></data>
   <data name="Tray_Recording" xml:space="preserve"><value>Recording</value></data>
   <data name="Tray_ScreenSearch" xml:space="preserve"><value>Search screen</value></data>
   <data name="Tray_Transfer" xml:space="preserve"><value>Transfer file</value></data>
@@ -25,7 +25,7 @@
   <data name="Welcome_Start" xml:space="preserve"><value>Get started</value></data>
   <data name="Welcome_Settings" xml:space="preserve"><value>Open settings</value></data>
   <data name="Island_FirstRunHint" xml:space="preserve"><value>Move the cursor to the island to get started.</value></data>
-  <data name="Island_Paused" xml:space="preserve"><value>Paused</value></data>
+  <data name="Island_Paused" xml:space="preserve"><value>Do not disturb</value></data>
   <data name="Island_OpenSettings" xml:space="preserve"><value>Settings</value></data>
   <data name="Island_HideIsland" xml:space="preserve"><value>Hide island</value></data>
   <data name="Island_ClickForPanel" xml:space="preserve"><value>Click to open the panel</value></data>
@@ -175,6 +175,10 @@
   <data name="Island_LineDelay_Desc" xml:space="preserve"><value>Longer: passing over it towards a tab never opens it. Shorter: it opens sooner.</value></data>
   <data name="Island_YieldApps_EmptyListed" xml:space="preserve"><value>The list is empty: the island does not step aside over any app.</value></data>
   <data name="Island_YieldApps_EmptyExcept" xml:space="preserve"><value>The list is empty: the island steps aside over every app.</value></data>
+  <data name="Theme_Preview_Desc" xml:space="preserve"><value>Shows the island that way for a few seconds; while you edit the theme it keeps that shape.</value></data>
+  <data name="Island_ResetSizes" xml:space="preserve"><value>Restore sizes</value></data>
+  <data name="Island_ResetSizes_Desc" xml:space="preserve"><value>Widths, heights, rounding, margin, scale and opacity go back to their defaults. Position, style and behaviour stay as they are.</value></data>
+  <data name="Island_ResetSizes_Button" xml:space="preserve"><value>Restore</value></data>
   <data name="Island_YieldApps" xml:space="preserve"><value>Step aside over</value></data>
   <data name="Island_YieldApps_Desc" xml:space="preserve"><value>Which apps, when their window is maximized or full screen. Some full-screen apps do not get in the way: leave them out.</value></data>
   <data name="YieldApps_Listed" xml:space="preserve"><value>Only the apps in the list</value></data>
@@ -262,6 +266,7 @@
   <data name="Notif_NewMessages" xml:space="preserve"><value>{0} new messages</value></data>
   <data name="Notif_PreviewHidden" xml:space="preserve"><value>New notification</value></data>
   <data name="Notif_Title" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Panel_ShowPlayer" xml:space="preserve"><value>Show the player</value></data>
   <data name="Notif_ClearAll" xml:space="preserve"><value>Clear all</value></data>
   <data name="Notif_KeyboardHelp" xml:space="preserve"><value>Enter opens the app, Delete dismisses. You can also swipe it aside.</value></data>
   <data name="Notif_Dismiss" xml:space="preserve"><value>Dismiss</value></data>

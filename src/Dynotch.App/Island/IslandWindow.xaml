@@ -162,26 +162,27 @@
                     </Grid>
 
                     <!-- Media -->
-                    <Grid x:Name="ExpandedMedia" ColumnSpacing="14" Visibility="Collapsed">
+                    <Grid x:Name="ExpandedMedia" ColumnSpacing="14" Visibility="Collapsed" Background="Transparent"
+                          SizeChanged="OnExpandedMediaSizeChanged" PointerWheelChanged="OnExpandedMediaWheel">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <Border Width="64" Height="64" CornerRadius="12" Background="{StaticResource IslandBadgeBrush}" VerticalAlignment="Center">
+                        <Border x:Name="ExpandedArtBox" Width="64" Height="64" CornerRadius="12" Background="{StaticResource IslandBadgeBrush}" VerticalAlignment="Center">
                             <Grid>
                                 <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xE8D6;" FontSize="22" Opacity="0.6"
                                            HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource IslandPrimaryText}" />
                                 <Image x:Name="ExpandedArt" Stretch="UniformToFill" />
                             </Grid>
                         </Border>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                        <StackPanel x:Name="ExpandedMediaText" Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                             <island:MarqueeText x:Name="ExpandedMediaTitle" FontSize="14" IsSemiBold="True" Foreground="{StaticResource IslandPrimaryText}" />
                             <island:MarqueeText x:Name="ExpandedMediaArtist" FontSize="12" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" />
                             <ProgressBar x:Name="ExpandedMediaProgress" Minimum="0" Maximum="1" Margin="0,9,0,0" MinHeight="3"
                                          Foreground="{StaticResource IslandAccentBrush}" Background="{StaticResource IslandButtonBrush}" />
                         </StackPanel>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                        <StackPanel x:Name="ExpandedMediaControls" Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
                             <Button x:Name="ExpandedPrevious" Style="{StaticResource IslandMediaButton}" Content="&#xE892;" Click="OnMediaPrevious" />
                             <Button x:Name="ExpandedPlayPause" Style="{StaticResource IslandMediaPrimaryButton}" Content="&#xE768;" Click="OnMediaPlayPause" />
                             <Button x:Name="ExpandedNext" Style="{StaticResource IslandMediaButton}" Content="&#xE893;" Click="OnMediaNext" />
@@ -308,7 +309,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <Grid ColumnSpacing="12">
+                    <Grid x:Name="PanelHeaderGrid" ColumnSpacing="12" SizeChanged="OnPanelHeaderSizeChanged">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -344,7 +345,7 @@
                             <Button x:Name="WidgetsButton" Style="{StaticResource IslandIconButton}" Content="&#xF0E2;" Click="OnWidgetsViewClick" />
                             <Button x:Name="FilesButton" Style="{StaticResource IslandIconButton}" Content="&#xE8B7;" Click="OnFilesViewClick" />
                             <Button x:Name="ClipboardButton" Style="{StaticResource IslandIconButton}" Content="&#xE77F;" Click="OnClipboardViewClick" />
-                            <Button x:Name="PauseButton" Style="{StaticResource IslandIconButton}" Content="&#xE769;" Click="OnPauseClick" />
+                            <Button x:Name="PauseButton" Style="{StaticResource IslandIconButton}" Content="&#xE708;" Click="OnPauseClick" />
                             <Button x:Name="MoreButton" Style="{StaticResource IslandIconButton}" Content="&#xE712;" Click="OnMoreClick"
                                     Visibility="Collapsed" />
                             <Button x:Name="SettingsButton" Style="{StaticResource IslandIconButton}" Content="&#xE713;" Click="OnSettingsClick"
@@ -365,7 +366,9 @@
                     <Grid x:Name="PanelTimers" Grid.Row="1" RowSpacing="10" Visibility="Collapsed" />
 
                     <!-- Control center (built in code: volume, output, brightness, toggles, system actions) -->
-                    <Grid x:Name="PanelControl" Grid.Row="1" RowSpacing="8" Visibility="Collapsed" />
+                    <ScrollViewer x:Name="PanelControlScroll" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollMode="Disabled" SizeChanged="OnPanelControlSizeChanged">
+                        <Grid x:Name="PanelControl" RowSpacing="8" />
+                    </ScrollViewer>
 
                     <!-- Tasks and notes (built in code: Today / Upcoming / Completed, notes with search, color and pin) -->
                     <Grid x:Name="PanelNotes" Grid.Row="1" RowSpacing="8" Visibility="Collapsed" />
@@ -424,7 +427,7 @@
                         </ScrollViewer>
                     </Grid>
 
-                    <Grid x:Name="PanelBody" Grid.Row="1" ColumnSpacing="14">
+                    <Grid x:Name="PanelBody" Grid.Row="1" ColumnSpacing="14" SizeChanged="OnPanelBodySizeChanged">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
@@ -459,11 +462,22 @@
                                         <island:MarqueeText x:Name="PanelMediaArtist" FontSize="12" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" />
                                         <island:MarqueeText x:Name="PanelMediaSource" FontSize="11" IsSemiBold="False" Foreground="{StaticResource IslandSecondaryText}" Opacity="0.8" />
                                     </StackPanel>
-                                    <StackPanel x:Name="PanelSideButtons" Grid.Column="2" VerticalAlignment="Top" Spacing="2">
-                                        <Button x:Name="PanelIdentifySong" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
-                                                Click="OnIdentifySong" />
-                                        <Button x:Name="PanelLyricsButton" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D2;"
-                                                Click="OnLyricsViewClick" />
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Top" Spacing="2">
+                                        <!-- Narrow panel with notifications waiting: bell and count, switches the row to them -->
+                                        <Button x:Name="PanelToNotifications" Height="26" Padding="8,0" Margin="8,0,0,0" CornerRadius="13" BorderThickness="0"
+                                                HorizontalAlignment="Right" Visibility="Collapsed" Background="{StaticResource IslandButtonBrush}" Click="OnPanelSwapClick">
+                                            <StackPanel Orientation="Horizontal" Spacing="5">
+                                                <TextBlock FontFamily="{StaticResource IconFont}" Text="&#xEA8F;" FontSize="12" VerticalAlignment="Center"
+                                                           Foreground="{StaticResource IslandPrimaryText}" />
+                                                <TextBlock x:Name="PanelNotificationCount" FontSize="11.5" VerticalAlignment="Center" Foreground="{StaticResource IslandAccentBrush}" />
+                                            </StackPanel>
+                                        </Button>
+                                    <StackPanel x:Name="PanelSideButtons" VerticalAlignment="Top" Spacing="2">
+                                            <Button x:Name="PanelIdentifySong" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
+                                                    Click="OnIdentifySong" />
+                                            <Button x:Name="PanelLyricsButton" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D2;"
+                                                    Click="OnLyricsViewClick" />
+                                        </StackPanel>
                                     </StackPanel>
                                 </Grid>
                                 <Slider x:Name="PanelSeek" Grid.Row="2" Minimum="0" Maximum="1" StepFrequency="0.001"
@@ -508,10 +522,18 @@
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
-                                <Grid>
+                                <Grid ColumnSpacing="6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Narrow panel with a player: back to it -->
+                                    <Button x:Name="PanelToPlayer" Grid.Column="1" Style="{StaticResource IslandSmallMediaButton}" Content="&#xE8D6;"
+                                            Visibility="Collapsed" Click="OnPanelSwapClick" />
                                     <TextBlock Text="{l:Loc Key=Notif_Title}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center"
-                                               Foreground="{StaticResource IslandSecondaryText}" />
-                                    <Button x:Name="ClearNotificationsButton" Content="{l:Loc Key=Notif_ClearAll}" HorizontalAlignment="Right"
+                                               TextTrimming="CharacterEllipsis" MaxLines="1" Foreground="{StaticResource IslandSecondaryText}" />
+                                    <Button x:Name="ClearNotificationsButton" Grid.Column="2" Content="{l:Loc Key=Notif_ClearAll}" HorizontalAlignment="Right"
                                             Padding="8,2" MinHeight="0" FontSize="11" Background="Transparent" BorderThickness="0"
                                             Foreground="{StaticResource IslandSecondaryText}" Click="OnClearNotifications" />
                                 </Grid>

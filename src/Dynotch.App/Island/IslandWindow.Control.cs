@@ -1,6 +1,7 @@
 using Dynotch.Core.Abstractions;
 using Dynotch.Core.ControlCenter;
 using Dynotch.Core.Localization;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
@@ -27,6 +28,9 @@ public sealed partial class IslandWindow
     private readonly Dictionary<string, (Button Button, TextBlock Glyph)> _controlTiles = [];
     private bool _settingControlValues;
     private int _controlRefresh;
+    private readonly List<TextBlock> _controlTileLabels = [];
+    private readonly List<Grid> _controlSliderRows = [];
+    private bool? _controlCompact;
 
     private void InitializeControlCenter(ControlCenterModule control)
     {
@@ -190,9 +194,46 @@ public sealed partial class IslandWindow
         PanelControl.Children.Add(actions);
     }
 
+    /// <summary>Below this height (DIP) the page switches to its compact form.</summary>
+    private const double ControlCompactBelow = 200;
+
+    /// <summary>
+    /// A low panel cut the toggles and hid the power/shortcut row. The page sits in a vertical scroller, and when
+    /// short it goes compact: icon-only toggles (their name stays in the tooltip), thinner slider rows, tighter rows.
+    /// </summary>
+    private void OnPanelControlSizeChanged(object sender, SizeChangedEventArgs e) =>
+        SetControlCompact(e.NewSize.Height < ControlCompactBelow);
+
+    private void SetControlCompact(bool compact)
+    {
+        if (_controlCompact == compact)
+        {
+            return;
+        }
+
+        _controlCompact = compact;
+        _log.LogDebug("Control center {Layout} layout.", compact ? "compact" : "full");
+        PanelControl.RowSpacing = compact ? 4 : 8;
+        foreach (var label in _controlTileLabels)
+        {
+            label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        }
+
+        foreach (var (tile, _) in _controlTiles.Values)
+        {
+            tile.Height = compact ? 38 : 58;
+        }
+
+        foreach (var row in _controlSliderRows)
+        {
+            row.Height = compact ? 30 : 34;
+        }
+    }
+
     private Grid SliderRow(out Button icon, out Slider slider, out TextBlock value, string glyph, string iconKey)
     {
         var row = new Grid { ColumnSpacing = 10, Height = 34 };
+        _controlSliderRows.Add(row);
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(40) });
@@ -233,9 +274,9 @@ public sealed partial class IslandWindow
             HorizontalAlignment = HorizontalAlignment.Center,
             Foreground = (Brush)Root.Resources["IslandPrimaryText"],
         };
-        var content = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center };
+        var content = new StackPanel { Spacing = 4, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         content.Children.Add(icon);
-        content.Children.Add(new TextBlock
+        var label = new TextBlock
         {
             Text = Loc.Get(key),
             FontSize = 10.5,
@@ -243,7 +284,9 @@ public sealed partial class IslandWindow
             TextTrimming = TextTrimming.CharacterEllipsis,
             HorizontalAlignment = HorizontalAlignment.Center,
             Foreground = (Brush)Root.Resources["IslandPrimaryText"],
-        });
+        };
+        content.Children.Add(label);
+        _controlTileLabels.Add(label);
         var tile = new Button
         {
             Content = content,

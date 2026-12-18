@@ -58,6 +58,19 @@ public sealed class IslandPage : SettingsPageBase
         Card("Island_Margin", margin, "Island_Margin_Desc");
         Card("Island_Scale", SliderFor(0.75, 1.5, 0.05, i.Scale, v => UpdateIsland(s => s with { Scale = v }, null), "0.00"));
         Card("Island_Opacity", SliderFor(0.4, 1, 0.01, i.Opacity, v => UpdateIsland(s => s with { Opacity = v }, null), "0.00"), "Island_Opacity_Desc");
+        Card("Island_ResetSizes", ActionButton("Island_ResetSizes_Button", () =>
+        {
+            // Sizes and shape only: position, style, monitor and behaviour stay as they are.
+            var d = new IslandSettings();
+            UpdateIsland(s => s with
+            {
+                CompactWidth = d.CompactWidth, CompactHeight = d.CompactHeight,
+                ExpandedWidth = d.ExpandedWidth, ExpandedHeight = d.ExpandedHeight,
+                PanelWidth = d.PanelWidth, PanelHeight = d.PanelHeight,
+                CornerRadius = d.CornerRadius, Margin = d.Margin, Scale = d.Scale, Opacity = d.Opacity,
+            }, IslandPresentation.Panel);
+            RequestReload(); // the sliders show the restored values
+        }), "Island_ResetSizes_Desc");
 
         var n = Current.Interaction;
         Header("Interaction_Header");
@@ -338,20 +351,6 @@ public sealed class IslandPage : SettingsPageBase
         Fill(string.IsNullOrWhiteSpace(i.LineColor) ? accent : i.LineColor);
         Card("Island_LineColor", host, "Island_LineColor_Desc");
         Card("Island_LineDelay", Number(0, 3000, 50, i.LineDelayMs, v => UpdateIsland(s => s with { LineDelayMs = (int)v })), "Island_LineDelay_Desc");
-    }
-
-    /// <summary>Compacto / Expandido / Panel: shows the island that way for a few seconds.</summary>
-    private static StackPanel PreviewButtons()
-    {
-        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
-        foreach (var presentation in new[] { IslandPresentation.Compact, IslandPresentation.Expanded, IslandPresentation.Panel })
-        {
-            var button = new Button { Content = Loc.Get($"Island_Preview_{presentation}") };
-            button.Click += (_, _) => PreviewIsland(presentation, PreviewHold);
-            row.Children.Add(button);
-        }
-
-        return row;
     }
 
     /// <summary>

@@ -149,8 +149,18 @@ public sealed partial class IslandWindow
             _taskFilters.Children.Add(button);
         }
 
-        Grid.SetColumn(_taskFilters, 1);
-        toolbar.Children.Add(_taskFilters);
+        // In a narrow panel the filters ran over the Tasks/Notes tabs: they now clip and scroll sideways instead.
+        var filterScroller = new ScrollViewer
+        {
+            Content = _taskFilters,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            HorizontalScrollMode = ScrollMode.Enabled,
+            VerticalScrollMode = ScrollMode.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        };
+        Grid.SetColumn(filterScroller, 1);
+        toolbar.Children.Add(filterScroller);
 
         _noteSearch = new TextBox
         {

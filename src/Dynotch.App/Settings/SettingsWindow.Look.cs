@@ -387,7 +387,26 @@ internal sealed partial class AlwaysActiveBackdrop(Func<ISystemBackdropControlle
     {
         // No base call: the base applies the default configuration to the default controller, which this backdrop
         // does not use, and throws ArgumentException ("target") for a target it does not know.
-        Follow(GetDefaultSystemBackdropConfiguration(target, xamlRoot));
+        // GetDefaultSystemBackdropConfiguration throws the same for this target, so the theme comes from the content.
+        if (_configuration is null)
+        {
+            return;
+        }
+
+        try
+        {
+            Follow(GetDefaultSystemBackdropConfiguration(target, xamlRoot));
+        }
+        catch (ArgumentException)
+        {
+            _configuration.Theme = (xamlRoot?.Content as FrameworkElement)?.ActualTheme switch
+            {
+                ElementTheme.Light => SystemBackdropTheme.Light,
+                ElementTheme.Dark => SystemBackdropTheme.Dark,
+                _ => SystemBackdropTheme.Default,
+            };
+            _configuration.IsInputActive = true;
+        }
     }
 
     private void Follow(SystemBackdropConfiguration defaults)

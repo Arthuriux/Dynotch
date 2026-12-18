@@ -34,6 +34,7 @@ public sealed class AppearancePage : SettingsPageBase
         Paragraph(Loc.Get("Theme_EditorHint"));
         Add(_preview);
         UpdatePreview();
+        Card("Island_Preview", PreviewButtons(), "Theme_Preview_Desc");
 
         var name = new TextBox { Text = _draft.BuiltIn ? _draft.Name + " +" : _draft.Name, Width = 240, MaxLength = IslandTheme.MaxNameLength };
         name.TextChanged += (_, _) => _draft = _draft with { Name = name.Text };
@@ -51,7 +52,9 @@ public sealed class AppearancePage : SettingsPageBase
         Card("Theme_Bounce", SliderFor(0.5, 1, 0.02, _draft.Bounce, v => EditLive(t => t with { Bounce = v }), "0.00"), "Theme_Bounce_Desc");
         Card("Theme_Font", Combo(IslandTheme.Fonts.Select(f => (f, f)), _draft.FontFamily, f => Edit(t => t with { FontFamily = f })));
 
+        // Two short rows (edit / file) instead of one long row in a horizontal scroller, whose scroll bar sat over the buttons.
         var actions = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 12, 0, 0) };
+        var files = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
         var save = ActionButton("Theme_Save", () => _ = SaveAsync());
         save.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
         actions.Children.Add(save);
@@ -60,8 +63,8 @@ public sealed class AppearancePage : SettingsPageBase
             _themes.EndPreview();
             RequestReload();
         }));
-        actions.Children.Add(ActionButton("Theme_Export", () => _ = ExportAsync()));
-        actions.Children.Add(ActionButton("Theme_Import", () => _ = ImportAsync()));
+        files.Children.Add(ActionButton("Theme_Export", () => _ = ExportAsync()));
+        files.Children.Add(ActionButton("Theme_Import", () => _ = ImportAsync()));
         actions.Children.Add(ActionButton("Theme_Restore", () =>
         {
             _themes.RestoreDefault();
@@ -72,7 +75,8 @@ public sealed class AppearancePage : SettingsPageBase
             actions.Children.Add(ActionButton("Theme_Delete", () => _ = DeleteAsync()));
         }
 
-        Add(new ScrollViewer { Content = actions, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollMode = ScrollMode.Auto, VerticalScrollMode = ScrollMode.Disabled });
+        Add(actions);
+        Add(files);
         Add(_status);
 
         // Animations (spec §4, §47).
@@ -200,19 +204,19 @@ public sealed class AppearancePage : SettingsPageBase
 
     // ------------------------------------------------------------------ editor
 
+    /// <summary>
+    /// Any edit is live on the island, which also opens for a moment in the shape being previewed (the one chosen with
+    /// the preview buttons, expanded otherwise) so the change is seen on it, not only in the sample.
+    /// </summary>
     private void Edit(Func<IslandTheme, IslandTheme> change)
     {
         _draft = change(_draft).Normalize();
-        _themes.Preview(_draft); // live on the island
+        _themes.Preview(_draft);
         UpdatePreview();
-    }
-
-    /// <summary>A slider edit: also opens the island for a moment so the change is seen on it, not only in the sample.</summary>
-    private void EditLive(Func<IslandTheme, IslandTheme> change)
-    {
-        Edit(change);
         PreviewIsland(CurrentPreview);
     }
+
+    private void EditLive(Func<IslandTheme, IslandTheme> change) => Edit(change);
 
     private void UpdatePreview()
     {

@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.25.0] — 2026-12-18 · Se adapta a cualquier tamaño
+
+### Añadido
+- Configuración → Isla: botón para restaurar los tamaños (anchos, altos, redondeado, margen, escala y opacidad) sin
+  cambiar la posición, el estilo ni el comportamiento.
+- Editor de tema: al cambiar un color, la fuente u otro valor, la isla real se abre unos segundos para verlo, en la
+  forma elegida con los botones Compacta, Expandida o Panel.
+- Panel angosto con música y notificaciones: una campana con el número de notificaciones, dentro de la tarjeta de
+  música, cambia a la lista; una nota musical vuelve al reproductor.
+
+### Cambiado
+- "Pausar" la isla ahora se llama "No molestar" y usa una luna, que se enciende mientras está activo.
+- La portada de la música conserva la forma de la imagen, así que las miniaturas de video ya no se recortan en
+  cuadrado, y en la isla expandida crece o se encoge con el alto.
+- Isla expandida angosta: los controles de música pasan a una segunda fila; si tampoco hay alto, queda solo reproducir
+  y la rueda del ratón cambia de canción.
+- Panel bajo: los botones de letras e identificar canción vuelven, en la fila de controles.
+- Panel angosto: el reproductor ocupa toda la fila, la hora usa una letra más chica y la fecha se oculta.
+- Centro de control: con poco alto, los botones quedan solo con icono y la página se desplaza.
+- Los widgets aprovechan el ancho de su tarjeta y ya no crecen sin límite en paneles grandes.
+- Configuración: el contenido queda junto al menú también con la ventana maximizada.
+
+### Corregido
+- Los avisos de la isla expandida (Copiado, notificaciones…) se ajustan al alto en vez de cortarse.
+- Temporizadores y Tareas: en paneles angostos los botones ya no se enciman.
+- Encabezado de Notificaciones: el título y "Borrar todo" ya no se enciman.
+- Apariencia: la barra de desplazamiento ya no tapa los botones del editor de tema.
+- Error que se registraba al abrir la ventana de configuración.
+
 ## [0.24.1] — 2026-12-14 · Panel más compacto
 
 ### Añadido

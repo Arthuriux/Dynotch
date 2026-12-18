@@ -49,10 +49,27 @@ public abstract class WidgetView : IWidget
 
     private readonly Grid _content = new() { Width = NominalWidth, Height = NominalHeight };
 
+    /// <summary>Largest zoom on the nominal design: past it a big panel showed giant text and icons.</summary>
+    public const double MaxScale = 1.5;
+
     protected WidgetView(WidgetContext context)
     {
         Context = context;
-        View = new Viewbox { Stretch = Stretch.Uniform, Child = _content };
+        var box = new Viewbox { Stretch = Stretch.Uniform, Child = _content, MaxHeight = NominalHeight * MaxScale };
+        var host = new Grid { Children = { box } };
+        // The design keeps its height and widens to the cell's shape (up to twice as wide), so a short, wide cell
+        // isn't a small box with empty sides, and the zoom is capped so a tall panel doesn't blow the widget up.
+        host.SizeChanged += (_, e) =>
+        {
+            if (e.NewSize.Height <= 0 || e.NewSize.Width <= 0)
+            {
+                return;
+            }
+
+            var scale = Math.Min(e.NewSize.Height / NominalHeight, MaxScale);
+            _content.Width = Math.Clamp(e.NewSize.Width / scale, NominalWidth, NominalWidth * 2);
+        };
+        View = host;
     }
 
     protected WidgetContext Context { get; }

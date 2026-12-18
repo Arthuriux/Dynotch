@@ -51,7 +51,7 @@ public sealed partial class IslandWindow
         PanelWidgets.Visibility = view == PanelPage.Widgets ? Visibility.Visible : Visibility.Collapsed;
         PanelRecord.Visibility = view == PanelPage.Record ? Visibility.Visible : Visibility.Collapsed;
         PanelTimers.Visibility = view == PanelPage.Timers ? Visibility.Visible : Visibility.Collapsed;
-        PanelControl.Visibility = view == PanelPage.Control ? Visibility.Visible : Visibility.Collapsed;
+        PanelControlScroll.Visibility = view == PanelPage.Control ? Visibility.Visible : Visibility.Collapsed;
         PanelNotes.Visibility = view == PanelPage.Notes ? Visibility.Visible : Visibility.Collapsed;
         PanelLyrics.Visibility = view == PanelPage.Lyrics ? Visibility.Visible : Visibility.Collapsed;
         PanelWelcome.Visibility = view == PanelPage.Welcome ? Visibility.Visible : Visibility.Collapsed;

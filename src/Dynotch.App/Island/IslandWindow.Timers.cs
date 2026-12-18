@@ -191,7 +191,15 @@ public sealed partial class IslandWindow
         countdown.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         countdown.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _timerPresets = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6, VerticalAlignment = VerticalAlignment.Center };
-        countdown.Children.Add(_timerPresets);
+        // In a narrow panel the presets ran under the minutes box: they now clip and scroll sideways instead.
+        countdown.Children.Add(new ScrollViewer
+        {
+            Content = _timerPresets,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden,
+            HorizontalScrollMode = ScrollMode.Enabled,
+            VerticalScrollMode = ScrollMode.Disabled,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+        });
         _timerMinutes = new NumberBox
         {
             Minimum = 1,
@@ -247,6 +255,16 @@ public sealed partial class IslandWindow
         Grid.SetColumn(alarm, 3);
         tools.Children.Add(alarm);
         PanelTimers.Children.Add(tools);
+        // Narrow panel: the tool buttons keep only their icon (the name stays in the tooltip), leaving the alarm time room.
+        _timerToolLabels.AddRange(new[] { start, stopwatch, pomodoro, alarm }.Select(b => (TextBlock)((StackPanel)b.Content).Children[1]));
+        PanelTimers.SizeChanged += (_, e) =>
+        {
+            var narrow = e.NewSize.Width < TimerLabelsBelow;
+            foreach (var label in _timerToolLabels)
+            {
+                label.Visibility = narrow ? Visibility.Collapsed : Visibility.Visible;
+            }
+        };
 
         // Row 2: active timers.
         _timerList = new StackPanel { Spacing = 6 };
@@ -284,8 +302,13 @@ public sealed partial class IslandWindow
             Background = (Brush)Root.Resources["IslandCardBrush"],
         };
         AutomationProperties.SetName(button, text);
+        ToolTipService.SetToolTip(button, text);
         return button;
     }
+
+    /// <summary>Width (DIP) of the timers page below which its tool buttons show only their icon.</summary>
+    private const double TimerLabelsBelow = 560;
+    private readonly List<TextBlock> _timerToolLabels = [];
 
     private void RefreshTimersPage()
     {

@@ -37,7 +37,7 @@ public sealed partial class IslandWindow
         PrivacyCamDot.Visibility = cam ? Visibility.Visible : Visibility.Collapsed;
 
         PanelPrivacy.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-        PanelDate.Visibility = any ? Visibility.Collapsed : Visibility.Visible;
+        PanelDate.Visibility = any || _panelHeaderNarrow ? Visibility.Collapsed : Visibility.Visible;
         PanelPrivacyMic.Visibility = PrivacyMicDot.Visibility;
         PanelPrivacyCam.Visibility = PrivacyCamDot.Visibility;
         var apps = active.Select(u => u.AppName).Distinct(StringComparer.CurrentCultureIgnoreCase).ToList();

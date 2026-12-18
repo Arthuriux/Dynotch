@@ -70,7 +70,7 @@ public sealed partial class IslandWindow
             ? Visibility.Collapsed
             : Visibility.Visible;
 
-        PanelMediaCard.Visibility = media is not null ? Visibility.Visible : Visibility.Collapsed;
+        _panelHasMedia = media is not null;
         LayoutPanelCards();
 
         if (media is null)
@@ -90,7 +90,8 @@ public sealed partial class IslandWindow
 
         var progress = media.Progress(now);
         ExpandedMediaProgress.Value = progress;
-        ExpandedMediaProgress.Visibility = media.HasTimeline ? Visibility.Visible : Visibility.Collapsed;
+        _expandedHasTimeline = media.HasTimeline;
+        ExpandedMediaProgress.Visibility = media.HasTimeline && _expandedProgressFits ? Visibility.Visible : Visibility.Collapsed;
 
         var canSeek = media.HasTimeline && media.Can(MediaCapabilities.Seek);
         PanelSeek.IsEnabled = canSeek;
@@ -145,11 +146,20 @@ public sealed partial class IslandWindow
         }
 
         _artBytes = bytes;
-        var image = await ImageDecoder.DecodeAsync(bytes, 160);
+        var image = await ImageDecoder.DecodeAsync(bytes, 320);
         if (ReferenceEquals(bytes, _artBytes))
         {
             ExpandedArt.Source = image;
             PanelArt.Source = image;
+            // Video thumbnails are wide: the expanded cover takes their shape instead of cropping them to a square.
+            _artAspect = image is { PixelWidth: > 0, PixelHeight: > 0 }
+                ? Math.Clamp((double)image.PixelWidth / image.PixelHeight, 1, 16.0 / 9)
+                : 1;
+            ApplyExpandedMediaLayout(ExpandedMedia.ActualWidth, ExpandedMedia.ActualHeight);
+            if (_mediaLayout is { } layout)
+            {
+                SizeMediaArt(layout, PanelMediaCard.ActualHeight);
+            }
         }
     }
 
