@@ -85,7 +85,7 @@ public sealed partial class IslandWindow : Window
         _surface = new IslandSurface(SurfaceHost, ContentHost);
         _monitors = new MonitorTracker(_displays, _dispatcher, Hwnd);
         _monitors.CandidateChanged += (_, _) => ScheduleRelayout();
-        _topmost = new TopmostKeeper(Hwnd);
+        _topmost = new TopmostKeeper(Hwnd, log: message => _log.LogInformation("{Message}", message));
         InitializeYield();
 
         _regionTimer = CreateTimer(() => SetRegion(_pendingRegion));
@@ -599,6 +599,9 @@ public sealed partial class IslandWindow : Window
             case Native.WM_SETTINGCHANGE when (uint)e.WParam == Platform.SystemAccessibility.SPI_SETHIGHCONTRAST:
                 _dispatcher.TryEnqueue(() => ApplyTheme(relayout: true));
                 break;
+            case WM_WINDOWPOSCHANGED or WM_STYLECHANGED:
+                _topmost?.CheckSoon(); // null while the window is being set up
+                break;
             case WM_TIMECHANGE:
                 _dispatcher.TryEnqueue(RefreshContent);
                 break;
@@ -606,6 +609,7 @@ public sealed partial class IslandWindow : Window
     }
 
     private const uint WM_TIMECHANGE = 0x001E;
+    private const uint WM_WINDOWPOSCHANGED = 0x0047, WM_STYLECHANGED = 0x007D;
 
     private DispatcherQueueTimer CreateTimer(Action onTick)
     {

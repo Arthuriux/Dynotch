@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.25.1] — 2026-12-27 · La isla vuelve a quedar encima
+
+### Corregido
+- La isla podía quedarse detrás de las ventanas hasta reiniciar Dynotch: a veces Windows le quitaba "siempre encima" y
+  aceptaba la petición de devolverlo sin aplicarla. Ahora Dynotch comprueba que se aplicó y, si no, lo restaura.
+- Una ventana "siempre encima" que aparecía sin activarse (superposiciones de juegos, herramientas) tapaba la isla
+  hasta cambiar de ventana. Ahora la isla vuelve arriba enseguida, sin tomar el foco.
+
 ## [0.25.0] — 2026-12-18 · Se adapta a cualquier tamaño
 
 ### Añadido
