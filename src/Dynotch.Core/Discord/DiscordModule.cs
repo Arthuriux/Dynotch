@@ -62,6 +62,8 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
     public const string TokenSecret = "discord.token";
     private static readonly string[] Scopes = ["rpc", "rpc.voice.read", "rpc.voice.write", "identify"];
     private static readonly TimeSpan CommandTimeout = TimeSpan.FromSeconds(15);
+    /// <summary>A name stays this long after the person stops: Discord reports every pause between words.</summary>
+    public static readonly TimeSpan TalkingHold = TimeSpan.FromMilliseconds(1200);
     private static readonly TimeSpan AuthorizeTimeout = TimeSpan.FromMinutes(2);
 
     private readonly IDiscordTransport _transport;
@@ -77,6 +79,9 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
     private readonly HashSet<string> _speaking = new(StringComparer.Ordinal);
     private readonly Dictionary<string, DiscordMember> _members = new(StringComparer.Ordinal);
     private readonly object _gate = new();
+    private readonly List<(string Id, DateTimeOffset? Until)> _talking = []; // in the order they started
+    private string? _selfId;
+    private ITimer? _talkingTimer;
     private Stream? _stream;
     private CancellationTokenSource? _cts;
     private TaskCompletionSource<bool>? _ready;
@@ -397,6 +402,7 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
             _guildName = guildName;
             _members.Clear();
             _speaking.Clear();
+            _talking.Clear();
             foreach (var m in channel?.Members ?? [])
             {
                 _members[m.Id] = m;
@@ -443,6 +449,7 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
                     {
                         _members.Remove(gone.Id);
                         _speaking.Remove(gone.Id);
+                        _talking.RemoveAll(t => t.Id == gone.Id);
                     }
                 }
 
@@ -453,6 +460,17 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
                 {
                     lock (_gate)
                     {
+                        var at = _talking.FindIndex(t => t.Id == userId);
+                        DateTimeOffset? until = evt == "SPEAKING_START" ? null : _time.GetUtcNow() + TalkingHold;
+                        if (at >= 0)
+                        {
+                            _talking[at] = (userId, until);
+                        }
+                        else if (until is null)
+                        {
+                            _talking.Add((userId, null));
+                        }
+
                         if (evt == "SPEAKING_START")
                         {
                             _speaking.Add(userId);
@@ -482,11 +500,18 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
         DiscordVoiceSnapshot? voice;
         lock (_gate)
         {
+            var now = _time.GetUtcNow();
+            _talking.RemoveAll(t => t.Until <= now);
+            ScheduleTalkingEnd(now);
             voice = _channelId is null
                 ? null
                 : new DiscordVoiceSnapshot(_channelId, _channelName ?? "Voice", _guildName,
                     _members.Values.OrderByDescending(m => m.Speaking).ThenBy(m => m.Name, StringComparer.CurrentCultureIgnoreCase).ToArray(),
-                    _selfMute, _selfDeaf);
+                    _selfMute, _selfDeaf)
+                {
+                    Talking = _talking.Where(t => t.Id != _selfId && _members.ContainsKey(t.Id)).Select(t => _members[t.Id].Name).ToArray(),
+                    SelfTalking = _talking.Any(t => t.Id == _selfId),
+                };
         }
 
         Voice = voice;
@@ -504,12 +529,33 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
             Kind = IslandActivityKind.SystemEvent,
             Priority = IslandPriority.High, // spec §38: Discord call = HIGH
             RequestsPeek = !wasInVoice,
-            Glyph = voice.SelfDeaf ? "" : voice.SelfMute ? "" : "",
+            Glyph = VoiceGlyph(voice),
             Title = voice.ChannelName,
             Subtitle = Loc.Format("Discord_Members", voice.Members.Count) + (voice.GuildName is null ? string.Empty : " · " + voice.GuildName),
             Payload = new DiscordVoicePayload(voice),
         });
         SetStatus(DiscordStatus.InVoice);
+    }
+
+    /// <summary>Headphones when deafened (the island draws a slash over them), a crossed-out microphone when muted.</summary>
+    public static string VoiceGlyph(DiscordVoiceSnapshot voice) =>
+        voice.SelfDeaf ? "\uE7F6" : voice.SelfMute ? "\uEC54" : "\uE720";
+
+    /// <summary>Publishes again when the next held name expires. Call inside the lock.</summary>
+    private void ScheduleTalkingEnd(DateTimeOffset now)
+    {
+        _talkingTimer?.Dispose();
+        _talkingTimer = null;
+        if (_talking.Min(t => t.Until) is { } next)
+        {
+            _talkingTimer = _time.CreateTimer(_ =>
+            {
+                if (Voice is not null) // the call may have ended meanwhile
+                {
+                    Publish();
+                }
+            }, null, next - now + TimeSpan.FromMilliseconds(10), Timeout.InfiniteTimeSpan);
+        }
     }
 
     // ---------------------------------------------------------------- transport
@@ -545,6 +591,7 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
                 var nonce = DiscordPayload.Str(node, "nonce");
                 if (cmd == "DISPATCH" && evt == "READY")
                 {
+                    _selfId = DiscordPayload.Str(node?["data"]?["user"], "id");
                     _ready?.TrySetResult(true);
                 }
                 else if (nonce is not null && _pending.TryRemove(nonce, out var waiter))
@@ -642,6 +689,9 @@ public sealed class DiscordModule : IIslandModule, IAsyncDisposable
             _channelId = null;
             _members.Clear();
             _speaking.Clear();
+            _talking.Clear();
+            _talkingTimer?.Dispose();
+            _talkingTimer = null;
         }
 
         Voice = null;

@@ -24,6 +24,10 @@ public sealed partial class IslandWindow
     private void InitializeContentTimers()
     {
         _equalizer = new EqualizerBars(CompactBars);
+        // The clock and counters line up with the title (MarqueeText.CentersLetters).
+        var trailingShift = new TranslateTransform();
+        CompactTrailing.RenderTransform = trailingShift;
+        CompactTrailing.SizeChanged += (_, _) => trailingShift.Y = MarqueeText.LetterShift(CompactTrailing);
         _clockTimer = CreateTimer(() =>
         {
             RefreshContent();
@@ -104,6 +108,8 @@ public sealed partial class IslandWindow
         RefreshDiscord();
         RefreshTimer(now);
         CompactGlyph.Opacity = 1;
+        CompactSlash.Visibility = Visibility.Collapsed;
+        CompactTitle.Foreground = (Brush)Root.Resources["IslandPrimaryText"];
 
         if (activity is null)
         {
@@ -153,6 +159,10 @@ public sealed partial class IslandWindow
         if (activity.Payload is RecordingPayload recording)
         {
             ApplyRecordingCompact(recording, now);
+        }
+        else if (activity.Payload is Dynotch.Core.Discord.DiscordVoicePayload call)
+        {
+            ApplyDiscordCompact(call.Voice);
         }
         else if (activity.Payload is Dynotch.Core.Timers.TimerPayload timer)
         {

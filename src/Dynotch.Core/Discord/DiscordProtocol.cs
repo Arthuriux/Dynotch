@@ -95,7 +95,22 @@ public sealed record DiscordVoiceSnapshot(
     string? GuildName,
     IReadOnlyList<DiscordMember> Members,
     bool SelfMute,
-    bool SelfDeaf);
+    bool SelfDeaf)
+{
+    /// <summary>Names of the others who are talking (or just stopped), in the order they started.</summary>
+    public IReadOnlyList<string> Talking { get; init; } = [];
+
+    /// <summary>The user is talking.</summary>
+    public bool SelfTalking { get; init; }
+
+    /// <summary>One line for the resting island: who is talking, or the channel while nobody is.</summary>
+    public string Headline => Talking.Count switch
+    {
+        0 => ChannelName,
+        <= 2 => string.Join(", ", Talking),
+        _ => $"{Talking[0]}, {Talking[1]} +{Talking.Count - 2}",
+    };
+}
 
 /// <summary>Pure parsing of Discord RPC payloads (validated, never throws).</summary>
 public static class DiscordPayload

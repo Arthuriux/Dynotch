@@ -114,6 +114,19 @@ public sealed partial class MarqueeText : Grid
         }
     }
 
+    /// <summary>
+    /// Center the letters instead of the line box. The box keeps room for accents and descenders (and grows with emoji),
+    /// so the letters sit about a pixel low next to an icon, which shows in the small resting island.
+    /// </summary>
+    public bool CentersLetters { get; set; }
+
+    /// <summary>How far to move a measured line so its capitals and digits are centered where its box was.</summary>
+    internal static double LetterShift(TextBlock text) =>
+        text.BaselineOffset > 0 ? (text.DesiredSize.Height / 2) - (text.BaselineOffset - (CapHeight * text.FontSize / 2)) : 0;
+
+    /// <summary>Height of a capital, in ems (Segoe UI and most interface fonts).</summary>
+    private const double CapHeight = 0.7;
+
     /// <summary>False keeps overflowing text static with an ellipsis.</summary>
     public bool IsAnimationEnabled
     {
@@ -145,6 +158,7 @@ public sealed partial class MarqueeText : Grid
             Height = textHeight; // the Canvas has no desired size of its own
         }
 
+        Canvas.SetTop(_strip, CentersLetters ? LetterShift(_primary) : 0);
         _clip.Rect = new Rect(0, 0, Math.Max(0, available), Math.Max(0, ActualHeight));
         if (available <= 0)
         {

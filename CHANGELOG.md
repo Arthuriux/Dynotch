@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.26.0] — 2026-12-28 · Discord en la isla compacta
+
+### Añadido
+- En una llamada de Discord, la isla compacta muestra el estado de tu voz: micrófono normal, en verde mientras hablas,
+  tachado en rojo si estás silenciado y audífonos tachados en rojo si estás ensordecido.
+- Cuando alguien habla, su nombre aparece en verde en lugar del canal. Si hablan varios, salen los dos primeros y
+  cuántos más. El nombre se mantiene un momento al callarse, para que no parpadee entre palabras.
+
+### Cambiado
+- Durante la llamada la isla compacta ya no muestra la hora, para dejar espacio a los nombres.
+- Isla expandida: el icono de la llamada y el botón de silenciar muestran el micrófono tachado cuando estás silenciado.
+
+### Corregido
+- El texto de la isla compacta quedaba un píxel más abajo que el icono.
+
 ## [0.25.1] — 2026-12-27 · La isla vuelve a quedar encima
 
 ### Corregido

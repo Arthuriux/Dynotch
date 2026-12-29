@@ -92,6 +92,9 @@
                     <Grid Grid.Column="0" Margin="0,0,8,0" VerticalAlignment="Center">
                         <TextBlock x:Name="CompactGlyph" FontFamily="{StaticResource IconFont}" FontSize="13"
                                    VerticalAlignment="Center" Foreground="{StaticResource IslandPrimaryText}" />
+                        <!-- Deafened in a Discord call: the icon font has no crossed-out headphones. -->
+                        <Line x:Name="CompactSlash" X1="0" Y1="13" X2="13" Y2="0" Width="13" Height="13" Stroke="#FFFF5A5F" StrokeThickness="1.6"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                         <!-- Equalizer shown while media plays (animated on the compositor). -->
                         <StackPanel x:Name="CompactBars" Orientation="Horizontal" Spacing="2" Height="13" Visibility="Collapsed"
                                     VerticalAlignment="Center">
@@ -101,7 +104,7 @@
                             <Rectangle Width="2.5" Height="13" RadiusX="1.25" RadiusY="1.25" VerticalAlignment="Bottom" />
                         </StackPanel>
                     </Grid>
-                    <island:MarqueeText x:Name="CompactTitle" FontSize="12.5" IsSemiBold="True" Foreground="{StaticResource IslandPrimaryText}" Grid.Column="1" VerticalAlignment="Center" />
+                    <island:MarqueeText x:Name="CompactTitle" CentersLetters="True" FontSize="12.5" IsSemiBold="True" Foreground="{StaticResource IslandPrimaryText}" Grid.Column="1" VerticalAlignment="Center" />
                     <TextBlock x:Name="CompactTrailing" Grid.Column="2" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"
                                Margin="8,0,0,0" Foreground="{StaticResource IslandPrimaryText}" />
                     <!-- Privacy indicators (spec §16): orange = microphone, green = camera in use. -->
@@ -223,8 +226,12 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <Border Width="40" Height="40" CornerRadius="20" Background="#FF5865F2" VerticalAlignment="Center">
-                            <TextBlock x:Name="DiscordGlyph" FontFamily="{StaticResource IconFont}" Text="&#xE717;" FontSize="16" Foreground="White"
+                            <Grid>
+                                <TextBlock x:Name="DiscordGlyph" FontFamily="{StaticResource IconFont}" Text="&#xE717;" FontSize="16" Foreground="White"
                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Line x:Name="DiscordSlash" X1="0" Y1="18" X2="18" Y2="0" Width="18" Height="18" Stroke="White" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                            </Grid>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Name="DiscordChannel" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxLines="1"

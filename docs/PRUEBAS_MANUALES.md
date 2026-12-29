@@ -11,7 +11,8 @@ Requisito: tu aplicación en https://discord.com/developers/applications.
       Discord.
 - [ ] Tras aceptar, el estado pasa a "Conectado".
 - [ ] Al entrar en un canal de voz aparece la llamada en la isla con canal, servidor y miembros.
-- [ ] Quien habla se resalta.
+- [ ] Quien habla se resalta; en la isla compacta su nombre sustituye al canal y vuelve el canal al callarse.
+- [ ] El icono de la isla compacta cambia al hablar, silenciarte y ensordecerte.
 - [ ] Silenciar y ensordecer cambian el estado en Discord y en la isla.
 - [ ] Salir cuelga la llamada y la isla la quita.
 - [ ] Al reiniciar Dynotch se reconecta solo, sin volver a pedir autorización.

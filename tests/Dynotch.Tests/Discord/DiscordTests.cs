@@ -241,6 +241,42 @@ public class DiscordModuleTests
     }
 
     [Fact]
+    public async Task Shows_who_is_talking_and_holds_the_name_between_words()
+    {
+        await using var discord = new FakeDiscord();
+        var (module, states, _, _) = Rig(discord);
+        await module.ConnectAsync(interactive: false);
+        await Until(() => module.Status == DiscordStatus.InVoice);
+        Assert.Equal("General", module.Voice!.Headline);
+
+        await discord.SendEventAsync("SPEAKING_START", new { user_id = "2" });
+        await discord.SendEventAsync("SPEAKING_START", new { user_id = "1" });
+        await Until(() => module.Voice!.Headline == "beto, Ana"); // in the order they started
+        await discord.SendEventAsync("SPEAKING_START", new { user_id = "9" }); // the user: lights the icon, not the name
+        await Until(() => module.Voice!.SelfTalking);
+        Assert.Equal("beto, Ana", module.Voice!.Headline);
+
+        await discord.SendEventAsync("SPEAKING_STOP", new { user_id = "2" });
+        await Until(() => !module.Voice!.Members.Single(m => m.Id == "2").Speaking);
+        Assert.Equal("beto, Ana", module.Voice!.Headline); // still held
+        await Until(() => module.Voice!.Headline == "Ana"); // and gone by itself, without another event
+        await discord.SendEventAsync("SPEAKING_STOP", new { user_id = "1" });
+        await Until(() => module.Voice!.Headline == "General");
+        Assert.IsType<DiscordVoicePayload>(states.Current!.Payload);
+    }
+
+    [Fact]
+    public void Voice_glyphs_and_headline()
+    {
+        var voice = new DiscordVoiceSnapshot("5", "General", null, [], SelfMute: false, SelfDeaf: false);
+        var on = DiscordModule.VoiceGlyph(voice);
+        var muted = DiscordModule.VoiceGlyph(voice with { SelfMute = true });
+        var deaf = DiscordModule.VoiceGlyph(voice with { SelfMute = true, SelfDeaf = true });
+        Assert.Equal(3, new[] { on, muted, deaf }.Distinct().Count());
+        Assert.Equal("Ana, Beto +2", (voice with { Talking = ["Ana", "Beto", "Caro", "Dani"] }).Headline);
+    }
+
+    [Fact]
     public async Task Without_authorization_it_never_opens_discords_window_by_itself()
     {
         await using var discord = new FakeDiscord();
